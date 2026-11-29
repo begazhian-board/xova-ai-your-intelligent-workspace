@@ -6133,3 +6133,85 @@ button {
 .xv-assistant-message {
   letter-spacing: -0.008em;
 }
+
+
+/* Mathematical notation rendered by KaTeX. Keep formulas LTR and readable inside Arabic answers. */
+.xv-math-inline {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline: 0.08em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: -0.12em;
+  white-space: nowrap;
+}
+
+.xv-math-block {
+  max-width: 100%;
+  margin: 1.15em 0;
+  padding: 0.65rem 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  direction: ltr;
+  text-align: center;
+  unicode-bidi: isolate;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface) 88%, var(--brand-soft));
+  scrollbar-width: thin;
+}
+
+.xv-math-block .katex-display {
+  margin: 0;
+  text-align: center;
+}
+
+.xv-math-block .katex,
+.xv-math-inline .katex {
+  font-size: 1.08em;
+  line-height: 1.7;
+}
+
+.xv-math-fallback,
+.xv-math-fallback-block {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  color: var(--foreground);
+}
+
+.xv-math-fallback {
+  display: inline-block;
+  margin-inline: 0.12em;
+  padding: 0.08em 0.35em;
+  border-radius: 0.3em;
+  background: var(--subtle);
+  white-space: normal;
+}
+
+.xv-math-fallback-block {
+  margin: 0.8em 0;
+  padding: 0.65em;
+  overflow-x: auto;
+  text-align: center;
+  border-radius: 0.65em;
+  background: var(--subtle);
+  font-size: 1.08em;
+}
+
+.dark .xv-math-block {
+  background: color-mix(in srgb, var(--surface) 88%, #315DEB 12%);
+  border-color: var(--border);
+}
+
+@media (max-width: 640px) {
+  .xv-math-block {
+    margin-inline: -0.15rem;
+    padding-inline: 0.35rem;
+  }
+
+  .xv-math-block .katex,
+  .xv-math-inline .katex {
+    font-size: 1em;
+  }
+}
