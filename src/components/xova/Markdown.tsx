@@ -1,4 +1,13 @@
-import { Children, cloneElement, isValidElement, memo, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  memo,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
@@ -19,6 +28,13 @@ interface KatexEngine {
   ) => string;
 }
 
+interface MathEntry {
+  token: string;
+  expression: string;
+  display: boolean;
+  index: number;
+}
+
 declare global {
   interface Window {
     katex?: KatexEngine;
@@ -26,10 +42,12 @@ declare global {
 }
 
 const KATEX_VERSION = "0.19.1";
-const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
-const KATEX_JS = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.js`;
-const KATEX_CSS_INTEGRITY = "sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG";
-const KATEX_JS_INTEGRITY = "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE";
+const KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@" + KATEX_VERSION + "/dist/katex.min.css";
+const KATEX_JS = "https://cdn.jsdelivr.net/npm/katex@" + KATEX_VERSION + "/dist/katex.min.js";
+const KATEX_CSS_INTEGRITY =
+  "sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG";
+const KATEX_JS_INTEGRITY =
+  "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE";
 
 let katexPromise: Promise<KatexEngine | null> | null = null;
 
@@ -40,13 +58,13 @@ function loadKatex(): Promise<KatexEngine | null> {
   if (window.katex) return Promise.resolve(window.katex);
   if (katexPromise) return katexPromise;
 
-  const stylesheet = document.createElement("link");
-  stylesheet.rel = "stylesheet";
-  stylesheet.href = KATEX_CSS;
-  stylesheet.integrity = KATEX_CSS_INTEGRITY;
-  stylesheet.crossOrigin = "anonymous";
-  stylesheet.dataset.xovaKatex = "style";
   if (!document.querySelector('link[data-xova-katex="style"]')) {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = KATEX_CSS;
+    stylesheet.integrity = KATEX_CSS_INTEGRITY;
+    stylesheet.crossOrigin = "anonymous";
+    stylesheet.dataset.xovaKatex = "style";
     document.head.append(stylesheet);
   }
 
@@ -65,10 +83,58 @@ function loadKatex(): Promise<KatexEngine | null> {
   return katexPromise;
 }
 
-const MATH_DELIMITER_PATTERN = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g;
+const MATH_DELIMITER_PATTERN =
+  /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g;
+const CODE_SEGMENT_PATTERN = /(\`{3,}|~{3,})[\s\S]*?\1|(\`+)[^\n]*?\2/g;
 
-function containsMath(content: string): boolean {
-  return MATH_DELIMITER_PATTERN.test(content);
+function replaceMathInText(text: string, entries: MathEntry[]): string {
+  const pattern = new RegExp(MATH_DELIMITER_PATTERN.source, "g");
+  let output = "";
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(text)) !== null) {
+    const raw = match[0];
+    const start = match.index;
+    const display = raw.startsWith("$$") || raw.startsWith("\\[");
+    const dollarInline = raw.startsWith("$") && !raw.startsWith("$$");
+    const expression = raw.slice(display ? 2 : dollarInline ? 1 : 2, display || !dollarInline ? -2 : -1);
+
+    // Do not interpret escaped currency markers or values such as "$20 and $10" as equations.
+    if (
+      dollarInline &&
+      ((start > 0 && text[start - 1] === "\\") || /^\s|\s$/.test(expression))
+    ) {
+      continue;
+    }
+
+    output += text.slice(cursor, start);
+    const index = entries.length;
+    const token = "XOVAMATHPLACEHOLDER" + index + "END";
+    entries.push({ token, expression: expression.trim(), display, index });
+    output += token;
+    cursor = start + raw.length;
+  }
+
+  return output + text.slice(cursor);
+}
+
+function prepareMarkdownMath(content: string): { content: string; entries: MathEntry[] } {
+  const entries: MathEntry[] = [];
+  const codePattern = new RegExp(CODE_SEGMENT_PATTERN.source, "g");
+  let output = "";
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  // Leave inline code and fenced code blocks untouched.
+  while ((match = codePattern.exec(content)) !== null) {
+    output += replaceMathInText(content.slice(cursor, match.index), entries);
+    output += match[0];
+    cursor = match.index + match[0].length;
+  }
+
+  output += replaceMathInText(content.slice(cursor), entries);
+  return { content: output, entries };
 }
 
 function formatMathFallback(expression: string): string {
@@ -92,6 +158,7 @@ function formatMathFallback(expression: string): string {
     "\\sum": "Σ",
     "\\infty": "∞",
   };
+
   let readable = expression
     .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1) / ($2)")
     .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
@@ -104,26 +171,24 @@ function formatMathFallback(expression: string): string {
 }
 
 function MathExpression({
-  expression,
-  display,
+  entry,
   katex,
-  index,
 }: {
-  expression: string;
-  display: boolean;
+  entry: MathEntry;
   katex: KatexEngine | null;
-  index: number;
 }) {
+  const { expression, display, index } = entry;
+
   if (!katex) {
     const fallback = formatMathFallback(expression);
-    return display ? (
-      <div key={index} className="xv-math-fallback-block" dir="ltr">
+    return (
+      <span
+        key={index}
+        className={display ? "xv-math-fallback-block" : "xv-math-fallback"}
+        dir="ltr"
+      >
         {fallback}
-      </div>
-    ) : (
-      <code key={index} className="xv-math-fallback" dir="ltr">
-        {fallback}
-      </code>
+      </span>
     );
   }
 
@@ -138,68 +203,40 @@ function MathExpression({
       output: "htmlAndMathml",
     });
 
-    return display ? (
-      <div
-        key={index}
-        className="xv-math-block"
-        dir="ltr"
-        role="math"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    ) : (
+    return (
       <span
         key={index}
-        className="xv-math-inline"
+        className={display ? "xv-math-block" : "xv-math-inline"}
         dir="ltr"
         role="math"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   } catch {
-    const fallback = formatMathFallback(expression);
-    return <code key={index} className="xv-math-fallback" dir="ltr">{fallback}</code>;
+    return (
+      <code key={index} className="xv-math-fallback" dir="ltr">
+        {formatMathFallback(expression)}
+      </code>
+    );
   }
 }
 
-function renderTextWithMath(text: string, katex: KatexEngine | null): ReactNode[] {
+function renderPreparedText(
+  text: string,
+  entries: MathEntry[],
+  katex: KatexEngine | null,
+): ReactNode[] {
+  if (entries.length === 0 || !text.includes("XOVAMATHPLACEHOLDER")) return [text];
+
   const nodes: ReactNode[] = [];
-  const pattern = new RegExp(MATH_DELIMITER_PATTERN.source, "g");
   let cursor = 0;
-  let index = 0;
-  let match: RegExpExecArray | null;
 
-  while ((match = pattern.exec(text)) !== null) {
-    const raw = match[0];
-    const start = match.index;
-    const isDisplay = raw.startsWith("$$") || raw.startsWith("\\[");
-    const isDollarInline = raw.startsWith("$") && !raw.startsWith("$$");
-    const expression = isDisplay
-      ? raw.startsWith("$$")
-        ? raw.slice(2, -2)
-        : raw.slice(2, -2)
-      : isDollarInline
-        ? raw.slice(1, -1)
-        : raw.slice(2, -2);
-
-    if (
-      isDollarInline &&
-      ((start > 0 && text[start - 1] === "\\") || /^\s|\s$/.test(expression))
-    ) {
-      continue;
-    }
-
+  for (const entry of entries) {
+    const start = text.indexOf(entry.token, cursor);
+    if (start < 0) continue;
     if (start > cursor) nodes.push(text.slice(cursor, start));
-    nodes.push(
-      <MathExpression
-        key={`math-${start}-${index}`}
-        expression={expression.trim()}
-        display={isDisplay}
-        katex={katex}
-        index={index}
-      />,
-    );
-    cursor = start + raw.length;
-    index += 1;
+    nodes.push(<MathExpression key={entry.token} entry={entry} katex={katex} />);
+    cursor = start + entry.token.length;
   }
 
   if (cursor === 0) return [text];
@@ -207,13 +244,15 @@ function renderTextWithMath(text: string, katex: KatexEngine | null): ReactNode[
   return nodes;
 }
 
-function renderMathChildren(children: ReactNode, katex: KatexEngine | null): ReactNode {
+function renderMathChildren(
+  children: ReactNode,
+  entries: MathEntry[],
+  katex: KatexEngine | null,
+): ReactNode {
   return Children.map(children, (child) => {
-    if (typeof child === "string") {
-      return katex || containsMath(child) ? renderTextWithMath(child, katex) : child;
-    }
-
+    if (typeof child === "string") return renderPreparedText(child, entries, katex);
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+
     if (
       typeof child.type === "string" &&
       ["code", "pre", "kbd", "samp"].includes(child.type)
@@ -223,7 +262,7 @@ function renderMathChildren(children: ReactNode, katex: KatexEngine | null): Rea
 
     const nested = child.props.children;
     if (nested === undefined || nested === null) return child;
-    return cloneElement(child, {}, renderMathChildren(nested, katex));
+    return cloneElement(child, {}, renderMathChildren(nested, entries, katex));
   });
 }
 
@@ -260,9 +299,10 @@ function CodeBlock({ children }: { children: React.ReactNode }) {
 
 export const Markdown = memo(function Markdown({ content }: { content: string }) {
   const [katex, setKatex] = useState<KatexEngine | null>(null);
+  const prepared = useMemo(() => prepareMarkdownMath(content), [content]);
 
   useEffect(() => {
-    if (!containsMath(content)) return;
+    if (prepared.entries.length === 0) return;
     let active = true;
     void loadKatex().then((engine) => {
       if (active) setKatex(engine);
@@ -270,57 +310,57 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
     return () => {
       active = false;
     };
-  }, [content]);
+  }, [prepared.entries.length]);
 
   const components = useMemo(
     () => ({
       p: ({ children, ...props }: React.ComponentProps<"p">) => (
-        <p {...props}>{renderMathChildren(children, katex)}</p>
+        <p {...props}>{renderMathChildren(children, prepared.entries, katex)}</p>
       ),
       h1: ({ children, ...props }: React.ComponentProps<"h1">) => (
-        <h1 {...props}>{renderMathChildren(children, katex)}</h1>
+        <h1 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h1>
       ),
       h2: ({ children, ...props }: React.ComponentProps<"h2">) => (
-        <h2 {...props}>{renderMathChildren(children, katex)}</h2>
+        <h2 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h2>
       ),
       h3: ({ children, ...props }: React.ComponentProps<"h3">) => (
-        <h3 {...props}>{renderMathChildren(children, katex)}</h3>
+        <h3 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h3>
       ),
       h4: ({ children, ...props }: React.ComponentProps<"h4">) => (
-        <h4 {...props}>{renderMathChildren(children, katex)}</h4>
+        <h4 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h4>
       ),
       h5: ({ children, ...props }: React.ComponentProps<"h5">) => (
-        <h5 {...props}>{renderMathChildren(children, katex)}</h5>
+        <h5 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h5>
       ),
       h6: ({ children, ...props }: React.ComponentProps<"h6">) => (
-        <h6 {...props}>{renderMathChildren(children, katex)}</h6>
+        <h6 {...props}>{renderMathChildren(children, prepared.entries, katex)}</h6>
       ),
       li: ({ children, ...props }: React.ComponentProps<"li">) => (
-        <li {...props}>{renderMathChildren(children, katex)}</li>
+        <li {...props}>{renderMathChildren(children, prepared.entries, katex)}</li>
       ),
       th: ({ children, ...props }: React.ComponentProps<"th">) => (
-        <th {...props}>{renderMathChildren(children, katex)}</th>
+        <th {...props}>{renderMathChildren(children, prepared.entries, katex)}</th>
       ),
       td: ({ children, ...props }: React.ComponentProps<"td">) => (
-        <td {...props}>{renderMathChildren(children, katex)}</td>
+        <td {...props}>{renderMathChildren(children, prepared.entries, katex)}</td>
       ),
       blockquote: ({ children, ...props }: React.ComponentProps<"blockquote">) => (
-        <blockquote {...props}>{renderMathChildren(children, katex)}</blockquote>
+        <blockquote {...props}>{renderMathChildren(children, prepared.entries, katex)}</blockquote>
       ),
       a: ({ children, ...props }: React.ComponentProps<"a">) => (
         <a {...props} target="_blank" rel="noopener noreferrer">
-          {renderMathChildren(children, katex)}
+          {renderMathChildren(children, prepared.entries, katex)}
         </a>
       ),
       pre: ({ children }: React.ComponentProps<"pre">) => <CodeBlock>{children}</CodeBlock>,
     }),
-    [katex],
+    [katex, prepared.entries],
   );
 
   return (
     <div className="xv-prose">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {content}
+        {prepared.content}
       </ReactMarkdown>
     </div>
   );
