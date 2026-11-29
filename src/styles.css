@@ -6215,3 +6215,18 @@ button {
     font-size: 1em;
   }
 }
+
+
+/* Display equations need a block-level slot even though Markdown text is inline. */
+.xv-math-block,
+.xv-math-fallback-block {
+  display: block;
+  width: fit-content;
+  min-width: min(100%, 1px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.xv-math-block .katex-display {
+  margin: 0 !important;
+}
