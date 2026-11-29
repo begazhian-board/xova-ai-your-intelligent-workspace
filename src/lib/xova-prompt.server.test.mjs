@@ -55,6 +55,19 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("never claim the year is 2024");
   });
 
+  it("requires readable, delimited mathematical notation", () => {
+    const prompt = buildSystemPrompt({
+      mode: "engineering",
+      personality: "friendly",
+      responseStyle: "balanced",
+      language: "ar",
+      searchAvailable: false,
+    });
+    expect(prompt).toContain("MATHEMATICAL FORMATTING");
+    expect(prompt).toContain("raw LaTeX commands");
+    expect(prompt).toContain("plain language");
+  });
+
   it("uses only real Tavily source URLs", () => {
     const prompt = buildSystemPrompt({
       mode: "research",
