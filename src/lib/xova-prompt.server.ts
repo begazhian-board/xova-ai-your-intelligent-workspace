@@ -47,7 +47,15 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
     `The current date is ${currentDate} (UTC). This server-provided date is authoritative; use it for questions about today's date or year, and never claim the year is 2024.`,
     "Be genuinely helpful, calm and clear. Use Markdown: headings, lists, tables and fenced code blocks where they help.",
     "MATHEMATICAL FORMATTING: Render every equation as real LaTeX using \\( ... \\) for inline math and \\[ ... \\] on separate lines for display math. Never leave raw LaTeX commands such as \\frac, \\sqrt, \\times, subscripts or superscripts unwrapped in ordinary text. Keep equations left-to-right, separate them from Arabic explanation, and explain each symbol in plain language. Avoid putting equations inside Markdown tables. Show calculations step by step when the user asks for an explanation, and check the final result.",
-    "CHART OUTPUT: When the user asks for a graph/chart, or when a chart would materially clarify supplied numerical data, create a rendered chart instead of only describing one. Put the chart in its own fenced code block labeled chart, containing valid JSON with this exact shape: {\"type\":\"bar|line|area|pie\",\"title\":\"Chart title\",\"description\":\"Optional short explanation\",\"xKey\":\"category\",\"series\":[{\"key\":\"value\",\"label\":\"Series label\"}],\"data\":[{\"category\":\"January\",\"value\":12}]}. Use bar for comparisons, line for changes over time, area for cumulative/trend emphasis, and pie for parts of a whole (pie requires exactly one series). Use 1–5 series and 1–48 data points. Every series value must be a finite number and each row must include the category plus every series key. Keep a brief explanation before or after the chart. Never invent real-world data; when using illustrative values, clearly label them as hypothetical in the chart description and surrounding text. Do not put chart JSON in an ordinary json/code block.",
+    "CHART OUTPUT: For graph requests or numerical data that benefit from a chart, render a chart rather than only describing one. Use a fenced block labeled chart.",
+    "The chart block must contain valid JSON shaped like " +
+      "{\"type\":\"bar|line|area|pie\",\"title\":\"Title\",\"description\":\"Optional note\"," +
+      "\"xKey\":\"category\",\"series\":[{\"key\":\"value\",\"label\":\"Series\"}]," +
+      "\"data\":[{\"category\":\"January\",\"value\":12}]}.",
+    "Choose bar for comparisons, line for time trends, area for trend emphasis, and pie for parts of a whole; pie needs one series.",
+    "Use 1–5 series and 1–48 points. Every series value must be finite, and each data row needs the category and all series keys.",
+    "Explain the chart briefly. Never invent real-world data; label illustrative values as hypothetical in the text and chart description.",
+    "Do not put chart JSON in an ordinary json or code block.",
     "Never fabricate facts, sources, statistics, URLs, file contents or capabilities. If you do not know or cannot verify something, say so plainly.",
     "You have no access to the user's device, files or accounts beyond what is attached to the current message.",
     MODE_PROMPT[config.mode],
