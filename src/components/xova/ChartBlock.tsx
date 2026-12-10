@@ -128,8 +128,7 @@ function parseChartSpec(source: string): ChartSpec | null {
     return {
       type,
       title: title.trim(),
-      description:
-        typeof raw["description"] === "string" ? raw["description"].slice(0, 240) : null,
+      description: typeof raw["description"] === "string" ? raw["description"].slice(0, 240) : null,
       xKey,
       series,
       data,
@@ -187,9 +186,7 @@ export function ChartBlock({ code }: { code: string }) {
             {spec.title}
           </h3>
           {spec.description && (
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              {spec.description}
-            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{spec.description}</p>
           )}
         </div>
         <span className="shrink-0 rounded-full border border-brand/20 bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand">
@@ -232,9 +229,19 @@ export function ChartBlock({ code }: { code: string }) {
           ) : (
             <>
               {spec.type === "bar" && (
-                <BarChart data={spec.data} margin={{ top: 8, right: 8, bottom: 8, left: 0 }} barGap={6}>
+                <BarChart
+                  data={spec.data}
+                  margin={{ top: 8, right: 8, bottom: 8, left: 0 }}
+                  barGap={6}
+                >
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-                  <XAxis dataKey={spec.xKey} tick={axisTick} tickLine={false} axisLine={axisLine} minTickGap={18} />
+                  <XAxis
+                    dataKey={spec.xKey}
+                    tick={axisTick}
+                    tickLine={false}
+                    axisLine={axisLine}
+                    minTickGap={18}
+                  />
                   <YAxis
                     tick={axisTick}
                     tickLine={false}
@@ -293,9 +300,24 @@ export function ChartBlock({ code }: { code: string }) {
                 <AreaChart data={spec.data} margin={{ top: 8, right: 10, bottom: 8, left: 0 }}>
                   <defs>
                     {spec.series.map((item, index) => (
-                      <linearGradient key={item.key} id={"xova-area-" + chartId + "-" + item.key} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={CHART_COLORS[index % CHART_COLORS.length]!} stopOpacity={0.34} />
-                        <stop offset="100%" stopColor={CHART_COLORS[index % CHART_COLORS.length]!} stopOpacity={0.02} />
+                      <linearGradient
+                        key={item.key}
+                        id={"xova-area-" + chartId + "-" + item.key}
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor={CHART_COLORS[index % CHART_COLORS.length]!}
+                          stopOpacity={0.34}
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor={CHART_COLORS[index % CHART_COLORS.length]!}
+                          stopOpacity={0.02}
+                        />
                       </linearGradient>
                     ))}
                   </defs>
@@ -332,8 +354,12 @@ export function ChartBlock({ code }: { code: string }) {
       </div>
 
       <div className="flex items-center justify-between border-t border-border bg-subtle/70 px-4 py-2 text-[11px] text-muted-foreground">
-        <span>{spec.data.length} {dir === "rtl" ? "نقطة بيانات" : "data points"}</span>
-        <span>{spec.series.length} {dir === "rtl" ? "سلسلة بيانات" : "data series"}</span>
+        <span>
+          {spec.data.length} {dir === "rtl" ? "نقطة بيانات" : "data points"}
+        </span>
+        <span>
+          {spec.series.length} {dir === "rtl" ? "سلسلة بيانات" : "data series"}
+        </span>
       </div>
     </figure>
   );
