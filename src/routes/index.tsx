@@ -337,34 +337,31 @@ function Workspace() {
 
         <div className="relative min-h-0 flex-1">
           <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto">
-          {messagesLoading ? (
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
-              <Skeleton className="h-10 w-2/3 self-end rounded-2xl" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-            </div>
-          ) : messages.length === 0 ? (
-            <div className="flex min-h-full flex-col">
-              <Welcome
-                displayName={profile.display_name}
-                onPick={(text) => setDraft(text)}
-              />
-            </div>
-          ) : (
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-              {messages.map((message) => (
-                <div key={message.id} id={`msg-${message.id}`}>
-                  <Message
-                    message={message}
-                    onRegenerate={() => {
-                      pinnedRef.current = true;
-                      void regenerate(message.id, message.mode ?? mode);
-                    }}
-                    onEdit={(content) => setDraft(content)}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+            {messagesLoading ? (
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
+                <Skeleton className="h-10 w-2/3 self-end rounded-2xl" />
+                <Skeleton className="h-24 w-full rounded-xl" />
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="flex min-h-full flex-col">
+                <Welcome displayName={profile.display_name} onPick={(text) => setDraft(text)} />
+              </div>
+            ) : (
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
+                {messages.map((message) => (
+                  <div key={message.id} id={`msg-${message.id}`}>
+                    <Message
+                      message={message}
+                      onRegenerate={() => {
+                        pinnedRef.current = true;
+                        void regenerate(message.id, message.mode ?? mode);
+                      }}
+                      onEdit={(content) => setDraft(content)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           {messages.length > 0 && showScrollToBottom && (
             <button
