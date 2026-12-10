@@ -12,6 +12,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { ChartBlock } from "./ChartBlock";
 
 interface KatexEngine {
   renderToString: (
@@ -352,7 +353,25 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
           {renderMathChildren(children, prepared.entries, katex)}
         </a>
       ),
-      pre: ({ children }: React.ComponentProps<"pre">) => <CodeBlock>{children}</CodeBlock>,
+      pre: ({ children }: React.ComponentProps<"pre">) => {
+        const codeNode = Children.toArray(children).find((child) => isValidElement(child));
+        if (isValidElement<{ className?: string; children?: ReactNode }>(codeNode)) {
+          const className = codeNode.props.className ?? "";
+          if (className.split(/\\s+/).includes("language-chart")) {
+            const chartCode = codeNode.props.children;
+            return (
+              <ChartBlock
+                code={
+                  typeof chartCode === "string"
+                    ? chartCode
+                    : Children.toArray(chartCode).map((part) => String(part)).join("")
+                }
+              />
+            );
+          }
+        }
+        return <CodeBlock>{children}</CodeBlock>;
+      },
     }),
     [katex, prepared.entries],
   );
