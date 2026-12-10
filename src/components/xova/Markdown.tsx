@@ -364,7 +364,9 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
                 code={
                   typeof chartCode === "string"
                     ? chartCode
-                    : Children.toArray(chartCode).map((part) => String(part)).join("")
+                    : Children.toArray(chartCode)
+                        .map((part) => String(part))
+                        .join("")
                 }
               />
             );
