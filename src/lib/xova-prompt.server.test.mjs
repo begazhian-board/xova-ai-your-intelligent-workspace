@@ -66,6 +66,8 @@ describe("buildSystemPrompt", () => {
     expect(prompt).toContain("MATHEMATICAL FORMATTING");
     expect(prompt).toContain("raw LaTeX commands");
     expect(prompt).toContain("plain language");
+    expect(prompt).toContain("CHART OUTPUT");
+    expect(prompt).toContain("fenced code block labeled chart");
   });
 
   it("uses only real Tavily source URLs", () => {
