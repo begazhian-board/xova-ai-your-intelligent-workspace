@@ -357,7 +357,7 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
         const codeNode = Children.toArray(children).find((child) => isValidElement(child));
         if (isValidElement<{ className?: string; children?: ReactNode }>(codeNode)) {
           const className = codeNode.props.className ?? "";
-          if (className.split(/\\s+/).includes("language-chart")) {
+          if (className.split(/\s+/).includes("language-chart")) {
             const chartCode = codeNode.props.children;
             return (
               <ChartBlock
