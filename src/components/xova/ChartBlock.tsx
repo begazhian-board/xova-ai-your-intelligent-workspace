@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { useI18n } from "@/lib/i18n";
 import {
   Area,
   AreaChart,
@@ -137,14 +139,16 @@ function parseChartSpec(source: string): ChartSpec | null {
   }
 }
 
-const chartTypeLabels: Record<ChartKind, string> = {
-  bar: "أعمدة",
-  line: "خطي",
-  area: "مساحي",
-  pie: "دائري",
+const chartTypeLabels: Record<ChartKind, { ar: string; en: string }> = {
+  bar: { ar: "أعمدة", en: "Bar chart" },
+  line: { ar: "خطي", en: "Line chart" },
+  area: { ar: "مساحي", en: "Area chart" },
+  pie: { ar: "دائري", en: "Pie chart" },
 };
 
 export function ChartBlock({ code }: { code: string }) {
+  const chartId = useId().replace(/:/g, "");
+  const { dir } = useI18n();
   const spec = parseChartSpec(code);
 
   if (!spec) {
@@ -328,8 +332,8 @@ export function ChartBlock({ code }: { code: string }) {
       </div>
 
       <div className="flex items-center justify-between border-t border-border bg-subtle/70 px-4 py-2 text-[11px] text-muted-foreground">
-        <span>{spec.data.length} نقطة بيانات</span>
-        <span>{spec.series.length} سلسلة بيانات</span>
+        <span>{spec.data.length} {dir === "rtl" ? "نقطة بيانات" : "data points"}</span>
+        <span>{spec.series.length} {dir === "rtl" ? "سلسلة بيانات" : "data series"}</span>
       </div>
     </figure>
   );
