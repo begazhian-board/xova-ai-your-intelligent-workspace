@@ -53,11 +53,11 @@ function parseChartSpec(source: string): ChartSpec | null {
     const raw: unknown = JSON.parse(source);
     if (!isRecord(raw)) return null;
 
-    const type = raw.type;
-    const title = raw.title;
-    const xKey = raw.xKey;
-    const rawSeries = raw.series;
-    const rawData = raw.data;
+    const type = raw["type"];
+    const title = raw["title"];
+    const xKey = raw["xKey"];
+    const rawSeries = raw["series"];
+    const rawData = raw["data"];
 
     if (
       (type !== "bar" && type !== "line" && type !== "area" && type !== "pie") ||
@@ -82,19 +82,19 @@ function parseChartSpec(source: string): ChartSpec | null {
     for (const item of rawSeries) {
       if (
         !isRecord(item) ||
-        typeof item.key !== "string" ||
-        !KEY_PATTERN.test(item.key) ||
-        item.key === xKey ||
-        typeof item.label !== "string" ||
-        !item.label.trim() ||
-        item.label.length > 80 ||
-        seenKeys.has(item.key)
+        typeof item["key"] !== "string" ||
+        !KEY_PATTERN.test(item["key"]) ||
+        item["key"] === xKey ||
+        typeof item["label"] !== "string" ||
+        !item["label"].trim() ||
+        item["label"].length > 80 ||
+        seenKeys.has(item["key"])
       ) {
         return null;
       }
 
-      seenKeys.add(item.key);
-      series.push({ key: item.key, label: item.label });
+      seenKeys.add(item["key"]);
+      series.push({ key: item["key"], label: item["label"] });
     }
 
     if (type === "pie" && series.length !== 1) return null;
@@ -127,7 +127,7 @@ function parseChartSpec(source: string): ChartSpec | null {
       type,
       title: title.trim(),
       description:
-        typeof raw.description === "string" ? raw.description.slice(0, 240) : null,
+        typeof raw["description"] === "string" ? raw["description"].slice(0, 240) : null,
       xKey,
       series,
       data,
@@ -189,7 +189,7 @@ export function ChartBlock({ code }: { code: string }) {
           )}
         </div>
         <span className="shrink-0 rounded-full border border-brand/20 bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand">
-          {chartTypeLabels[spec.type]}
+          {chartTypeLabels[spec.type][dir === "rtl" ? "ar" : "en"]}
         </span>
       </figcaption>
 
@@ -289,7 +289,7 @@ export function ChartBlock({ code }: { code: string }) {
                 <AreaChart data={spec.data} margin={{ top: 8, right: 10, bottom: 8, left: 0 }}>
                   <defs>
                     {spec.series.map((item, index) => (
-                      <linearGradient key={item.key} id={"xova-area-" + item.key} x1="0" y1="0" x2="0" y2="1">
+                      <linearGradient key={item.key} id={"xova-area-" + chartId + "-" + item.key} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor={CHART_COLORS[index % CHART_COLORS.length]!} stopOpacity={0.34} />
                         <stop offset="100%" stopColor={CHART_COLORS[index % CHART_COLORS.length]!} stopOpacity={0.02} />
                       </linearGradient>
@@ -315,7 +315,7 @@ export function ChartBlock({ code }: { code: string }) {
                       dataKey={item.key}
                       name={item.label}
                       stroke={CHART_COLORS[index % CHART_COLORS.length]!}
-                      fill={"url(#xova-area-" + item.key + ")"}
+                      fill={"url(#xova-area-" + chartId + "-" + item.key + ")"}
                       strokeWidth={2.5}
                       activeDot={{ r: 5 }}
                     />
