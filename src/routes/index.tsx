@@ -228,6 +228,12 @@ function Workspace() {
   }, [messages, status]);
 
   const userMessageCount = messages.filter((message) => message.role === "user").length;
+  const assistantResponse = useMemo(() => {
+    const latest = [...messages]
+      .reverse()
+      .find((message) => message.role === "assistant" && !message.streaming && message.content.trim());
+    return latest ? { id: latest.id, content: latest.content } : null;
+  }, [messages]);
   const title =
     conversations.find((c) => c.id === activeId)?.title ??
     (userMessageCount >= 3 ? conversationTitle(messages) : null);
@@ -414,6 +420,7 @@ function Workspace() {
             onSend={handleSend}
             onGenerateImage={(prompt) => void handleGenerateImage(prompt)}
             onStop={stop}
+            assistantResponse={assistantResponse}
             seedText={draft}
             onSeedConsumed={() => setDraft(null)}
           />
