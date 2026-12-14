@@ -231,7 +231,10 @@ function Workspace() {
   const assistantResponse = useMemo(() => {
     const latest = [...messages]
       .reverse()
-      .find((message) => message.role === "assistant" && !message.streaming && message.content.trim());
+      .find(
+        (message) =>
+          message.role === "assistant" && !message.streaming && message.content.trim(),
+      );
     return latest ? { id: latest.id, content: latest.content } : null;
   }, [messages]);
   const title =
