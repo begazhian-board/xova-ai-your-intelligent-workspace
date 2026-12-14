@@ -213,6 +213,7 @@ export function Composer({
       return;
     }
     if (busy || imageMode) return;
+    if (listening) stopRecognition();
 
     lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
     wasBusyRef.current = false;
@@ -296,8 +297,8 @@ export function Composer({
   }, []);
 
   useEffect(() => {
-    if (status === "idle") textareaRef.current?.focus();
-  }, [status]);
+    if (status === "idle" && !voiceConversation) textareaRef.current?.focus();
+  }, [status, voiceConversation]);
 
   useEffect(() => {
     if (!seedText) return;
@@ -495,6 +496,7 @@ export function Composer({
               aria-label={t("composer.generate")}
               title={t("composer.generate")}
               onClick={onToggleImageMode}
+              disabled={voiceConversation}
               className={cn(
                 "xv-focus inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors",
                 imageMode
