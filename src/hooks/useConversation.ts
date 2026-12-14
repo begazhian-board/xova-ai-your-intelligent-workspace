@@ -155,6 +155,41 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
       activeIdRef.current = data.id;
       setActiveId(data.id);
       setConversations((list) => [{ id: data.id, title: data.title, updatedAt: data.updated_at }, ...list]);
+
+      // Generate a concise topic title in the background instead of copying the first message.
+      void (async () => {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          const token = sessionData.session?.access_token;
+          if (!token) return;
+          const response = await fetch("/api/title", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ message: clean }),
+          });
+          if (!response.ok) return;
+          const result = (await response.json()) as { title?: string | null };
+          const generatedTitle = typeof result.title === "string" ? result.title.trim() : "";
+          if (!generatedTitle) return;
+          const { error: titleError } = await supabase
+            .from("conversations")
+            .update({ title: generatedTitle })
+            .eq("id", data.id)
+            .eq("user_id", userId);
+          if (titleError) {
+            console.error("conversation title save", titleError.message);
+            return;
+          }
+          setConversations((list) =>
+            list.map((conversation) =>
+              conversation.id === data.id ? { ...conversation, title: generatedTitle } : conversation,
+            ),
+          );
+        } catch (titleError) {
+          console.error("conversation title generation", titleError);
+        }
+      })();
+
       return data.id;
     },
     [userId],
