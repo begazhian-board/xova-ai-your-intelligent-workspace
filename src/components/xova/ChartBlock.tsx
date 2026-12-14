@@ -147,7 +147,7 @@ const chartTypeLabels: Record<ChartKind, { ar: string; en: string }> = {
 
 export function ChartBlock({ code }: { code: string }) {
   const chartId = useId().replace(/:/g, "");
-  const { dir } = useI18n();
+  const { dir, t } = useI18n();
   const spec = parseChartSpec(code);
 
   if (!spec) {
@@ -156,7 +156,7 @@ export function ChartBlock({ code }: { code: string }) {
         role="status"
         className="my-4 rounded-xl border border-border bg-subtle p-3 text-sm text-muted-foreground"
       >
-        تعذّر عرض الرسم البياني بسبب تنسيق بيانات غير صالح.
+        {t("chart.invalid")}
       </div>
     );
   }
