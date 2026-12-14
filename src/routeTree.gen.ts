@@ -15,6 +15,7 @@ import { Route as ImagesRouteImport } from './routes/images'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDiagnosticsRouteImport } from './routes/api/diagnostics'
 import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiTitleRouteImport } from './routes/api/title'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +42,11 @@ const ApiImageRoute = ApiImageRouteImport.update({
   path: '/api/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTitleRoute = ApiTitleRouteImport.update({
+  id: '/api/title',
+  path: '/api/title',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDiagnosticsRoute = ApiDiagnosticsRouteImport.update({
   id: '/api/diagnostics',
   path: '/api/diagnostics',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/images': typeof ImagesRoute
   '/api/chat': typeof ApiChatRoute
   '/api/image': typeof ApiImageRoute
+  '/api/title': typeof ApiTitleRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
 }
 export interface FileRoutesByTo {
@@ -74,10 +81,10 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/diagnostics'
+  fullPaths: '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/title' | '/api/diagnostics'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/diagnostics'
-  id: '__root__' | '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/diagnostics'
+  to: '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/title' | '/api/diagnostics'
+  id: '__root__' | '/' | '/auth' | '/images' | '/api/chat' | '/api/image' | '/api/title' | '/api/diagnostics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -86,6 +93,7 @@ export interface RootRouteChildren {
   ImagesRoute: typeof ImagesRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiImageRoute: typeof ApiImageRoute
+  ApiTitleRoute: typeof ApiTitleRoute
   ApiDiagnosticsRoute: typeof ApiDiagnosticsRoute
 }
 
@@ -126,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/title': {
+      id: '/api/title'
+      path: '/api/title'
+      fullPath: '/api/title'
+      preLoaderRoute: typeof ApiTitleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/diagnostics': {
       id: '/api/diagnostics'
       path: '/api/diagnostics'
@@ -142,6 +157,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImagesRoute: ImagesRoute,
   ApiChatRoute: ApiChatRoute,
   ApiImageRoute: ApiImageRoute,
+  ApiTitleRoute: ApiTitleRoute,
   ApiDiagnosticsRoute: ApiDiagnosticsRoute,
 }
 export const routeTree = rootRouteImport
