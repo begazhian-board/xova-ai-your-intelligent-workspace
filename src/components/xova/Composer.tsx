@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  AudioLines,
   FileText,
   Image as ImageIcon,
   Loader2,
@@ -25,6 +26,29 @@ import {
 
 type Status = "idle" | "submitted" | "streaming" | "generating";
 
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+function getSpeechText(content: string) {
+  return content
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[*_`>#~]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 interface ComposerProps {
   mode: ModeId;
   onModeChange: (mode: ModeId) => void;
@@ -35,6 +59,7 @@ interface ComposerProps {
   onSend: (text: string, attachments: Attachment[]) => void;
   onGenerateImage: (prompt: string) => void;
   onStop: () => void;
+  assistantResponse: { id: string; content: string } | null;
   /** Text pushed in from a suggestion or an edit action. */
   seedText?: string | null;
   onSeedConsumed?: () => void;
@@ -56,27 +81,244 @@ export function Composer({
   onSend,
   onGenerateImage,
   onStop,
+  assistantResponse,
   seedText,
   onSeedConsumed,
 }: ComposerProps) {
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [dragging, setDragging] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceConversation, setVoiceConversation] = useState(false);
+  const [speakingReply, setSpeakingReply] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const voiceConversationRef = useRef(false);
+  const statusRef = useRef(status);
+  const turnSubmittedRef = useRef(false);
+  const wasBusyRef = useRef(false);
+  const lastSpokenResponseIdRef = useRef<string | null>(assistantResponse?.id ?? null);
 
   const busy = status !== "idle";
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  useEffect(() => {
+    voiceConversationRef.current = voiceConversation;
+  }, [voiceConversation]);
+
+  const stopRecognition = useCallback(() => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.stop();
+    setListening(false);
+  }, []);
+
+  const startRecognition = useCallback(
+    (conversationMode: boolean) => {
+      if (recognitionRef.current) return;
+      if (
+        conversationMode &&
+        (!voiceConversationRef.current || statusRef.current !== "idle")
+      ) {
+        return;
+      }
+
+      const speechWindow = window as typeof window & {
+        SpeechRecognition?: SpeechRecognitionConstructor;
+        webkitSpeechRecognition?: SpeechRecognitionConstructor;
+      };
+      const Recognition =
+        speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+      if (!Recognition) {
+        toast.error(t("err.voiceUnsupported"));
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        return;
+      }
+
+      const recognition = new Recognition();
+      recognition.lang = lang === "ar" ? "ar-EG" : "en-US";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      turnSubmittedRef.current = false;
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((result) => result?.[0]?.transcript ?? "")
+          .join(" ")
+          .trim();
+        if (!transcript) return;
+
+        if (conversationMode && voiceConversationRef.current) {
+          turnSubmittedRef.current = true;
+          onSend(transcript, []);
+        } else {
+          setValue((current) => (current ? current + " " + transcript : transcript));
+        }
+      };
+
+      recognition.onerror = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        toast.error(t("err.generic"));
+      };
+
+      recognition.onend = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        if (
+          conversationMode &&
+          voiceConversationRef.current &&
+          !turnSubmittedRef.current
+        ) {
+          window.setTimeout(() => {
+            if (voiceConversationRef.current && statusRef.current === "idle") {
+              startRecognition(true);
+            }
+          }, 350);
+        }
+      };
+
+      recognitionRef.current = recognition;
+      setListening(true);
+      try {
+        recognition.start();
+      } catch {
+        recognitionRef.current = null;
+        setListening(false);
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        toast.error(t("err.generic"));
+      }
+    },
+    [lang, onSend, t],
+  );
+
+  const toggleVoice = () => {
+    if (voiceConversation) return;
+    if (listening) {
+      stopRecognition();
+      return;
+    }
+    startRecognition(false);
+  };
+
+  const toggleVoiceConversation = () => {
+    if (voiceConversation) {
+      voiceConversationRef.current = false;
+      setVoiceConversation(false);
+      stopRecognition();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setSpeakingReply(false);
+      return;
+    }
+    if (busy || imageMode) return;
+    if (listening) stopRecognition();
+
+    lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
+    wasBusyRef.current = false;
+    voiceConversationRef.current = true;
+    setVoiceConversation(true);
+    if (!("speechSynthesis" in window)) toast.error(t("err.speechUnsupported"));
+  };
+
+  useEffect(() => {
+    if (!voiceConversation) return;
+
+    if (status !== "idle") {
+      wasBusyRef.current = true;
+      stopRecognition();
+      return;
+    }
+
+    const response = assistantResponse;
+    if (
+      response?.id &&
+      response.id !== lastSpokenResponseIdRef.current &&
+      response.content.trim()
+    ) {
+      lastSpokenResponseIdRef.current = response.id;
+      wasBusyRef.current = false;
+      stopRecognition();
+
+      if (!("speechSynthesis" in window)) {
+        startRecognition(true);
+        return;
+      }
+
+      const speechText = getSpeechText(response.content);
+      if (!speechText) {
+        startRecognition(true);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(speechText);
+      utterance.lang = lang === "ar" ? "ar-EG" : "en-US";
+      utterance.rate = 1;
+      const preferredVoice = window.speechSynthesis
+        .getVoices()
+        .find((voice) => voice.lang.toLowerCase().startsWith(lang));
+      if (preferredVoice) utterance.voice = preferredVoice;
+      utterance.onend = () => setSpeakingReply(false);
+      utterance.onerror = () => setSpeakingReply(false);
+
+      window.speechSynthesis.cancel();
+      setSpeakingReply(true);
+      window.speechSynthesis.speak(utterance);
+      return;
+    }
+
+    if (wasBusyRef.current) {
+      wasBusyRef.current = false;
+      startRecognition(true);
+      return;
+    }
+
+    if (
+      !recognitionRef.current &&
+      !speakingReply &&
+      !window.speechSynthesis?.speaking
+    ) {
+      startRecognition(true);
+    }
+  }, [
+    assistantResponse,
+    lang,
+    speakingReply,
+    startRecognition,
+    status,
+    stopRecognition,
+    voiceConversation,
+  ]);
+
+  useEffect(
+    () => () => {
+      recognitionRef.current?.stop();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    },
+    [],
+  );
 
   useEffect(() => {
     textareaRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    if (status === "idle") textareaRef.current?.focus();
-  }, [status]);
+    if (status === "idle" && !voiceConversation) textareaRef.current?.focus();
+  }, [status, voiceConversation]);
 
   useEffect(() => {
     if (!seedText) return;
@@ -166,48 +408,7 @@ export function Composer({
     }
   };
 
-  const toggleVoice = () => {
-    if (listening) {
-      recognitionRef.current?.stop();
-      setListening(false);
-      return;
-    }
-    const Ctor =
-      (window as unknown as { SpeechRecognition?: new () => never }).SpeechRecognition ??
-      (window as unknown as { webkitSpeechRecognition?: new () => never }).webkitSpeechRecognition;
-    if (!Ctor) {
-      toast.error(t("err.voiceUnsupported"));
-      return;
-    }
-    const recognition = new Ctor() as unknown as {
-      lang: string;
-      interimResults: boolean;
-      continuous: boolean;
-      start: () => void;
-      stop: () => void;
-      onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-      onerror: () => void;
-      onend: () => void;
-    };
-    recognition.lang = document.documentElement.lang === "ar" ? "ar-SA" : "en-US";
-    recognition.interimResults = false;
-    recognition.continuous = false;
-    recognition.onresult = (event) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i += 1) {
-        transcript += event.results[i]?.[0]?.transcript ?? "";
-      }
-      setValue((current) => (current ? `${current} ${transcript}` : transcript));
-    };
-    recognition.onerror = () => {
-      setListening(false);
-      toast.error(t("err.generic"));
-    };
-    recognition.onend = () => setListening(false);
-    recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
-  };
+
 
   return (
     <div className="xv-composer-wrap px-4 pb-4 sm:px-6 sm:pb-5 xl:px-8">
@@ -315,6 +516,7 @@ export function Composer({
               aria-label={t("composer.generate")}
               title={t("composer.generate")}
               onClick={onToggleImageMode}
+              disabled={voiceConversation}
               className={cn(
                 "xv-focus inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors",
                 imageMode
@@ -333,14 +535,38 @@ export function Composer({
                 title={t("composer.voice")}
                 aria-pressed={listening}
                 onClick={toggleVoice}
+                disabled={voiceConversation || busy}
                 className={cn(
-                  "xv-focus grid h-8 w-8 place-items-center rounded-lg transition-colors",
+                  "xv-focus grid h-8 w-8 place-items-center rounded-lg transition-colors disabled:opacity-35",
                   listening
                     ? "bg-destructive/15 text-destructive"
                     : "text-muted-foreground hover:bg-hover hover:text-foreground",
                 )}
               >
                 <Mic className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                aria-label={
+                  voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")
+                }
+                title={
+                  voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")
+                }
+                aria-pressed={voiceConversation}
+                onClick={toggleVoiceConversation}
+                disabled={imageMode || (busy && !voiceConversation)}
+                className={cn(
+                  "xv-focus grid h-9 w-9 place-items-center rounded-xl border transition-all disabled:cursor-not-allowed disabled:opacity-35",
+                  voiceConversation
+                    ? "border-brand/40 bg-brand-soft text-brand shadow-[0_0_0_3px_hsl(var(--brand)/0.08)]"
+                    : "border-border bg-elevated text-muted-foreground hover:border-brand/40 hover:bg-hover hover:text-foreground",
+                )}
+              >
+                <AudioLines
+                  className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")}
+                />
               </button>
 
               {busy ? (
@@ -374,11 +600,19 @@ export function Composer({
         </div>
 
         <p className="mt-2.5 text-center text-[11px] text-faint" aria-live="polite">
-          {listening
-            ? t("state.listening")
-            : enterToSend
-              ? t("composer.hint")
-              : t("composer.hintCtrl")}
+          {voiceConversation
+            ? speakingReply
+              ? t("state.speaking")
+              : busy
+                ? t("state.voiceThinking")
+                : listening
+                  ? t("state.listening")
+                  : t("state.voiceReady")
+            : listening
+              ? t("state.listening")
+              : enterToSend
+                ? t("composer.hint")
+                : t("composer.hintCtrl")}
         </p>
         <p dir={dir} className="mt-1 px-1 text-end text-[10px] leading-relaxed text-faint">
           {t("composer.disclaimer")}
