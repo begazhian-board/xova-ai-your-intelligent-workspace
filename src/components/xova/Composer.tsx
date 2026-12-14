@@ -118,81 +118,88 @@ export function Composer({
     setListening(false);
   }, []);
 
-  const startRecognition = useCallback((conversationMode: boolean) => {
-    if (recognitionRef.current) return;
-    if (conversationMode && (!voiceConversationRef.current || statusRef.current !== "idle")) return;
+  const startRecognition = useCallback(
+    (conversationMode: boolean) => {
+      if (recognitionRef.current) return;
+      if (
+        conversationMode &&
+        (!voiceConversationRef.current || statusRef.current !== "idle")
+      )
+        return;
 
-    const speechWindow = window as typeof window & {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
-    if (!Recognition) {
-      toast.error(t("err.voiceUnsupported"));
-      if (conversationMode) {
-        voiceConversationRef.current = false;
-        setVoiceConversation(false);
+      const speechWindow = window as typeof window & {
+        SpeechRecognition?: SpeechRecognitionConstructor;
+        webkitSpeechRecognition?: SpeechRecognitionConstructor;
+      };
+      const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+      if (!Recognition) {
+        toast.error(t("err.voiceUnsupported"));
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        return;
       }
-      return;
-    }
 
-    const recognition = new Recognition();
-    recognition.lang = lang === "ar" ? "ar-EG" : "en-US";
-    recognition.interimResults = false;
-    recognition.continuous = false;
-    turnSubmittedRef.current = false;
+      const recognition = new Recognition();
+      recognition.lang = lang === "ar" ? "ar-EG" : "en-US";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      turnSubmittedRef.current = false;
 
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map((result) => result?.[0]?.transcript ?? "")
-        .join(" ")
-        .trim();
-      if (!transcript) return;
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((result) => result?.[0]?.transcript ?? "")
+          .join(" ")
+          .trim();
+        if (!transcript) return;
 
-      if (conversationMode && voiceConversationRef.current) {
-        turnSubmittedRef.current = true;
-        onSend(transcript, []);
-      } else {
-        setValue((current) => (current ? `${current} ${transcript}` : transcript));
+        if (conversationMode && voiceConversationRef.current) {
+          turnSubmittedRef.current = true;
+          onSend(transcript, []);
+        } else {
+          setValue((current) => (current ? current + " " + transcript : transcript));
+        }
+      };
+
+      recognition.onerror = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        toast.error(t("err.generic"));
+      };
+
+      recognition.onend = () => {
+        recognitionRef.current = null;
+        setListening(false);
+        if (conversationMode && voiceConversationRef.current && !turnSubmittedRef.current) {
+          window.setTimeout(() => {
+            if (voiceConversationRef.current && statusRef.current === "idle") {
+              startRecognition(true);
+            }
+          }, 350);
+        }
+      };
+
+      recognitionRef.current = recognition;
+      setListening(true);
+      try {
+        recognition.start();
+      } catch {
+        recognitionRef.current = null;
+        setListening(false);
+        if (conversationMode) {
+          voiceConversationRef.current = false;
+          setVoiceConversation(false);
+        }
+        toast.error(t("err.generic"));
       }
-    };
-
-    recognition.onerror = () => {
-      recognitionRef.current = null;
-      setListening(false);
-      if (conversationMode) {
-        voiceConversationRef.current = false;
-        setVoiceConversation(false);
-      }
-      toast.error(t("err.generic"));
-    };
-
-    recognition.onend = () => {
-      recognitionRef.current = null;
-      setListening(false);
-      if (conversationMode && voiceConversationRef.current && !turnSubmittedRef.current) {
-        window.setTimeout(() => {
-          if (voiceConversationRef.current && statusRef.current === "idle") {
-            startRecognition(true);
-          }
-        }, 350);
-      }
-    };
-
-    recognitionRef.current = recognition;
-    setListening(true);
-    try {
-      recognition.start();
-    } catch {
-      recognitionRef.current = null;
-      setListening(false);
-      if (conversationMode) {
-        voiceConversationRef.current = false;
-        setVoiceConversation(false);
-      }
-      toast.error(t("err.generic"));
-    }
-  }, [lang, onSend, t]);
+    },
+    [lang, onSend, t],
+  );
 
   const toggleVoice = () => {
     if (voiceConversation) return;
@@ -232,7 +239,11 @@ export function Composer({
     }
 
     const response = assistantResponse;
-    if (response?.id && response.id !== lastSpokenResponseIdRef.current && response.content.trim()) {
+    if (
+      response?.id &&
+      response.id !== lastSpokenResponseIdRef.current &&
+      response.content.trim()
+    ) {
       lastSpokenResponseIdRef.current = response.id;
       wasBusyRef.current = false;
       stopRecognition();
@@ -388,8 +399,6 @@ export function Composer({
     }
   };
 
-
-
   return (
     <div className="xv-composer-wrap px-4 pb-4 sm:px-6 sm:pb-5 xl:px-8">
       <div className="mx-auto w-full max-w-3xl">
@@ -528,8 +537,12 @@ export function Composer({
 
               <button
                 type="button"
-                aria-label={voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")}
-                title={voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")}
+                aria-label={
+                  voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")
+                }
+                title={
+                  voiceConversation ? t("composer.voiceChatStop") : t("composer.voiceChatStart")
+                }
                 aria-pressed={voiceConversation}
                 onClick={toggleVoiceConversation}
                 disabled={imageMode || (busy && !voiceConversation)}
@@ -540,7 +553,9 @@ export function Composer({
                     : "border-border bg-elevated text-muted-foreground hover:border-brand/40 hover:bg-hover hover:text-foreground",
                 )}
               >
-                <AudioLines className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")} />
+                <AudioLines
+                  className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")}
+                />
               </button>
 
               {busy ? (
