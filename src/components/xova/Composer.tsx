@@ -42,11 +42,11 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
 function getSpeechText(content: string) {
   return content
-    .replace(/```[\\s\\S]*?```/g, " ")
-    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
-    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, " ")
     .replace(/[*_`>#~]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
