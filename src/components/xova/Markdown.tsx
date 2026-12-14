@@ -1,8 +1,9 @@
-import { memo, useState } from "react";
+import { Children, isValidElement, memo, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { ChartBlock } from "./ChartBlock";
 
 function CodeBlock({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
@@ -41,7 +42,16 @@ export const Markdown = memo(function Markdown({ content }: { content: string })
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+          pre: ({ children }) => {
+            const child = Children.toArray(children)[0];
+            if (
+              isValidElement<{ className?: string; children?: ReactNode }>(child) &&
+              child.props.className?.includes("language-chart")
+            ) {
+              return <ChartBlock code={String(child.props.children ?? "").trim()} />;
+            }
+            return <CodeBlock>{children}</CodeBlock>;
+          },
           a: ({ href, children }) => (
             <a href={href} target="_blank" rel="noopener noreferrer">
               {children}
