@@ -6230,3 +6230,68 @@ button {
 .xv-math-block .katex-display {
   margin: 0 !important;
 }
+
+
+/* XOVA motion system: subtle, consistent movement across the whole workspace. */
+@keyframes xv-page-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes xv-soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes xv-glow-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 0%, transparent); }
+  50% { box-shadow: 0 0 26px 1px color-mix(in oklab, var(--brand) 13%, transparent); }
+}
+@keyframes xv-shimmer {
+  from { background-position: 180% 0; }
+  to { background-position: -180% 0; }
+}
+.xv-shell { animation: xv-page-enter 520ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-left-rail { animation: xv-page-enter 560ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-main-panel { animation: xv-page-enter 620ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-topbar { animation: xv-page-enter 650ms 70ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-sidebar-v3-nav-link, .xv-sidebar-v3-new-chat, .xv-sidebar-v3-settings,
+.xv-sidebar-v3-conversation, .xv-toolbar-icon, .xv-toolbar-primary {
+  transition: transform 220ms cubic-bezier(.2,.75,.25,1), box-shadow 220ms ease,
+    background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+.xv-sidebar-v3-nav-link:hover, .xv-sidebar-v3-new-chat:hover,
+.xv-sidebar-v3-settings:hover, .xv-toolbar-icon:hover, .xv-toolbar-primary:hover {
+  transform: translateY(-2px);
+}
+.xv-home-tool-card { animation: xv-page-enter 560ms both; transition: transform 240ms cubic-bezier(.2,.75,.25,1), box-shadow 240ms ease, border-color 240ms ease; }
+.xv-home-tool-card:nth-child(2) { animation-delay: 70ms; }
+.xv-home-tool-card:nth-child(3) { animation-delay: 140ms; }
+.xv-home-tool-card:nth-child(4) { animation-delay: 210ms; }
+.xv-home-tool-card:hover { transform: translateY(-4px) scale(1.012); box-shadow: var(--shadow-float); }
+.xv-mascot { transform-origin: 50% 80%; animation: xv-soft-float 4.2s ease-in-out infinite; }
+.xv-mascot[data-state="thinking"] { animation-duration: 1.2s; }
+.xv-mascot[data-state="lit"] { animation-duration: 2s; filter: drop-shadow(0 0 12px color-mix(in oklab, var(--brand) 30%, transparent)); }
+.xv-composer-dock { animation: xv-page-enter 500ms 120ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-composer:focus-within { animation: xv-glow-breathe 2.8s ease-in-out infinite; }
+.xv-prose > * { animation: xv-page-enter 360ms ease both; }
+.xv-prose > *:nth-child(2) { animation-delay: 35ms; }
+.xv-prose > *:nth-child(3) { animation-delay: 70ms; }
+.xv-prose > *:nth-child(4) { animation-delay: 105ms; }
+.xv-coder-page, .xv-image-studio { animation: xv-page-enter 520ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-coder-header { animation: xv-page-enter 480ms 50ms ease both; }
+.xv-coder-page button, .xv-image-studio button { transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+.xv-coder-page button:not(:disabled):hover, .xv-image-studio button:not(:disabled):hover { transform: translateY(-1px); }
+.xv-prose figure { animation: xv-page-enter 560ms cubic-bezier(.2,.75,.25,1) both; }
+.xv-prose .recharts-wrapper { animation: xv-page-enter 700ms 80ms ease both; }
+.xv-bot-aura-ring { animation: xv-glow-breathe 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .xv-shell, .xv-left-rail, .xv-main-panel, .xv-topbar, .xv-home-tool-card,
+  .xv-mascot, .xv-composer-dock, .xv-prose > *, .xv-coder-page, .xv-image-studio,
+  .xv-coder-header, .xv-prose figure, .xv-prose .recharts-wrapper, .xv-bot-aura-ring {
+    animation: none !important;
+  }
+  .xv-sidebar-v3-nav-link:hover, .xv-sidebar-v3-new-chat:hover,
+  .xv-sidebar-v3-settings:hover, .xv-toolbar-icon:hover, .xv-toolbar-primary:hover,
+  .xv-home-tool-card:hover, .xv-coder-page button:hover, .xv-image-studio button:hover {
+    transform: none !important;
+  }
+}
