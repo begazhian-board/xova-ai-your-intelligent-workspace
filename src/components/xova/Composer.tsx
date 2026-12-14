@@ -40,6 +40,16 @@ type SpeechRecognitionLike = {
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
+function getSpeechText(content: string) {
+  return content
+    .replace(/```[\\s\\S]*?```/g, " ")
+    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/[*_`>#~]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
 interface ComposerProps {
   mode: ModeId;
   onModeChange: (mode: ModeId) => void;
@@ -250,7 +260,13 @@ export function Composer({
         return;
       }
 
-      const utterance = new SpeechSynthesisUtterance(response.content);
+      const speechText = getSpeechText(response.content);
+      if (!speechText) {
+        startRecognition(true);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(speechText);
       utterance.lang = lang === "ar" ? "ar-EG" : "en-US";
       utterance.rate = 1;
       const preferredVoice = window.speechSynthesis
