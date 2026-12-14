@@ -95,8 +95,12 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
         if (dbError) console.error("conversations load", dbError.message);
         const list = (data ?? []).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updated_at }));
         setConversations(list);
-        setActiveId(list[0]?.id ?? null);
-        if (!list[0]) setLoading(false);
+        // Always start on the welcome screen; keep prior conversations in the sidebar
+        // without automatically opening the most recently updated one.
+        activeIdRef.current = null;
+        setActiveId(null);
+        setMessages([]);
+        setLoading(false);
       });
     return () => {
       active = false;
