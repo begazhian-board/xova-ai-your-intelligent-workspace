@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getAIProviderConfig } from "@/lib/ai-provider.server";
 
 async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/title")({
           const title = extractText(payload.choices?.[0]?.message?.content)
             .replace(/^["'“”]+|["'“”]+$/g, "")
             .replace(/[.!؟،,;:]+$/g, "")
-            .replace(/\\s+/g, " ")
+            .replace(/\s+/g, " ")
             .trim()
             .slice(0, 64);
           return Response.json({ title: title || null });
