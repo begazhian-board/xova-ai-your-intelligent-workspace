@@ -141,7 +141,7 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
       if (activeIdRef.current) return activeIdRef.current;
       if (!userId) return null;
       const clean = firstText.replace(/\s+/g, " ").trim();
-      const title = clean ? (clean.length > 60 ? `${clean.slice(0, 57)}…` : clean) : null;
+      const title: string | null = null;
       const { data, error: dbError } = await supabase
         .from("conversations")
         .insert({ user_id: userId, title })
