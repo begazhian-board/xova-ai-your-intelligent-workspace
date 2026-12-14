@@ -6295,3 +6295,177 @@ button {
     transform: none !important;
   }
 }
+
+
+/* Usability polish: clearer hierarchy, comfortable targets and predictable feedback. */
+.xv-sidebar-v3-nav-link,
+.xv-sidebar-v3-conversation,
+.xv-quicktool-card,
+.xv-home-tool-card,
+.xv-studio-control,
+.xv-studio-choice,
+.xv-coder-starter {
+  border-radius: 1rem;
+  transition:
+    transform 180ms cubic-bezier(.2,.75,.25,1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.xv-sidebar-v3-nav-link,
+.xv-sidebar-v3-new-chat,
+.xv-sidebar-v3-settings,
+.xv-toolbar-icon,
+.xv-toolbar-primary,
+.xv-quicktool-card,
+.xv-studio-icon-button {
+  min-height: 40px;
+}
+
+.xv-sidebar-v3-nav-link:focus-visible,
+.xv-sidebar-v3-conversation:focus-visible,
+.xv-quicktool-card:focus-visible,
+.xv-home-tool-card:focus-visible,
+.xv-studio-control:focus-visible,
+.xv-studio-choice:focus-visible,
+.xv-coder-page button:focus-visible,
+.xv-image-studio button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.xv-sidebar-v3-nav-link:active,
+.xv-sidebar-v3-new-chat:active,
+.xv-toolbar-icon:active,
+.xv-toolbar-primary:active,
+.xv-quicktool-card:active,
+.xv-home-tool-card:active,
+.xv-coder-page button:active,
+.xv-image-studio button:active {
+  transform: scale(.98);
+}
+
+.xv-sidebar-v3-conversation:hover,
+.xv-quicktool-card:hover,
+.xv-studio-control:hover,
+.xv-studio-choice:hover {
+  border-color: color-mix(in oklab, var(--brand) 38%, var(--border));
+}
+
+.xv-sidebar-v3-search {
+  min-height: 42px;
+  border-radius: .9rem;
+}
+
+.xv-sidebar-v3-search:focus-within,
+.xv-studio-input:focus-visible,
+.xv-coder-page input:focus-visible,
+.xv-coder-page textarea:focus-visible {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 13%, transparent);
+}
+
+.xv-user-message {
+  border-radius: 1.15rem 1.15rem .35rem 1.15rem;
+  padding: .8rem 1rem;
+  line-height: 1.75;
+}
+
+.xv-assistant-message {
+  line-height: 1.78;
+}
+
+.xv-composer {
+  border-radius: 1.35rem;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.xv-composer textarea {
+  min-height: 52px;
+  line-height: 1.7;
+}
+
+.xv-composer button:disabled,
+.xv-coder-page button:disabled,
+.xv-image-studio button:disabled {
+  cursor: not-allowed;
+  transform: none;
+  filter: saturate(.65);
+}
+
+.xv-tools-rail-v2 {
+  scrollbar-gutter: stable;
+}
+
+.xv-quicktool-card {
+  min-height: 76px;
+}
+
+.xv-studio-panel,
+.xv-studio-preview,
+.xv-coder-chat,
+.xv-coder-preview {
+  border-radius: 1.25rem;
+}
+
+.xv-studio-generate,
+.xv-toolbar-primary,
+.xv-sidebar-v3-new-chat {
+  box-shadow: 0 5px 16px color-mix(in oklab, var(--brand) 18%, transparent);
+}
+
+.xv-studio-generate:hover,
+.xv-toolbar-primary:hover,
+.xv-sidebar-v3-new-chat:hover {
+  box-shadow: 0 9px 24px color-mix(in oklab, var(--brand) 25%, transparent);
+}
+
+@media (max-width: 767px) {
+  .xv-composer-wrap {
+    padding-inline: .65rem;
+    padding-bottom: max(.65rem, env(safe-area-inset-bottom));
+  }
+
+  .xv-composer-dock {
+    padding-inline: .35rem;
+    gap: .35rem;
+  }
+
+  .xv-composer {
+    border-radius: 1.1rem;
+  }
+
+  .xv-user-message {
+    max-width: 94%;
+  }
+
+  .xv-tools-rail-v2 {
+    max-height: min(42vh, 360px);
+    overflow-y: auto;
+  }
+
+  .xv-studio-panel,
+  .xv-studio-preview,
+  .xv-coder-chat,
+  .xv-coder-preview {
+    border-radius: 1rem;
+  }
+}
+
+@media (hover: none) {
+  .xv-sidebar-v3-nav-link:hover,
+  .xv-sidebar-v3-new-chat:hover,
+  .xv-toolbar-icon:hover,
+  .xv-toolbar-primary:hover,
+  .xv-quicktool-card:hover,
+  .xv-home-tool-card:hover,
+  .xv-coder-page button:hover,
+  .xv-image-studio button:hover {
+    transform: none;
+  }
+}
