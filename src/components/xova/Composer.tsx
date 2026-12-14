@@ -41,11 +41,11 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
 function getSpeechText(content: string) {
   return content
-    .replace(/```[\\s\\S]*?```/g, " ")
-    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
-    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, " ")
     .replace(/[*_`>#~]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -192,7 +192,7 @@ export function Composer({
       }
       toast.error(t("err.generic"));
     }
-  }, [onSend, t]);
+  }, [lang, onSend, t]);
 
   const toggleVoice = () => {
     if (voiceConversation) return;
@@ -275,6 +275,7 @@ export function Composer({
     }
   }, [
     assistantResponse,
+    lang,
     speakingReply,
     startRecognition,
     status,
