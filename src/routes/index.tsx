@@ -209,17 +209,22 @@ function Workspace() {
   const mascotState = useMascotState(status);
 
   // Intelligent scrolling: follow the stream only while the user is at the bottom.
+  // The workspace is mounted after auth/profile loading, so reattach once it becomes ready.
   useEffect(() => {
     const node = scrollRef.current;
-    if (!node) return;
+    if (!node || authLoading || !user || profileLoading || !profile) return;
+
     const onScroll = () => {
-      const atBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 96;
+      const distanceFromBottom = node.scrollHeight - node.scrollTop - node.clientHeight;
+      const atBottom = distanceFromBottom < 96;
       pinnedRef.current = atBottom;
       setShowScrollToBottom(!atBottom && node.scrollHeight > node.clientHeight + 120);
     };
+
+    onScroll();
     node.addEventListener("scroll", onScroll, { passive: true });
     return () => node.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [authLoading, user?.id, profileLoading, profile]);
 
   useEffect(() => {
     const node = scrollRef.current;
