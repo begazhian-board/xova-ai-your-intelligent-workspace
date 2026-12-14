@@ -48,9 +48,8 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
     "Be genuinely helpful, calm and clear. Use Markdown: headings, lists, tables and fenced code blocks where they help.",
     "CHART OUTPUT: For graph requests or numerical data that benefit from a chart, render a chart rather than only describing one. Use a fenced block labeled chart.",
     "The chart block must contain valid JSON shaped like " +
-      "{\\"type\\":\\"bar|line|area|pie\\",\\"title\\":\\"Title\\",\\"description\\":\\"Optional note\\"," +
-      "\\"xKey\\":\\"category\\",\\"series\\":[{\\"key\\":\\"value\\",\\"label\\":\\"Series\\"}]," +
-      "\\"data\\":[{\\"category\\":\\"January\\",\\"value\\":12}]}." ,
+      '{"type":"bar|line|area|pie","title":"Title","description":"Optional note",' +
+      '"xKey":"category","series":[{"key":"value","label":"Series"}],"data":[{"category":"January","value":12}]}.' ,
     "Choose bar for comparisons, line for time trends, area for trend emphasis, and pie for parts of a whole; pie needs one series.",
     "Use 1–5 series and 1–48 points. Every series value must be finite, and each data row needs the category and all series keys.",
     "Explain the chart briefly. Never invent real-world data; label illustrative values as hypothetical in the text and chart description.",
