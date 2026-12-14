@@ -55,9 +55,11 @@ function parseChartSpec(source: string): ChartSpec | null {
     const raw: unknown = JSON.parse(source);
     if (!isRecord(raw)) return null;
 
-    const type = raw["type"];
-    const title = raw["title"];
-    const xKey = raw["xKey"];
+    // Accept both XOVA's native schema and the common chart schema emitted by AI models.
+    const rawType = raw["type"] ?? raw["chartType"];
+    const type = rawType === "pie" ? "pie" : rawType;
+    const title = raw["title"] ?? raw["name"] ?? "الرسم البياني";
+    const xKey = raw["xKey"] ?? raw["xAxisKey"] ?? "x";
     const rawSeries = raw["series"];
     const rawData = raw["data"];
 
@@ -83,20 +85,26 @@ function parseChartSpec(source: string): ChartSpec | null {
 
     for (const item of rawSeries) {
       if (
-        !isRecord(item) ||
-        typeof item["key"] !== "string" ||
-        !KEY_PATTERN.test(item["key"]) ||
-        item["key"] === xKey ||
-        typeof item["label"] !== "string" ||
-        !item["label"].trim() ||
-        item["label"].length > 80 ||
-        seenKeys.has(item["key"])
+        !isRecord(item)
+      ) {
+        return null;
+      }
+      const key = item["key"] ?? item["dataKey"] ?? item["yKey"];
+      const label = item["label"] ?? item["name"] ?? key;
+      if (
+        typeof key !== "string" ||
+        !KEY_PATTERN.test(key) ||
+        key === xKey ||
+        typeof label !== "string" ||
+        !label.trim() ||
+        label.length > 80 ||
+        seenKeys.has(key)
       ) {
         return null;
       }
 
-      seenKeys.add(item["key"]);
-      series.push({ key: item["key"], label: item["label"] });
+      seenKeys.add(key);
+      series.push({ key, label });
     }
 
     if (type === "pie" && series.length !== 1) return null;
@@ -156,7 +164,9 @@ export function ChartBlock({ code }: { code: string }) {
         role="status"
         className="my-4 rounded-xl border border-border bg-subtle p-3 text-sm text-muted-foreground"
       >
-        تعذّر عرض الرسم البياني بسبب تنسيق بيانات غير صالح.
+        {dir === "rtl"
+          ? "مش قادر أعرض الرسم بالصيغة دي. جرّب تطلب رسم بياني ببيانات واضحة."
+          : "This chart format could not be rendered. Ask for a chart with clearly labeled data."}
       </div>
     );
   }
