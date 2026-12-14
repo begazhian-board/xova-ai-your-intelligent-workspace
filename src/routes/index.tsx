@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, Info, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, Info, X } from "lucide-react";
 import { toast } from "sonner";
 import { Composer } from "@/components/xova/Composer";
 import { Message } from "@/components/xova/Message";
@@ -100,6 +100,7 @@ function Workspace() {
   const [imageMode, setImageMode] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
 
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
 
@@ -151,7 +152,9 @@ function Workspace() {
     const node = scrollRef.current;
     if (!node) return;
     const onScroll = () => {
-      pinnedRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 96;
+      const atBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 96;
+      pinnedRef.current = atBottom;
+      setShowScrollToBottom(!atBottom && node.scrollHeight > node.clientHeight + 120);
     };
     node.addEventListener("scroll", onScroll, { passive: true });
     return () => node.removeEventListener("scroll", onScroll);
@@ -164,6 +167,13 @@ function Workspace() {
   }, [messages, status]);
 
   const userMessageCount = messages.filter((message) => message.role === "user").length;
+  const assistantResponse = useMemo(() => {
+    const latest = [...messages].reverse().find(
+      (message) =>
+        message.role === "assistant" && !message.streaming && message.content.trim(),
+    );
+    return latest ? { id: latest.id, content: latest.content } : null;
+  }, [messages]);
   const title =
     conversations.find((c) => c.id === activeId)?.title ??
     (userMessageCount >= 3 ? conversationTitle(messages) : null);
@@ -280,7 +290,8 @@ function Workspace() {
           onNewChat={handleNewChat}
         />
 
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+        <div className="relative min-h-0 flex-1">
+          <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto">
           {messagesLoading ? (
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
               <Skeleton className="h-10 w-2/3 self-end rounded-2xl" />
@@ -305,6 +316,24 @@ function Workspace() {
                 </div>
               ))}
             </div>
+          )}
+          </div>
+          {messages.length > 0 && showScrollToBottom && (
+            <button
+              type="button"
+              onClick={() => {
+                const node = scrollRef.current;
+                if (!node) return;
+                pinnedRef.current = true;
+                setShowScrollToBottom(false);
+                node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
+              }}
+              aria-label={t("nav.scrollLatest")}
+              title={t("nav.scrollLatest")}
+              className="xv-focus absolute bottom-4 left-1/2 z-20 grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full border border-border bg-elevated/95 text-foreground shadow-lg backdrop-blur transition hover:bg-hover"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </button>
           )}
         </div>
 
@@ -339,6 +368,7 @@ function Workspace() {
           onSend={handleSend}
           onGenerateImage={(prompt) => void handleGenerateImage(prompt)}
           onStop={stop}
+          assistantResponse={assistantResponse}
           seedText={draft}
           onSeedConsumed={() => setDraft(null)}
         />
