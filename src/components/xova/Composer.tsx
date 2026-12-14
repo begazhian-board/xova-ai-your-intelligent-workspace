@@ -39,6 +39,16 @@ type SpeechRecognitionLike = {
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
+function getSpeechText(content: string) {
+  return content
+    .replace(/```[\\s\\S]*?```/g, " ")
+    .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+    .replace(/https?:\\/\\/\\S+/g, " ")
+    .replace(/[*_`>#~]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
 interface ComposerProps {
   mode: ModeId;
   onModeChange: (mode: ModeId) => void;
@@ -75,7 +85,7 @@ export function Composer({
   seedText,
   onSeedConsumed,
 }: ComposerProps) {
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const [value, setValue] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -127,7 +137,7 @@ export function Composer({
     }
 
     const recognition = new Recognition();
-    recognition.lang = document.documentElement.lang === "ar" ? "ar-EG" : "en-US";
+    recognition.lang = lang === "ar" ? "ar-EG" : "en-US";
     recognition.interimResults = false;
     recognition.continuous = false;
     turnSubmittedRef.current = false;
@@ -231,8 +241,14 @@ export function Composer({
         return;
       }
 
-      const language = document.documentElement.lang === "ar" ? "ar-EG" : "en-US";
-      const utterance = new SpeechSynthesisUtterance(response.content);
+      const language = lang === "ar" ? "ar-EG" : "en-US";
+      const speechText = getSpeechText(response.content);
+      if (!speechText) {
+        startRecognition(true);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(speechText);
       utterance.lang = language;
       utterance.rate = 1;
       const preferredVoice = window.speechSynthesis
