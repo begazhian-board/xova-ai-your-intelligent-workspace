@@ -123,6 +123,8 @@ function Workspace() {
   const [renameValue, setRenameValue] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
+  const [spaceDialogKind, setSpaceDialogKind] = useState<"project" | "folder" | null>(null);
+  const [spaceName, setSpaceName] = useState("");
   const [mode, setMode] = useState<ModeId>("instant");
   const [imageMode, setImageMode] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -202,6 +204,9 @@ function Workspace() {
     regenerate,
     generateImage,
     conversations,
+    spaces,
+    createSpace,
+    moveConversation,
     activeId,
     newChat,
     select,
@@ -299,6 +304,16 @@ function Workspace() {
       messages={messages}
       loading={messagesLoading}
       conversations={conversations}
+      spaces={spaces}
+      onCreateSpace={(kind) => {
+        setSpaceDialogKind(kind);
+        setSpaceName("");
+      }}
+      onMoveConversation={(id, spaceId) => {
+        void moveConversation(id, spaceId).then(({ error: moveError }) =>
+          moveError ? toast.error(t("err.generic")) : toast.success(t("toast.saved")),
+        );
+      }}
       activeId={activeId}
       onSelect={(id) => {
         setDrawer(false);
@@ -459,6 +474,62 @@ function Workspace() {
           if (activeId) setConfirmDelete(activeId);
         }}
       />
+
+      <Dialog open={spaceDialogKind !== null} onOpenChange={(open) => !open && setSpaceDialogKind(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader className="text-start">
+            <DialogTitle className="text-base">
+              {spaceDialogKind === "project"
+                ? (dir === "rtl" ? "إنشاء مشروع جديد" : "Create a new project")
+                : (dir === "rtl" ? "إنشاء مجلد جديد" : "Create a new folder")}
+            </DialogTitle>
+          </DialogHeader>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground">
+              {dir === "rtl" ? "الاسم" : "Name"}
+            </span>
+            <input
+              autoFocus
+              maxLength={80}
+              value={spaceName}
+              onChange={(event) => setSpaceName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (!spaceDialogKind || !spaceName.trim()) return;
+                  void createSpace(spaceName, spaceDialogKind).then(({ error: createError }) => {
+                    if (createError) toast.error(t("err.generic"));
+                    else toast.success(t("toast.saved"));
+                    setSpaceDialogKind(null);
+                  });
+                }
+              }}
+              placeholder={dir === "rtl" ? "اكتب الاسم هنا" : "Enter a name"}
+              className="xv-focus w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setSpaceDialogKind(null)} className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium">
+              {t("dialog.cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={!spaceName.trim()}
+              onClick={() => {
+                if (!spaceDialogKind || !spaceName.trim()) return;
+                void createSpace(spaceName, spaceDialogKind).then(({ error: createError }) => {
+                  if (createError) toast.error(t("err.generic"));
+                  else toast.success(t("toast.saved"));
+                  setSpaceDialogKind(null);
+                });
+              }}
+              className="xv-focus rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground disabled:opacity-50"
+            >
+              {dir === "rtl" ? "إنشاء" : "Create"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent className="max-w-sm">
