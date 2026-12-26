@@ -6469,3 +6469,150 @@ button {
     transform: none;
   }
 }
+
+
+/* XOVA clean visual refresh: monochrome surfaces, restrained blue accents. */
+:root {
+  --background: #ffffff;
+  --foreground: #111318;
+  --rail: #f6f7f9;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --composer: #ffffff;
+  --hover: #f0f4fa;
+  --active: #e8eef8;
+  --subtle: #f5f6f8;
+  --faint: #737985;
+  --border: #d9dde5;
+  --input: #d9dde5;
+  --brand: #2563eb;
+  --brand-soft: #eaf1ff;
+  --brand-foreground: #ffffff;
+}
+.dark {
+  --background: #090a0c;
+  --foreground: #f5f6f8;
+  --rail: #050608;
+  --surface: #0d0f13;
+  --elevated: #12151b;
+  --composer: #101318;
+  --hover: #191e27;
+  --active: #202a3b;
+  --subtle: #111419;
+  --faint: #969eac;
+  --border: #303640;
+  --input: #343b47;
+  --brand: #3b82f6;
+  --brand-soft: #172b4d;
+  --brand-foreground: #ffffff;
+}
+.xv-shell,
+.dark .xv-shell {
+  background: var(--background) !important;
+}
+.xv-shell::before,
+.xv-shell::after,
+.xv-wave-bg,
+.xv-ambient,
+.xv-studio-glow {
+  background-image: none !important;
+}
+.xv-sidebar,
+.dark .xv-sidebar,
+.xv-sidebar-v3 {
+  background: var(--rail) !important;
+  backdrop-filter: none !important;
+}
+.dark .xv-sidebar,
+.dark .xv-sidebar-v3 {
+  background: #050608 !important;
+}
+.xv-main-panel,
+.xv-topbar {
+  background: var(--background) !important;
+}
+.xv-sidebar-v3-header,
+.xv-sidebar-v3-primary,
+.xv-sidebar-v3-search-wrap,
+.xv-sidebar-v3-list-head {
+  border-color: var(--border) !important;
+}
+.xv-sidebar-v3-conversation.is-active,
+.xv-sidebar-v3-nav-link:hover,
+.xv-sidebar-v3-conversation-main:hover,
+.xv-sidebar-mini-button:hover,
+.xv-toolbar-icon:hover {
+  background: var(--hover) !important;
+  color: var(--brand) !important;
+}
+.xv-sidebar-v3-new-chat,
+.xv-toolbar-primary,
+.xv-home-primary-action,
+.xv-studio-generate {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.xv-sidebar-v3-new-chat:hover,
+.xv-toolbar-primary:hover,
+.xv-home-primary-action:hover,
+.xv-studio-generate:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+.xv-composer,
+.dark .xv-composer {
+  background: var(--composer) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 7%) !important;
+}
+.dark .xv-composer {
+  box-shadow: 0 10px 30px rgb(0 0 0 / 28%) !important;
+}
+.xv-composer:focus-within,
+.dark .xv-composer:focus-within {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 13%) !important;
+}
+.xv-home-tool-card,
+.xv-tool-card,
+.xv-studio-panel,
+.xv-studio-preview {
+  box-shadow: none !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+.xv-home-tool-card:hover,
+.xv-tool-card:hover {
+  border-color: var(--brand) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 6%) !important;
+}
+.dark .xv-home-tool-card:hover,
+.dark .xv-tool-card:hover {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%) !important;
+}
+.xv-home-tool-icon,
+.xv-home-tools-mark,
+.xv-home-tool-arrow {
+  background: var(--subtle) !important;
+  color: var(--brand) !important;
+  box-shadow: none !important;
+}
+.xv-hero-mark,
+.xv-tool-card,
+.xv-sidebar,
+.xv-topbar,
+.xv-home-tool-card,
+.xv-toolbar-icon,
+.xv-sidebar-v3-nav-link,
+.xv-sidebar-v3-conversation-main {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease !important;
+}
+@media (max-width: 767px) {
+  .xv-welcome { gap: 1.5rem !important; padding-top: 1.25rem !important; }
+  .xv-home-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .xv-composer-dock { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important; }
+}
