@@ -60,11 +60,20 @@ export interface ConversationSummary {
   id: string;
   title: string | null;
   updatedAt: string;
+  spaceId: string | null;
+}
+
+export interface ConversationSpace {
+  id: string;
+  name: string;
+  kind: "project" | "folder";
+  updatedAt: string;
 }
 
 export function useConversation(userId: string | undefined, config: AiConfig) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [spaces, setSpaces] = useState<ConversationSpace[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const activeIdRef = useRef<string | null>(null);
   activeIdRef.current = activeId;
@@ -85,15 +94,30 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
     }
     let active = true;
     setLoading(true);
-    supabase
-      .from("conversations")
-      .select("id,title,updated_at")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false })
-      .then(({ data, error: dbError }) => {
+    Promise.all([
+      supabase
+        .from("conversations")
+        .select("id,title,updated_at,space_id")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false }),
+      supabase
+        .from("conversation_spaces")
+        .select("id,name,kind,updated_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false }),
+    ]).then(([conversationResult, spaceResult]) => {
         if (!active) return;
-        if (dbError) console.error("conversations load", dbError.message);
-        const list = (data ?? []).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updated_at }));
+        if (conversationResult.error) console.error("conversations load", conversationResult.error.message);
+        if (spaceResult.error) console.error("conversation spaces load", spaceResult.error.message);
+        const list = (conversationResult.data ?? []).map((c) => ({
+          id: c.id, title: c.title, updatedAt: c.updated_at, spaceId: c.space_id,
+        }));
+        setSpaces((spaceResult.data ?? []).map((space) => ({
+          id: space.id,
+          name: space.name,
+          kind: space.kind as "project" | "folder",
+          updatedAt: space.updated_at,
+        })));
         setConversations(list);
         // Always start on the welcome screen; keep prior conversations in the sidebar
         // without automatically opening the most recently updated one.
@@ -154,7 +178,7 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
       skipLoadRef.current = true;
       activeIdRef.current = data.id;
       setActiveId(data.id);
-      setConversations((list) => [{ id: data.id, title: data.title, updatedAt: data.updated_at }, ...list]);
+      setConversations((list) => [{ id: data.id, title: data.title, updatedAt: data.updated_at, spaceId: null }, ...list]);
 
       // Generate a concise topic title in the background instead of copying the first message.
       void (async () => {
@@ -455,6 +479,44 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
     setActiveId(id);
   }, []);
 
+  const createSpace = useCallback(async (name: string, kind: "project" | "folder") => {
+    if (!userId) return { error: new Error("Not signed in"), data: null };
+    const cleanName = name.trim().slice(0, 80);
+    if (!cleanName) return { error: new Error("Name is required"), data: null };
+    const { data, error: dbError } = await supabase
+      .from("conversation_spaces")
+      .insert({ user_id: userId, name: cleanName, kind })
+      .select("id,name,kind,updated_at")
+      .single();
+    if (dbError || !data) return { error: dbError, data: null };
+    const space = { id: data.id, name: data.name, kind: data.kind as "project" | "folder", updatedAt: data.updated_at };
+    setSpaces((list) => [space, ...list]);
+    return { error: null, data: space };
+  }, [userId]);
+
+  const renameSpace = useCallback(async (id: string, name: string) => {
+    const cleanName = name.trim().slice(0, 80);
+    if (!cleanName) return { error: new Error("Name is required") };
+    const { error: dbError } = await supabase.from("conversation_spaces").update({ name: cleanName }).eq("id", id);
+    if (!dbError) setSpaces((list) => list.map((space) => space.id === id ? { ...space, name: cleanName } : space));
+    return { error: dbError };
+  }, []);
+
+  const removeSpace = useCallback(async (id: string) => {
+    const { error: dbError } = await supabase.from("conversation_spaces").delete().eq("id", id);
+    if (!dbError) {
+      setSpaces((list) => list.filter((space) => space.id !== id));
+      setConversations((list) => list.map((conversation) => conversation.spaceId === id ? { ...conversation, spaceId: null } : conversation));
+    }
+    return { error: dbError };
+  }, []);
+
+  const moveConversation = useCallback(async (id: string, spaceId: string | null) => {
+    const { error: dbError } = await supabase.from("conversations").update({ space_id: spaceId }).eq("id", id).eq("user_id", userId ?? "");
+    if (!dbError) setConversations((list) => list.map((conversation) => conversation.id === id ? { ...conversation, spaceId } : conversation));
+    return { error: dbError };
+  }, [userId]);
+
   const rename = useCallback(async (id: string, title: string | null) => {
     setConversations((list) => list.map((c) => (c.id === id ? { ...c, title } : c)));
     const { error: dbError } = await supabase.from("conversations").update({ title }).eq("id", id);
@@ -535,6 +597,11 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
 
   return {
     conversations,
+    spaces,
+    createSpace,
+    renameSpace,
+    removeSpace,
+    moveConversation,
     activeId,
     newChat,
     select,
