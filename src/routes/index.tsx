@@ -33,17 +33,19 @@ import { conversationTitle, type Attachment, type ModeId } from "@/lib/xova";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "XOVA AI — your calm AI assistant, by Begad" },
+      { title: "XOVA AI | Intelligent AI Chat, Research & Creation" },
+      { name: "keywords", content: "XOVA AI, Xova AI assistant, AI chat, AI workspace, Arabic AI assistant, web research, AI image generation" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       {
         name: "description",
         content:
-          "XOVA AI is a fast, focused AI assistant by Begad: real answers, six thinking modes, file and image understanding, in English and Arabic.",
+          "XOVA AI is an intelligent AI workspace for conversations, web research, file and image understanding, and AI image generation in Arabic and English.",
       },
-      { property: "og:title", content: "XOVA AI — your calm AI assistant, by Begad" },
+      { property: "og:title", content: "XOVA AI | Intelligent AI Chat, Research & Creation" },
       {
         property: "og:description",
         content:
-          "A fast, focused AI assistant with six thinking modes, file and image understanding, in English and Arabic.",
+          "Chat, research the web, understand files and images, and create with AI in one intelligent workspace.",
       },
     ],
   }),
