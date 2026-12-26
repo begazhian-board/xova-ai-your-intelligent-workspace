@@ -41,7 +41,8 @@ class AIProviderError extends Error {
   }
 }
 
-const MAX_PROVIDER_OUTPUT_CHARS = 1_500_000;
+const MAX_PROVIDER_OUTPUT_CHARS = 500_000;
+const PROVIDER_TIMEOUT_MS = 90_000;
 
 function extractCompletionText(value: unknown): string {
   if (typeof value === "string") return value;
@@ -177,10 +178,10 @@ interface GeneratedProject {
 }
 
 const MAX_PROMPT_LENGTH = 6_000;
-const MAX_INPUT_BYTES = 280_000;
-const MAX_OUTPUT_BYTES = 360_000;
-const MAX_FILES = 24;
-const MAX_FILE_BYTES = 70_000;
+const MAX_INPUT_BYTES = 160_000;
+const MAX_OUTPUT_BYTES = 220_000;
+const MAX_FILES = 16;
+const MAX_FILE_BYTES = 45_000;
 const ALLOWED_EXTENSIONS = new Set(["html", "css", "js", "mjs", "json", "md", "svg", "txt", "xml"]);
 const requestBuckets = new Map<string, number[]>();
 
@@ -319,13 +320,17 @@ export const Route = createFileRoute("/api/coder")({
           "Return ONLY valid JSON matching this structure: { \"name\": string, \"description\": string, \"files\": [{ \"path\": string, \"content\": string }] }. No Markdown fences and no commentary outside JSON.",
         ].join("\n");
 
-        const configuredCoderTokens = Number(process.env["AI_CODER_MAX_OUTPUT_TOKENS"] ?? 24_576);
+        const configuredCoderTokens = Number(process.env["AI_CODER_MAX_OUTPUT_TOKENS"] ?? 8_192);
         const maxCompletionTokens = Number.isFinite(configuredCoderTokens)
-          ? Math.max(8_192, Math.min(32_768, Math.floor(configuredCoderTokens)))
-          : 24_576;
+          ? Math.max(4_096, Math.min(12_288, Math.floor(configuredCoderTokens)))
+          : 8_192;
 
         const userPrompt =
           `Current project name: ${projectName}\n\nUser request:\n${prompt}${existingProject}`;
+
+        const timeoutController = new AbortController();
+        const timeoutId = setTimeout(() => timeoutController.abort(), PROVIDER_TIMEOUT_MS);
+        const providerSignal = AbortSignal.any([request.signal, timeoutController.signal]);
 
         try {
           const response = await fetch(provider.endpoint, {
@@ -346,7 +351,7 @@ export const Route = createFileRoute("/api/coder")({
                 { role: "user", content: userPrompt },
               ],
             }),
-            signal: request.signal,
+            signal: providerSignal,
           });
 
           if (!response.ok) {
@@ -395,6 +400,9 @@ export const Route = createFileRoute("/api/coder")({
           });
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
+          if (timeoutController.signal.aborted) {
+            return Response.json({ error: "err.coderTimeout" }, { status: 504 });
+          }
           if (error instanceof AIProviderError) {
             console.error("XOVA Coder provider stream failed", {
               status: error.statusCode,
@@ -416,6 +424,8 @@ export const Route = createFileRoute("/api/coder")({
             { error: error instanceof TypeError ? "err.aiNetwork" : "err.coderGeneration" },
             { status: 502 },
           );
+        } finally {
+          clearTimeout(timeoutId);
         }
       },
     },
