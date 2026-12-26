@@ -6616,3 +6616,255 @@ button {
   .xv-home-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .xv-composer-dock { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important; }
 }
+
+
+/* XOVA complete usability pass: chat, navigation, tools and responsive layouts. */
+.xv-prose {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.82;
+  letter-spacing: 0;
+}
+.xv-prose h1, .xv-prose h2, .xv-prose h3 {
+  scroll-margin-top: 5rem;
+  letter-spacing: -.018em;
+}
+.xv-prose pre {
+  position: relative;
+  max-width: 100%;
+  margin-block: 1rem;
+  border-radius: .85rem;
+  background: var(--rail);
+  border: 1px solid var(--border);
+}
+.xv-prose pre code {
+  display: block;
+  min-width: max-content;
+  line-height: 1.7;
+  tab-size: 2;
+}
+.xv-prose :not(pre) > code {
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+.xv-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: .8rem;
+  border: 1px solid var(--border);
+}
+.xv-prose th { white-space: nowrap; }
+.xv-prose img, .xv-prose video {
+  max-width: 100%;
+  height: auto;
+  border-radius: .9rem;
+}
+.xv-user-message {
+  max-width: min(88%, 46rem);
+  background: var(--brand) !important;
+  color: #fff !important;
+  border: 1px solid color-mix(in srgb, var(--brand) 82%, #000) !important;
+  overflow-wrap: anywhere;
+}
+.xv-assistant-message {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.xv-assistant-message a { text-underline-offset: 3px; }
+.xv-assistant-message :focus-visible { outline-offset: 3px; }
+
+/* Sidebar hierarchy and predictable navigation. */
+.xv-sidebar-v3 {
+  border-inline-end: 1px solid var(--border);
+  box-shadow: none !important;
+}
+.xv-sidebar-v3-header,
+.xv-sidebar-v3-primary,
+.xv-sidebar-v3-search-wrap,
+.xv-sidebar-v3-list-head {
+  background: transparent !important;
+}
+.xv-sidebar-v3-nav-link,
+.xv-sidebar-v3-conversation,
+.xv-sidebar-v3-settings {
+  min-height: 42px;
+  border: 1px solid transparent;
+}
+.xv-sidebar-v3-nav-link:hover,
+.xv-sidebar-v3-conversation:hover,
+.xv-sidebar-v3-settings:hover {
+  border-color: var(--border);
+}
+.xv-sidebar-v3-conversation.is-active {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--border)) !important;
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface)) !important;
+}
+.xv-sidebar-v3-search {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+.xv-sidebar-v3-new-chat {
+  min-height: 44px;
+  border-radius: .8rem;
+}
+
+/* Welcome screen: quiet hierarchy and clearer tool entry points. */
+.xv-welcome {
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem) 1rem;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+.xv-home-tools-grid {
+  width: min(100%, 58rem);
+  margin-inline: auto;
+  gap: .85rem;
+}
+.xv-home-tool-card {
+  min-width: 0;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  border-radius: 1rem !important;
+}
+.xv-home-tool-card:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* Composer: readable input, clear toolbar, comfortable send target. */
+.xv-composer-dock {
+  padding-bottom: max(.85rem, env(safe-area-inset-bottom));
+}
+.xv-composer {
+  width: 100%;
+  min-width: 0;
+  background: var(--composer) !important;
+  border: 1px solid var(--border) !important;
+}
+.xv-composer textarea {
+  min-height: 3.25rem;
+  max-height: 13rem;
+  padding-block: .8rem;
+  color: var(--foreground);
+  caret-color: var(--brand);
+  overflow-wrap: anywhere;
+}
+.xv-composer textarea::placeholder { color: var(--faint); opacity: 1; }
+.xv-composer button {
+  min-width: 36px;
+  min-height: 36px;
+}
+.xv-composer button:hover:not(:disabled) {
+  background-color: var(--hover);
+}
+.xv-composer button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Coder and image studio share the same calm panel language. */
+.xv-coder-page, .xv-image-studio {
+  color: var(--foreground);
+  min-width: 0;
+}
+.xv-coder-page [class*="preview"],
+.xv-coder-page [class*="chat"],
+.xv-image-studio [class*="panel"],
+.xv-image-studio [class*="preview"] {
+  border-color: var(--border);
+  box-shadow: none;
+}
+.xv-coder-page input,
+.xv-coder-page textarea,
+.xv-image-studio input,
+.xv-image-studio textarea {
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.xv-coder-page button,
+.xv-image-studio button {
+  min-height: 38px;
+}
+.xv-coder-page button:focus-visible,
+.xv-image-studio button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Dialogs and settings: consistent contrast and form controls. */
+[role="dialog"] {
+  max-width: min(96vw, 48rem);
+  max-height: min(90dvh, 52rem);
+  overflow-y: auto;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+[role="dialog"] input:not([type="checkbox"]):not([type="radio"]),
+[role="dialog"] textarea,
+[role="dialog"] select {
+  min-height: 40px;
+  max-width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+}
+[role="dialog"] button { min-height: 36px; }
+
+/* Global interaction polish without excessive motion or glow. */
+button, a, input, textarea, select, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+:focus-visible { scroll-margin-block: 5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .xv-sidebar-v3-nav-link,
+  .xv-sidebar-v3-conversation,
+  .xv-home-tool-card,
+  .xv-composer,
+  .xv-studio-panel,
+  .xv-studio-preview,
+  .xv-coder-chat,
+  .xv-coder-preview {
+    transition: background-color 170ms ease, border-color 170ms ease,
+      color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
+  }
+}
+
+/* Mobile/tablet: prevent cramped controls and horizontal page overflow. */
+@media (max-width: 767px) {
+  .xv-shell { min-height: 100dvh; }
+  .xv-main-panel { min-width: 0; width: 100%; }
+  .xv-topbar { min-height: 3.5rem; padding-inline: .65rem; }
+  .xv-composer-dock {
+    align-items: flex-end;
+    gap: .35rem;
+    padding-inline: .55rem;
+    padding-bottom: max(.65rem, env(safe-area-inset-bottom));
+  }
+  .xv-composer textarea { min-height: 2.8rem; font-size: 16px; }
+  .xv-user-message { max-width: 94%; }
+  .xv-prose { font-size: .93rem; }
+  .xv-prose pre { margin-inline: -.15rem; }
+  .xv-coder-page, .xv-image-studio { padding-inline: .65rem; }
+  [role="dialog"] {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: 88dvh;
+    border-radius: 1rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .xv-home-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xv-composer-dock { max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .xv-composer-dock { padding-inline: .3rem; }
+  .xv-composer { border-radius: .9rem !important; }
+  .xv-prose { font-size: .9rem; }
+}
