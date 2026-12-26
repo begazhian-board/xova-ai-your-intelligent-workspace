@@ -14,10 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversation_spaces: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           created_at: string
           id: string
+          space_id: string | null
           title: string | null
           updated_at: string
           user_id: string
@@ -25,6 +53,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          space_id?: string | null
           title?: string | null
           updated_at?: string
           user_id: string
@@ -32,6 +61,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          space_id?: string | null
           title?: string | null
           updated_at?: string
           user_id?: string
