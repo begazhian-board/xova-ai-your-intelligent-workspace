@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Code2,
+  Folder,
+  FolderPlus,
+  BriefcaseBusiness,
   Image as ImageIcon,
   LogOut,
   MessageSquare,
@@ -26,7 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/xova";
-import type { ConversationSummary } from "@/hooks/useConversation";
+import type { ConversationSpace, ConversationSummary } from "@/hooks/useConversation";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -34,6 +37,9 @@ interface SidebarProps {
   messages: ChatMessage[];
   loading: boolean;
   conversations: ConversationSummary[];
+  spaces: ConversationSpace[];
+  onCreateSpace: (kind: "project" | "folder") => void;
+  onMoveConversation: (id: string, spaceId: string | null) => void;
   activeId: string | null;
   onSelect: (id: string) => void;
   onRename: (id: string) => void;
@@ -54,6 +60,9 @@ export function Sidebar({
   messages,
   loading,
   conversations,
+  spaces,
+  onCreateSpace,
+  onMoveConversation,
   activeId,
   onSelect,
   onRename,
@@ -185,6 +194,27 @@ export function Sidebar({
         <div className="xv-sidebar-v3-section-label">
           {lang === "ar" ? "مساحتك" : "YOUR SPACE"}
         </div>
+        <div className="flex gap-1 px-1 pb-2">
+          <button type="button" onClick={() => onCreateSpace("project")} className="xv-sidebar-v3-nav-link xv-focus min-w-0 flex-1 text-xs">
+            <BriefcaseBusiness className="h-4 w-4 shrink-0" />
+            <span className="truncate">{lang === "ar" ? "مشروع" : "Project"}</span>
+          </button>
+          <button type="button" onClick={() => onCreateSpace("folder")} className="xv-sidebar-v3-nav-link xv-focus min-w-0 flex-1 text-xs">
+            <FolderPlus className="h-4 w-4 shrink-0" />
+            <span className="truncate">{lang === "ar" ? "مجلد" : "Folder"}</span>
+          </button>
+        </div>
+        {spaces.length > 0 && (
+          <div className="flex max-h-28 flex-col gap-0.5 overflow-y-auto px-1 pb-2">
+            {spaces.map((space) => (
+              <div key={space.id} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
+                {space.kind === "project" ? <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" /> : <Folder className="h-3.5 w-3.5 shrink-0" />}
+                <span className="truncate">{space.name}</span>
+                <span className="ms-auto text-[10px]">{space.kind === "project" ? (lang === "ar" ? "مشروع" : "Project") : (lang === "ar" ? "مجلد" : "Folder")}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="xv-sidebar-v3-nav">
           <Link
             to="/images"
@@ -290,6 +320,16 @@ export function Sidebar({
                     </span>
                   </button>
                   <span className="xv-sidebar-v3-row-actions">
+                    <select
+                      aria-label={lang === "ar" ? "نقل المحادثة إلى مشروع أو مجلد" : "Move conversation to a project or folder"}
+                      value={conversation.spaceId ?? ""}
+                      onChange={(event) => onMoveConversation(conversation.id, event.target.value || null)}
+                      className="xv-focus max-w-[92px] rounded-md border border-border bg-surface px-1 py-1 text-[10px] text-muted-foreground"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <option value="">{lang === "ar" ? "بدون" : "None"}</option>
+                      {spaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
+                    </select>
                     <button
                       type="button"
                       onClick={() => onRename(conversation.id)}
