@@ -764,7 +764,7 @@ function XovaCoder() {
               )}
             </div>
             <div className="flex items-center gap-1 rounded-xl border border-border bg-background/75 p-1">
-              {previewOptions.map(({ id, label, Icon }) => (
+              {previewOptions.map(({ id, label, glyph }) => (
                 <button
                   key={id}
                   type="button"
@@ -778,7 +778,7 @@ function XovaCoder() {
                       : "text-muted-foreground hover:bg-hover")
                   }
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <XovaGlyph name={glyph} className="h-3.5 w-3.5" />
                   <span className="hidden xl:inline">{label}</span>
                 </button>
               ))}
