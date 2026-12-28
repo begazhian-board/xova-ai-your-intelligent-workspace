@@ -29,5 +29,11 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build
         run: npm run build
+      - name: Verify Cloudflare Pages output
+        run: |
+          test -f dist/_worker.js/index.js
+          test -f dist/_routes.json
+          test -f dist/_headers
+          test -f dist/_redirects
       - name: Lint
         run: npm run lint
