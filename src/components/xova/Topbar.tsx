@@ -1,4 +1,4 @@
-import { Menu, Plus, Settings } from "lucide-react";
+import { XovaGlyph } from "./XovaGlyph";
 import { XovaWordmark } from "./Logo";
 import { ModeSelector } from "./ModeSelector";
 import { useI18n } from "@/lib/i18n";
@@ -37,7 +37,7 @@ export function Topbar({
         title={t("nav.menu")}
         className={`xv-toolbar-icon xv-focus grid h-10 w-10 shrink-0 place-items-center rounded-xl ${deviceLayout === "mobile" ? "" : "md:hidden"}`}
       >
-        <Menu className="h-[18px] w-[18px]" />
+        <XovaGlyph name="menu" className="h-[18px] w-[18px]" />
       </button>
 
       <span className="xv-toolbar-divider hidden h-8 w-px shrink-0 md:block" />
@@ -70,7 +70,7 @@ export function Topbar({
           title={t("nav.settings")}
           className="xv-toolbar-icon xv-focus grid h-10 w-10 shrink-0 place-items-center rounded-xl"
         >
-          <Settings className="h-[17px] w-[17px]" />
+          <XovaGlyph name="settings" className="h-[17px] w-[17px]" />
         </button>
 
         <button
@@ -80,7 +80,7 @@ export function Topbar({
           aria-label={t("nav.newChat")}
           title={t("nav.newChat")}
         >
-          <Plus className="h-4 w-4" />
+          <XovaGlyph name="new" className="h-4 w-4" />
           <span className="hidden sm:inline">{t("nav.newChat")}</span>
         </button>
       </div>
