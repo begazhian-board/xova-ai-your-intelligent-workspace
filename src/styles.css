@@ -6868,3 +6868,77 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   .xv-composer { border-radius: .9rem !important; }
   .xv-prose { font-size: .9rem; }
 }
+
+
+/* XOVA signature glyph system: crisp line art with a quiet, crafted hover response. */
+.xv-welcome svg,
+.xv-tools-rail svg,
+.xv-sidebar svg,
+.xv-topbar svg,
+.xv-composer svg {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.xv-home-tool-icon,
+.xv-quicktool-icon,
+.xv-tools-heading-icon,
+.xv-tools-footer-mark,
+.xv-sidebar-v3-new-icon {
+  position: relative;
+  isolation: isolate;
+  transition: transform 180ms ease, color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.xv-home-tool-card:hover .xv-home-tool-icon,
+.xv-quicktool-card:hover .xv-quicktool-icon,
+.xv-sidebar-v3-new-chat:hover .xv-sidebar-v3-new-icon {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.xv-home-tool-icon svg,
+.xv-quicktool-icon svg,
+.xv-tools-heading-icon svg,
+.xv-tools-footer-mark svg,
+.xv-sidebar-v3-new-icon svg {
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--brand) 12%, transparent));
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.xv-home-tool-card:hover .xv-home-tool-icon svg,
+.xv-quicktool-card:hover .xv-quicktool-icon svg {
+  transform: scale(1.08);
+  filter: drop-shadow(0 2px 5px color-mix(in oklab, var(--brand) 24%, transparent));
+}
+
+.xv-sidebar-v3-nav-link svg,
+.xv-sidebar-mini-button svg,
+.xv-toolbar-icon svg,
+.xv-composer button svg {
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.xv-sidebar-v3-nav-link:hover svg,
+.xv-sidebar-mini-button:hover svg,
+.xv-toolbar-icon:hover svg,
+.xv-composer button:hover svg {
+  color: var(--color-brand);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xv-home-tool-icon,
+  .xv-quicktool-icon,
+  .xv-tools-heading-icon,
+  .xv-tools-footer-mark,
+  .xv-sidebar-v3-new-icon,
+  .xv-home-tool-icon svg,
+  .xv-quicktool-icon svg,
+  .xv-tools-heading-icon svg,
+  .xv-tools-footer-mark svg,
+  .xv-sidebar-v3-new-icon svg,
+  .xv-sidebar-v3-nav-link svg,
+  .xv-sidebar-mini-button svg,
+  .xv-toolbar-icon svg,
+  .xv-composer button svg { transition: none; }
+}
