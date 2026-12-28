@@ -1,7 +1,9 @@
 name: Format export feature
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - feat/direct-gemini-tavily-search
 
 permissions:
   contents: write
