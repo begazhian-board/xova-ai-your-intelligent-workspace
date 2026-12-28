@@ -29,6 +29,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAppearance } from "@/lib/appearance";
 import { useI18n } from "@/lib/i18n";
 import { conversationTitle, type Attachment, type ModeId } from "@/lib/xova";
+import { exportConversation } from "@/lib/conversation-export";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -396,6 +397,29 @@ function Workspace() {
           onOpenDrawer={() => setDrawer(true)}
           onNewChat={handleNewChat}
         />
+
+        {messages.length > 0 && !messagesLoading && (
+          <div className="flex flex-wrap items-center justify-end gap-2 px-4 pb-2 sm:px-6" aria-label={dir === "rtl" ? "تصدير المحادثة" : "Export conversation"}>
+            {(["txt", "md", "zip"] as const).map((format) => (
+              <button
+                key={format}
+                type="button"
+                onClick={() => {
+                  try {
+                    exportConversation(messages.filter((message) => !message.streaming), format);
+                    toast.success(dir === "rtl" ? "تم تجهيز التصدير" : "Export prepared");
+                  } catch (caught) {
+                    console.error("Conversation export failed", caught);
+                    toast.error(t("err.generic"));
+                  }
+                }}
+                className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-hover hover:text-foreground"
+              >
+                {format === "txt" ? "TXT" : format === "md" ? "Markdown" : "ZIP"}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="relative min-h-0 flex-1">
           <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto">
