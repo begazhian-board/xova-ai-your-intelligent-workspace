@@ -1,19 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Code2,
   Folder,
-  FolderPlus,
-  BriefcaseBusiness,
   Image as ImageIcon,
   LogOut,
-  MessageSquare,
-  PanelLeftClose,
-  PanelLeftOpen,
   Pencil,
-  Plus,
-  Search,
-  Settings,
   Trash2,
   User,
   X,
