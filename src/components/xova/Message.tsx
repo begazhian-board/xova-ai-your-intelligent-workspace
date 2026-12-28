@@ -1,19 +1,7 @@
 import { useState } from "react";
 import {
-  Check,
-  Copy,
-  Download,
-  ExternalLink,
-  Flag,
-  MoreHorizontal,
-  Pencil,
-  RefreshCw,
-  Share2,
-  ThumbsDown,
-  ThumbsUp,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
+import { XovaGlyph } from "./XovaGlyph";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
 import { XovaMark } from "./Logo";
@@ -164,7 +152,7 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
                 }}
                 className="xv-focus inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
               >
-                <Download className="h-3.5 w-3.5" />
+                <XovaGlyph name="download" className="h-3.5 w-3.5" />
                 {t("msg.download")}
               </button>
               <button
@@ -172,7 +160,7 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
                 onClick={onRegenerate}
                 className="xv-focus inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <XovaGlyph name="refresh" className="h-3.5 w-3.5" />
                 {t("msg.regenerate")}
               </button>
             </figcaption>
@@ -240,7 +228,7 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
                     <span className="line-clamp-1 font-medium text-foreground">{source.title}</span>
                     <span className="flex items-center gap-1 text-muted-foreground">
                       {new URL(source.url).hostname.replace(/^www\./, "")}
-                      <ExternalLink className="h-3 w-3" />
+                      <XovaGlyph name="external" className="h-3 w-3" />
                     </span>
                   </a>
                 </li>
@@ -255,10 +243,10 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
               label={copied ? t("msg.copied") : t("msg.copy")}
               onClick={() => void copy(message.content)}
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <XovaGlyph name="check" className="h-3.5 w-3.5" /> : <XovaGlyph name="copy" className="h-3.5 w-3.5" />}
             </IconButton>
             <IconButton label={t("msg.regenerate")} onClick={onRegenerate}>
-              <RefreshCw className="h-3.5 w-3.5" />
+              <XovaGlyph name="refresh" className="h-3.5 w-3.5" />
             </IconButton>
             <IconButton
               label={t("msg.like")}
@@ -268,7 +256,7 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
                 toast.success(t("toast.feedback"));
               }}
             >
-              <ThumbsUp className="h-3.5 w-3.5" />
+              <XovaGlyph name="upvote" className="h-3.5 w-3.5" />
             </IconButton>
             <IconButton
               label={t("msg.dislike")}
@@ -278,36 +266,36 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
                 toast.success(t("toast.feedback"));
               }}
             >
-              <ThumbsDown className="h-3.5 w-3.5" />
+              <XovaGlyph name="downvote" className="h-3.5 w-3.5" />
             </IconButton>
             <IconButton
               label={t("msg.share")}
               onClick={() => void copy(message.content, t("toast.shareCopied"))}
             >
-              <Share2 className="h-3.5 w-3.5" />
+              <XovaGlyph name="share" className="h-3.5 w-3.5" />
             </IconButton>
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label={t("msg.more")}
                 className="xv-focus grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
               >
-                <MoreHorizontal className="h-3.5 w-3.5" />
+                <XovaGlyph name="more" className="h-3.5 w-3.5" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-48">
                 <DropdownMenuItem onClick={readAloud}>
                   {speaking ? (
-                    <VolumeX className="me-2 h-4 w-4" />
+                    <XovaGlyph name="mute" className="me-2 h-4 w-4" />
                   ) : (
-                    <Volume2 className="me-2 h-4 w-4" />
+                    <XovaGlyph name="volume" className="me-2 h-4 w-4" />
                   )}
                   {speaking ? t("msg.stopReading") : t("msg.readAloud")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setEditing(true)}>
-                  <Pencil className="me-2 h-4 w-4" />
+                  <XovaGlyph name="edit" className="me-2 h-4 w-4" />
                   {t("msg.edit")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => toast.success(t("toast.reported"))}>
-                  <Flag className="me-2 h-4 w-4" />
+                  <XovaGlyph name="flag" className="me-2 h-4 w-4" />
                   {t("msg.report")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
