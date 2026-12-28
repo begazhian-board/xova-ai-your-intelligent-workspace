@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ModeSelector } from "./ModeSelector";
+import { XovaGlyph } from "./XovaGlyph";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
@@ -491,7 +492,7 @@ export function Composer({
               onClick={() => fileRef.current?.click()}
               className="xv-focus grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
             >
-              <Paperclip className="h-4 w-4" />
+              <XovaGlyph name="attach" className="h-4 w-4" />
             </button>
 
             {!imageMode && <ModeSelector mode={mode} onChange={onModeChange} />}
@@ -510,7 +511,7 @@ export function Composer({
                   : "text-muted-foreground hover:bg-hover hover:text-foreground",
               )}
             >
-              <ImageIcon className="h-3.5 w-3.5" />
+              <XovaGlyph name="image" className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t("composer.generate")}</span>
             </button>
 
@@ -529,7 +530,7 @@ export function Composer({
                     : "text-muted-foreground hover:bg-hover hover:text-foreground",
                 )}
               >
-                <Mic className="h-4 w-4" />
+                <XovaGlyph name="mic" className="h-4 w-4" />
               </button>
 
               <button
@@ -550,9 +551,7 @@ export function Composer({
                     : "border-border bg-elevated text-muted-foreground hover:border-brand/40 hover:bg-hover hover:text-foreground",
                 )}
               >
-                <AudioLines
-                  className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")}
-                />
+                <XovaGlyph name="voice" className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")} />
               </button>
 
               {busy ? (
@@ -566,7 +565,7 @@ export function Composer({
                   {status === "generating" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Square className="h-3.5 w-3.5" />
+                    <XovaGlyph name="stop" className="h-3.5 w-3.5" />
                   )}
                 </button>
               ) : (
@@ -578,7 +577,7 @@ export function Composer({
                   title={t("composer.send")}
                   className="xv-focus grid h-9 w-9 place-items-center rounded-xl bg-brand text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
                 >
-                  <ArrowUp className="h-4 w-4" />
+                  <XovaGlyph name="send" className="h-4 w-4" />
                 </button>
               )}
             </span>
