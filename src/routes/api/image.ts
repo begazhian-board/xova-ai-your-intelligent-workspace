@@ -45,7 +45,7 @@ async function authenticate(request: Request) {
 
 /** Free, keyless translation to English; returns the original text on any failure. */
 async function translateToEnglish(text: string) {
-  if (!/[^\x00-\x7F]/.test(text)) return text;
+  if (Array.from(text).every((character) => character.charCodeAt(0) <= 127)) return text;
   try {
     const res = await fetch(
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text)}`,
