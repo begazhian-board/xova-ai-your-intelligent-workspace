@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowUp,
-  AudioLines,
   FileText,
   Image as ImageIcon,
   Loader2,
-  Mic,
-  Paperclip,
-  Square,
   Table2,
   X,
 } from "lucide-react";
