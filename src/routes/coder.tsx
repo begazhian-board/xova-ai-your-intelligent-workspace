@@ -19,6 +19,7 @@ import {
   Tablet,
   Trash2,
 } from "lucide-react";
+import { XovaGlyph } from "@/components/xova/XovaGlyph";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -484,10 +485,10 @@ function XovaCoder() {
           aria-label={isArabic ? "العودة إلى XOVA" : "Back to XOVA"}
           className="xv-focus grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-surface/70 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <XovaGlyph name="back" className="h-4 w-4" />
         </Link>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/12 text-brand">
-          <Code2 className="h-5 w-5" />
+          <XovaGlyph name="code" className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">XOVA Coder</span>
@@ -518,7 +519,7 @@ function XovaCoder() {
           title={isArabic ? "حذف المشروع الحالي" : "Delete current project"}
           className="xv-focus hidden h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-surface/70 text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-35 sm:inline-grid"
         >
-          <Trash2 className="h-4 w-4" />
+          <XovaGlyph name="trash" className="h-4 w-4" />
         </button>
 
         <button
@@ -526,7 +527,7 @@ function XovaCoder() {
           onClick={startNewProject}
           className="xv-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface/70 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
         >
-          <Plus className="h-4 w-4" />
+          <XovaGlyph name="new" className="h-4 w-4" />
           <span className="hidden sm:inline">{isArabic ? "مشروع جديد" : "New project"}</span>
         </button>
         <button
@@ -535,7 +536,7 @@ function XovaCoder() {
           disabled={fileCount === 0}
           className="xv-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-semibold text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Download className="h-4 w-4" />
+          <XovaGlyph name="download" className="h-4 w-4" />
           <span className="hidden sm:inline">{isArabic ? "تحميل ZIP" : "Export ZIP"}</span>
         </button>
       </header>
@@ -570,7 +571,7 @@ function XovaCoder() {
                 title={isArabic ? "حذف المشروع" : "Delete project"}
                 className="xv-focus grid h-7 w-7 place-items-center rounded-e-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-35"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <XovaGlyph name="trash" className="h-3.5 w-3.5" />
               </button>
             </div>
           ))}
@@ -588,7 +589,7 @@ function XovaCoder() {
               : "border-border text-muted-foreground")
           }
         >
-          <Code2 className="me-2 inline h-4 w-4" />
+          <XovaGlyph name="code" className="me-2 inline h-4 w-4" />
           {isArabic ? "البناء والمحادثة" : "Build & chat"}
         </button>
         <button
@@ -601,7 +602,7 @@ function XovaCoder() {
               : "border-border text-muted-foreground")
           }
         >
-          <Eye className="me-2 inline h-4 w-4" />
+          <XovaGlyph name="preview" className="me-2 inline h-4 w-4" />
           {isArabic ? "معاينة الموقع" : "Live preview"}
         </button>
       </div>
@@ -629,7 +630,7 @@ function XovaCoder() {
               </p>
             </div>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-              <Code2 className="h-4 w-4" />
+              <XovaGlyph name="code" className="h-4 w-4" />
             </span>
           </div>
 
@@ -637,7 +638,7 @@ function XovaCoder() {
             {!activeProject || activeProject.messages.length === 0 ? (
               <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center">
                 <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-brand/20 bg-brand/10 text-brand">
-                  <Code2 className="h-7 w-7" />
+                  <XovaGlyph name="code" className="h-7 w-7" />
                 </div>
                 <h2 className="text-center text-lg font-bold">
                   {isArabic ? "خلّي فكرتك تبقى موقع حقيقي" : "Turn your idea into a real website"}
@@ -658,9 +659,9 @@ function XovaCoder() {
                       }
                       className="xv-coder-starter xv-focus flex items-center gap-3 rounded-xl border border-border/80 bg-background/65 px-3 py-3 text-start text-xs transition-colors hover:border-brand/35 hover:bg-brand/5 disabled:opacity-50"
                     >
-                      <FileCode2 className="h-4 w-4 shrink-0 text-brand" />
+                      <XovaGlyph name="code" className="h-4 w-4 shrink-0 text-brand" />
                       <span className="min-w-0 flex-1">{isArabic ? starter.ar : starter.en}</span>
-                      <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <XovaGlyph name="back" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     </button>
                   ))}
                 </div>
@@ -683,7 +684,7 @@ function XovaCoder() {
                       }
                     >
                       {line.role === "assistant" ? (
-                        <Code2 className="h-4 w-4" />
+                        <XovaGlyph name="code" className="h-4 w-4" />
                       ) : (
                         <span className="text-[10px] font-bold">{isArabic ? "أنت" : "You"}</span>
                       )}
@@ -737,7 +738,7 @@ function XovaCoder() {
                 disabled={busy || !prompt.trim()}
                 className="xv-focus inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-3.5 text-xs font-semibold text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <XovaGlyph name="send" className="h-4 w-4" />}
                 {isArabic ? "نفّذ" : "Build"}
               </button>
             </div>
@@ -752,7 +753,7 @@ function XovaCoder() {
         >
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/70 px-3 py-3 sm:px-4">
             <div className="me-auto flex min-w-0 items-center gap-2">
-              <Eye className="h-4 w-4 shrink-0 text-brand" />
+              <XovaGlyph name="preview" className="h-4 w-4 shrink-0 text-brand" />
               <span className="truncate text-xs font-bold">
                 {isArabic ? "معاينة الموقع" : "Website preview"}
               </span>
@@ -790,7 +791,7 @@ function XovaCoder() {
               title={isArabic ? "تحديث المعاينة" : "Refresh preview"}
               className="xv-focus grid h-8 w-8 place-items-center rounded-lg border border-border bg-background/75 text-muted-foreground hover:bg-hover disabled:opacity-40"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <XovaGlyph name="refresh" className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -827,7 +828,7 @@ function XovaCoder() {
             ) : (
               <div className="flex min-h-[320px] w-full flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background/45 px-6 text-center">
                 <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand">
-                  <Laptop className="h-7 w-7" />
+                  <XovaGlyph name="laptop" className="h-7 w-7" />
                 </div>
                 <h2 className="mt-4 text-sm font-bold">
                   {isArabic ? "المعاينة هتظهر هنا" : "Your preview will appear here"}
@@ -838,7 +839,7 @@ function XovaCoder() {
                     : "Describe your website in the other panel and press Build. The result will show here."}
                 </p>
                 <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/75 px-3 py-1.5 text-[10px] text-muted-foreground">
-                  <FolderOpen className="h-3.5 w-3.5" />
+                  <XovaGlyph name="folder" className="h-3.5 w-3.5" />
                   {isArabic
                     ? "ملفات المشروع هتتجمع تلقائيًا"
                     : "Project files are collected automatically"}
@@ -850,9 +851,9 @@ function XovaCoder() {
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2.5 sm:px-4">
             <div className="flex min-w-0 items-center gap-2 text-[10px] text-muted-foreground">
               {fileCount > 0 ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <XovaGlyph name="check" className="h-3.5 w-3.5 text-emerald-500" />
               ) : (
-                <FileCode2 className="h-3.5 w-3.5" />
+                <XovaGlyph name="code" className="h-3.5 w-3.5" />
               )}
               <span>
                 {fileCount > 0
@@ -867,7 +868,7 @@ function XovaCoder() {
             {fileCount > 0 && (
               <details className="xv-coder-file-list relative">
                 <summary className="xv-focus cursor-pointer list-none rounded-lg border border-border bg-background/75 px-3 py-1.5 text-[10px] text-muted-foreground hover:text-foreground">
-                  <FileText className="me-1.5 inline h-3.5 w-3.5" />
+                  <XovaGlyph name="file" className="me-1.5 inline h-3.5 w-3.5" />
                   {isArabic ? "ملفات المشروع" : "Project files"}
                 </summary>
                 <div className="absolute bottom-full end-0 z-20 mb-2 max-h-52 w-64 overflow-y-auto rounded-xl border border-border bg-surface p-2 shadow-xl">
@@ -876,7 +877,7 @@ function XovaCoder() {
                       key={file.path}
                       className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] text-muted-foreground"
                     >
-                      <FileCode2 className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <XovaGlyph name="code" className="h-3.5 w-3.5 shrink-0 text-brand" />
                       <span className="truncate">{file.path}</span>
                     </div>
                   ))}
