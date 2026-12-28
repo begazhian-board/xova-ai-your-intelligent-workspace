@@ -1,13 +1,4 @@
-import {
-  ArrowUpRight,
-  BrainCircuit,
-  Code2,
-  Image as ImageIcon,
-  Lightbulb,
-  MessageCircle,
-  PanelsTopLeft,
-  Search,
-} from "lucide-react";
+import { XovaGlyph, type XovaGlyphName } from "./XovaGlyph";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 
@@ -31,42 +22,42 @@ export function Welcome({
 
   const tools = [
     {
-      Icon: ImageIcon,
+      glyph: "image",
       title: lang === "ar" ? "استوديو الصور" : "Image studio",
       description: lang === "ar" ? "حوّل أفكارك لصور مميزة" : "Turn ideas into images",
       action: "link-images",
       tone: "image",
     },
     {
-      Icon: Lightbulb,
+      glyph: "idea",
       title: lang === "ar" ? "تخيّل ما تحب" : "Imagine anything",
       description: lang === "ar" ? "أفكار جديدة من غير حدود" : "Fresh ideas without limits",
       action: "ideas",
       tone: "ideas",
     },
     {
-      Icon: Code2,
+      glyph: "code",
       title: lang === "ar" ? "مساعد برمجي" : "Coding assistant",
       description: lang === "ar" ? "اكتب وراجع الكود" : "Write and review code",
       action: "code",
       tone: "code",
     },
     {
-      Icon: BrainCircuit,
+      glyph: "brain",
       title: lang === "ar" ? "اشرح أي حاجة" : "Explain anything",
       description: lang === "ar" ? "شرح بسيط وأمثلة مفهومة" : "Clear answers and examples",
       action: "explain",
       tone: "explain",
     },
     {
-      Icon: Search,
+      glyph: "web",
       title: lang === "ar" ? "ابحث عن معلومات" : "Search the web",
       description: lang === "ar" ? "معلومات مفيدة على الإنترنت" : "Find useful information online",
       action: "search",
       tone: "search",
     },
     {
-      Icon: PanelsTopLeft,
+      glyph: "workspace",
       title: lang === "ar" ? "صمّم موقع ويب" : "Build a website",
       description: lang === "ar" ? "ابدأ مشروعك مع XOVA Coder" : "Start a project with XOVA Coder",
       action: "link-coder",
@@ -121,15 +112,15 @@ export function Welcome({
             }
             className="xv-home-primary-action xv-focus inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
           >
-            <MessageCircle className="h-4 w-4" />
+            <XovaGlyph name="chat" className="h-4 w-4" />
             {lang === "ar" ? "ابدأ محادثة" : "Start chatting"}
-            <ArrowUpRight className="h-4 w-4" />
+            <XovaGlyph name="arrow" className="h-4 w-4" />
           </button>
           <Link
             to="/images"
             className="xv-home-secondary-action xv-focus inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors"
           >
-            <ImageIcon className="h-4 w-4" />
+            <XovaGlyph name="image" className="h-4 w-4" />
             {lang === "ar" ? "استوديو الصور" : "Image studio"}
           </Link>
         </div>
@@ -151,16 +142,16 @@ export function Welcome({
             </p>
           </div>
           <span className="xv-home-tools-mark hidden h-10 w-10 place-items-center rounded-xl sm:grid">
-            <PanelsTopLeft className="h-5 w-5" />
+            <XovaGlyph name="workspace" className="h-5 w-5" />
           </span>
         </div>
 
         <div className="xv-home-tools-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {tools.map(({ Icon, title, description, action, tone }) => {
+          {tools.map(({ glyph, title, description, action, tone }) => {
             const content = (
               <>
                 <span className={`xv-home-tool-icon xv-home-tool-icon-${tone}`}>
-                  <Icon className="h-5 w-5" />
+                  <XovaGlyph name={glyph as XovaGlyphName} className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold">{title}</span>
