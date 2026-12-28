@@ -1,0 +1,29 @@
+name: Format XOVA icon system
+
+on:
+  push:
+    branches:
+      - feat/direct-gemini-tavily-search
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/direct-gemini-tavily-search
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx prettier --write src/components/xova/XovaGlyph.tsx src/components/xova/Sidebar.tsx src/components/xova/Topbar.tsx src/components/xova/Welcome.tsx src/components/xova/QuickTools.tsx src/components/xova/ModeSelector.tsx src/components/xova/Composer.tsx src/components/xova/Message.tsx src/components/xova/SettingsDialog.tsx src/routes/coder.tsx src/routes/images.tsx src/styles.css
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/components/xova/XovaGlyph.tsx src/components/xova/Sidebar.tsx src/components/xova/Topbar.tsx src/components/xova/Welcome.tsx src/components/xova/QuickTools.tsx src/components/xova/ModeSelector.tsx src/components/xova/Composer.tsx src/components/xova/Message.tsx src/components/xova/SettingsDialog.tsx src/routes/coder.tsx src/routes/images.tsx src/styles.css
+          git diff --cached --quiet || git commit -m "style: format complete XOVA icon system"
+          git push
