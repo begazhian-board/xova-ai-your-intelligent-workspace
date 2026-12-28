@@ -32,7 +32,7 @@ export type XovaGlyphName =
   | "check"
   | "download"
   | "refresh"
-  | "preview";
+  | "preview" | "back" | "trash" | "file" | "table" | "laptop" | "mobile" | "tablet" | "monitor" | "award" | "copy" | "share" | "upvote" | "downvote" | "volume" | "mute" | "edit" | "flag" | "more" | "external" | "mail" | "upload";
 
 export function XovaGlyph({
   name,
@@ -263,6 +263,28 @@ export function XovaGlyph({
           <circle cx="12" cy="10" r="1" />
         </>
       )}
+      {name === "back" && <><path d="M19 12H5M11 6l-6 6 6 6" /><path d="M20 5v14" opacity=".25" /></>}
+      {name === "trash" && <><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" /><path d="M10 10v7M14 10v7" /></>}
+      {name === "file" && <><path d="M6 3.5h8l4 4V20H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></>}
+      {name === "table" && <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 10h17M9 4.5v15M15 4.5v15" /></>}
+      {name === "laptop" && <><rect x="5" y="4" width="14" height="11" rx="1.8" /><path d="M3 19h18l-2-4H5z" /><path d="M10 17h4" opacity=".5" /></>}
+      {name === "mobile" && <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M10 5h4M11 18.5h2" /></>}
+      {name === "tablet" && <><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" /><path d="M10 5h4M11 18.5h2" /></>}
+      {name === "monitor" && <><rect x="3" y="3.5" width="18" height="13" rx="2" /><path d="M12 16.5v4M8 20.5h8M7 7.5h10" /></>}
+      {name === "award" && <><circle cx="12" cy="9" r="6" /><path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7" /><path d="m12 5.5 1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" /></>}
+      {name === "copy" && <><rect x="8" y="7" width="11" height="13" rx="2" /><path d="M15 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" /></>}
+      {name === "share" && <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.5-4.4M8.2 13.2l7.5 4.4" /></>}
+      {name === "upvote" && <><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2 2l-1 4h6a2 2 0 0 1 2 2l-1.5 7H7" /><path d="M10 15h6" opacity=".4" /></>}
+      {name === "downvote" && <><path d="M7 13V4H4v9zM7 13l4 7a2 2 0 0 0 2-2l-1-4h6a2 2 0 0 0 2-2l-1.5-7H7" /><path d="M10 9h6" opacity=".4" /></>}
+      {name === "volume" && <><path d="M4 10v4h4l5 4V6l-5 4zM16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /></>}
+      {name === "mute" && <><path d="M4 10v4h4l5 4V6l-5 4zM17 9l4 6M21 9l-4 6" /></>}
+      {name === "edit" && <><path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5z" /><path d="m13.8 6.7 3.5 3.5M4 4h6" /></>}
+      {name === "flag" && <><path d="M5 21V4M5 5h13l-2 4 2 4H5" /><path d="M5 4V2" opacity=".4" /></>}
+      {name === "more" && <><circle cx="5" cy="12" r="1.4" fill="currentColor" /><circle cx="12" cy="12" r="1.4" fill="currentColor" /><circle cx="19" cy="12" r="1.4" fill="currentColor" /></>}
+      {name === "external" && <><path d="M13 4h7v7M20 4l-9 9" /><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" /></>}
+      {name === "mail" && <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /><path d="M7 16h3" opacity=".45" /></>}
+      {name === "upload" && <><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 17v3h16v-3" /></>}
+
     </svg>
   );
 }
