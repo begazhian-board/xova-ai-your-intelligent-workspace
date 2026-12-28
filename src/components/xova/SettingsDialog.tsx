@@ -1,16 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  BrainCircuit,
-  Info,
-  Mail,
-  MessageCircle,
-  MessagesSquare,
-  Palette,
-  Settings2,
-  ShieldCheck,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import { Mail, MessageCircle, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -59,17 +48,6 @@ function SectionGlyph({ section }: { section: SectionId }) {
     </svg>
   );
 }
-
-const SECTION_ICONS: Record<SectionId, LucideIcon> = {
-  general: Settings2,
-  ai: BrainCircuit,
-  chat: MessagesSquare,
-  appearance: Palette,
-  account: UserRound,
-  privacy: ShieldCheck,
-  contact: MessageCircle,
-  about: Info,
-};
 
 interface SettingsDialogProps {
   open: boolean;
