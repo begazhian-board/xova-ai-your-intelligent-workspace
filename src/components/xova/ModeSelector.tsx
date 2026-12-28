@@ -1,4 +1,5 @@
-import { Brain, Check, Code2, Eye, Globe, Sigma, Zap, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { XovaGlyph, type XovaGlyphName } from "./XovaGlyph";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,18 +10,17 @@ import { MODES, type ModeId } from "@/lib/xova";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<ModeId, typeof Zap> = {
-  instant: Zap,
-  reasoning: Brain,
-  research: Globe,
-  vision: Eye,
-  coding: Code2,
-  engineering: Sigma,
+const MODE_GLYPHS: Record<ModeId, XovaGlyphName> = {
+  instant: "instant",
+  reasoning: "reasoning",
+  research: "web",
+  vision: "vision",
+  coding: "code",
+  engineering: "engineering",
 };
 
 export function ModeIcon({ mode, className }: { mode: ModeId; className?: string }) {
-  const Icon = ICONS[mode];
-  return <Icon className={cn("h-4 w-4", className)} aria-hidden="true" />;
+  return <XovaGlyph name={MODE_GLYPHS[mode]} className={cn("h-4 w-4", className)} />;
 }
 
 export function ModeSelector({
