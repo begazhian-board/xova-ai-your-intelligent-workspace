@@ -1,14 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  Folder,
-  Image as ImageIcon,
-  LogOut,
-  Pencil,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
+import { Folder, Image as ImageIcon, LogOut, Pencil, Trash2, User, X } from "lucide-react";
 import { XovaMark } from "./Logo";
 import { XovaGlyph } from "./XovaGlyph";
 import {
@@ -306,7 +298,10 @@ export function Sidebar({
       </div>
 
       <div className="xv-sidebar-v3-search-wrap">
-        <XovaGlyph name="search" className="xv-sidebar-search-icon pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
+        <XovaGlyph
+          name="search"
+          className="xv-sidebar-search-icon pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+        />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}

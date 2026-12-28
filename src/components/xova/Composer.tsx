@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  Table2,
-  X,
-} from "lucide-react";
+import { FileText, Image as ImageIcon, Loader2, Table2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ModeSelector } from "./ModeSelector";
 import { XovaGlyph } from "./XovaGlyph";
@@ -546,7 +540,10 @@ export function Composer({
                     : "border-border bg-elevated text-muted-foreground hover:border-brand/40 hover:bg-hover hover:text-foreground",
                 )}
               >
-                <XovaGlyph name="voice" className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")} />
+                <XovaGlyph
+                  name="voice"
+                  className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")}
+                />
               </button>
 
               {busy ? (

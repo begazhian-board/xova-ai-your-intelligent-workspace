@@ -11,7 +11,9 @@
  */
 
 @theme inline {
-  --font-sans: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+    Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -143,7 +145,8 @@
   * {
     border-color: var(--color-border);
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--color-brand) 62%, var(--color-muted-foreground)) transparent;
+    scrollbar-color: color-mix(in oklab, var(--color-brand) 62%, var(--color-muted-foreground))
+      transparent;
   }
 
   html {
@@ -153,7 +156,15 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family:
+      "Inter",
+      "Noto Sans Arabic",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
     font-optical-sizing: auto;
     font-kerning: normal;
     overflow-x: hidden;
@@ -169,7 +180,15 @@
   optgroup,
   option {
     font: inherit;
-    font-family: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family:
+      "Inter",
+      "Noto Sans Arabic",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
   }
 
   :focus-visible {
@@ -200,8 +219,11 @@
 
 /* Soft brand light at the top of the workspace */
 @utility xv-ambient {
-  background-image:
-    radial-gradient(60rem 22rem at 50% -8rem, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%);
+  background-image: radial-gradient(
+    60rem 22rem at 50% -8rem,
+    color-mix(in oklab, var(--brand) 9%, transparent),
+    transparent 70%
+  );
   background-repeat: no-repeat;
 }
 
@@ -217,7 +239,12 @@
 
 /* Brand gradient text for headings */
 @utility xv-gradient-text {
-  background: linear-gradient(110deg, var(--foreground) 25%, oklch(0.7 0.17 240) 55%, oklch(0.6 0.24 255));
+  background: linear-gradient(
+    110deg,
+    var(--foreground) 25%,
+    oklch(0.7 0.17 240) 55%,
+    oklch(0.6 0.24 255)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -225,14 +252,20 @@
 
 /* Suggestion cards lift slightly on hover */
 @utility xv-lift {
-  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
   &:hover {
     transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--brand) 35%, var(--border));
     box-shadow: var(--shadow-panel);
   }
   @media (prefers-reduced-motion: reduce) {
-    &:hover { transform: none; }
+    &:hover {
+      transform: none;
+    }
   }
 }
 
@@ -385,12 +418,19 @@
   }
 }
 
-
 /* XOVA workspace refresh — layered dark surfaces with restrained blue/violet light. */
 @utility xv-shell {
   background:
-    radial-gradient(ellipse 48rem 32rem at 50% -18%, color-mix(in oklab, var(--brand) 17%, transparent), transparent 72%),
-    radial-gradient(ellipse 30rem 28rem at 100% 100%, color-mix(in oklab, var(--brand) 8%, transparent), transparent 76%),
+    radial-gradient(
+      ellipse 48rem 32rem at 50% -18%,
+      color-mix(in oklab, var(--brand) 17%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 30rem 28rem at 100% 100%,
+      color-mix(in oklab, var(--brand) 8%, transparent),
+      transparent 76%
+    ),
     var(--background);
 }
 
@@ -407,8 +447,7 @@
 }
 
 .dark .xv-sidebar {
-  background:
-    linear-gradient(180deg, oklch(0.17 0.025 255 / 92%), oklch(0.145 0.018 255 / 97%));
+  background: linear-gradient(180deg, oklch(0.17 0.025 255 / 92%), oklch(0.145 0.018 255 / 97%));
 }
 
 @utility xv-main-panel {
@@ -445,7 +484,11 @@
 }
 
 .dark .xv-tool-card {
-  background-image: linear-gradient(145deg, oklch(0.24 0.025 255 / 44%), oklch(0.19 0.016 255 / 60%));
+  background-image: linear-gradient(
+    145deg,
+    oklch(0.24 0.025 255 / 44%),
+    oklch(0.19 0.016 255 / 60%)
+  );
 }
 
 .dark .xv-tool-card:hover {
@@ -455,8 +498,7 @@
 }
 
 .dark .xv-composer {
-  background:
-    linear-gradient(145deg, oklch(0.22 0.025 255 / 96%), oklch(0.18 0.016 255 / 98%));
+  background: linear-gradient(145deg, oklch(0.22 0.025 255 / 96%), oklch(0.18 0.016 255 / 98%));
 }
 
 @media (max-width: 767px) {
@@ -464,7 +506,6 @@
     width: 100%;
   }
 }
-
 
 /* Light mode: add a darker edge only to controls that have no border styling of their own. */
 :root:not(.dark) button:not([class*="border"]):not(.xv-composer button) {
@@ -517,13 +558,20 @@
 /* Image studio — a dedicated creative canvas for both themes. */
 .xv-studio-shell {
   background:
-    radial-gradient(ellipse 44rem 26rem at 50% -10rem, color-mix(in oklab, var(--brand) 15%, transparent), transparent 72%),
+    radial-gradient(
+      ellipse 44rem 26rem at 50% -10rem,
+      color-mix(in oklab, var(--brand) 15%, transparent),
+      transparent 72%
+    ),
     var(--background);
 }
 
 .xv-studio-glow {
-  background:
-    radial-gradient(ellipse 55% 75% at 50% 50%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 72%);
+  background: radial-gradient(
+    ellipse 55% 75% at 50% 50%,
+    color-mix(in oklab, var(--brand) 16%, transparent),
+    transparent 72%
+  );
 }
 
 .xv-studio-panel {
@@ -607,8 +655,7 @@
 
 .dark .xv-studio-panel,
 .dark .xv-studio-preview {
-  background:
-    linear-gradient(145deg, oklch(0.23 0.025 255 / 94%), oklch(0.17 0.016 255 / 96%));
+  background: linear-gradient(145deg, oklch(0.23 0.025 255 / 94%), oklch(0.17 0.016 255 / 96%));
   border-color: oklch(1 0 0 / 10%);
 }
 
@@ -634,7 +681,6 @@
 .dark .xv-studio-thumb.is-selected {
   border-color: oklch(0.68 0.19 255 / 75%);
 }
-
 
 /* Animated curved ribbons framing the XOVA workspace. */
 .xv-wave-bg {
@@ -758,7 +804,6 @@
   }
 }
 
-
 /* =========================================================
    XOVA theme pairing:
    - Light: full-app frosted glass surfaces (sidebar concept 3)
@@ -770,7 +815,12 @@
   background:
     radial-gradient(ellipse 48rem 34rem at 8% 4%, oklch(0.88 0.08 255 / 45%), transparent 70%),
     radial-gradient(ellipse 42rem 28rem at 92% 88%, oklch(0.88 0.08 235 / 35%), transparent 72%),
-    linear-gradient(135deg, oklch(0.975 0.018 255), oklch(0.955 0.026 255) 52%, oklch(0.97 0.022 230));
+    linear-gradient(
+      135deg,
+      oklch(0.975 0.018 255),
+      oklch(0.955 0.026 255) 52%,
+      oklch(0.97 0.022 230)
+    );
 }
 
 :root:not(.dark) .xv-main-panel {
@@ -787,8 +837,12 @@
   margin: 10px 8px;
   border: 1px solid oklch(1 0 0 / 78%);
   border-radius: 24px;
-  background:
-    linear-gradient(145deg, oklch(1 0 0 / 78%), oklch(0.96 0.035 255 / 57%) 54%, oklch(0.94 0.045 245 / 48%));
+  background: linear-gradient(
+    145deg,
+    oklch(1 0 0 / 78%),
+    oklch(0.96 0.035 255 / 57%) 54%,
+    oklch(0.94 0.045 245 / 48%)
+  );
   box-shadow:
     0 18px 48px oklch(0.43 0.1 255 / 10%),
     0 2px 8px oklch(0.4 0.08 255 / 5%),
@@ -811,8 +865,7 @@
   min-height: 46px;
   border: 1px solid oklch(0.78 0.08 255 / 48%);
   border-radius: 16px;
-  background:
-    linear-gradient(110deg, oklch(0.94 0.07 255 / 92%), oklch(0.9 0.075 250 / 90%));
+  background: linear-gradient(110deg, oklch(0.94 0.07 255 / 92%), oklch(0.9 0.075 250 / 90%));
   color: oklch(0.34 0.14 255);
   box-shadow:
     0 8px 20px oklch(0.55 0.14 255 / 13%),
@@ -866,7 +919,10 @@
   border: 1px solid transparent;
   border-radius: 16px;
   background: oklch(1 0 0 / 28%);
-  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 :root:not(.dark) .xv-sidebar-conversation:hover {
@@ -1013,7 +1069,9 @@
   border-radius: 50%;
   background: linear-gradient(145deg, oklch(0.3 0.05 255 / 72%), oklch(0.22 0.035 255 / 82%));
   color: oklch(0.82 0.1 255);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 8%), 0 4px 14px oklch(0 0 0 / 16%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 8%),
+    0 4px 14px oklch(0 0 0 / 16%);
 }
 
 .dark .xv-sidebar-image-link {
@@ -1057,7 +1115,9 @@
 .dark .xv-sidebar-conversation:has([aria-current="page"]) {
   border-color: oklch(0.68 0.19 255 / 44%);
   background: linear-gradient(100deg, oklch(0.28 0.07 255 / 78%), oklch(0.22 0.045 250 / 76%));
-  box-shadow: 0 6px 20px oklch(0.28 0.13 255 / 20%), inset 3px 0 0 oklch(0.7 0.18 255 / 85%);
+  box-shadow:
+    0 6px 20px oklch(0.28 0.13 255 / 20%),
+    inset 3px 0 0 oklch(0.7 0.18 255 / 85%);
 }
 
 .dark .xv-sidebar-conversation-icon {
@@ -1114,7 +1174,6 @@
   }
 }
 
-
 /* Shared frosted surfaces make the light theme feel consistent across every screen. */
 :root:not(.dark) {
   --rail: oklch(0.96 0.025 255 / 76%);
@@ -1128,24 +1187,28 @@
   --popover: oklch(1 0 0 / 92%);
 }
 
-:root:not(.dark) .xv-shell :is(
-  [class*="bg-surface"],
-  [class*="bg-elevated"],
-  [class*="bg-subtle"],
-  [class*="bg-composer"],
-  [class*="bg-card"]
-) {
+:root:not(.dark)
+  .xv-shell
+  :is(
+    [class*="bg-surface"],
+    [class*="bg-elevated"],
+    [class*="bg-subtle"],
+    [class*="bg-composer"],
+    [class*="bg-card"]
+  ) {
   backdrop-filter: blur(16px) saturate(145%);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
 
-:root:not(.dark) .xv-studio-shell :is(
-  [class*="bg-surface"],
-  [class*="bg-elevated"],
-  [class*="bg-subtle"],
-  [class*="bg-composer"],
-  [class*="bg-card"]
-) {
+:root:not(.dark)
+  .xv-studio-shell
+  :is(
+    [class*="bg-surface"],
+    [class*="bg-elevated"],
+    [class*="bg-subtle"],
+    [class*="bg-composer"],
+    [class*="bg-card"]
+  ) {
   backdrop-filter: blur(16px) saturate(145%);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
@@ -1165,17 +1228,20 @@
 
 :root:not(.dark) .xv-sidebar-panel .xv-sidebar-new-chat:hover {
   border-color: oklch(0.7 0.13 255 / 58%);
-  box-shadow: 0 10px 26px oklch(0.54 0.16 255 / 17%), inset 0 1px 0 white;
+  box-shadow:
+    0 10px 26px oklch(0.54 0.16 255 / 17%),
+    inset 0 1px 0 white;
 }
 
 .dark .xv-sidebar-panel .xv-sidebar-new-chat:hover {
-  box-shadow: 0 10px 30px oklch(0.48 0.2 255 / 38%), inset 0 1px 0 oklch(1 0 0 / 20%);
+  box-shadow:
+    0 10px 30px oklch(0.48 0.2 255 / 38%),
+    inset 0 1px 0 oklch(1 0 0 / 20%);
 }
 
 .dark .xv-sidebar-panel .xv-sidebar-header .text-faint {
   color: oklch(0.7 0.04 255);
 }
-
 
 /* Keep the compact sidebar variant visually consistent with the selected theme. */
 :root:not(.dark) .xv-sidebar-collapsed {
@@ -1213,16 +1279,23 @@
   }
 }
 
-
 /* Light mode: a small contrast lift for controls on the glass surfaces. */
-:root:not(.dark) .xv-shell button:not([class*="bg-brand"]):not(.xv-composer button):not(.xv-sidebar-new-chat),
+:root:not(.dark)
+  .xv-shell
+  button:not([class*="bg-brand"]):not(.xv-composer button):not(.xv-sidebar-new-chat),
 :root:not(.dark) .xv-studio-shell button:not([class*="bg-brand"]):not(.xv-studio-generate) {
   border-color: color-mix(in oklab, var(--foreground) 19%, var(--border));
   background-color: color-mix(in oklab, var(--foreground) 4%, var(--surface));
 }
 
-:root:not(.dark) .xv-shell button:not([class*="bg-brand"]):not(.xv-composer button):not(.xv-sidebar-new-chat):hover:not(:disabled),
-:root:not(.dark) .xv-studio-shell button:not([class*="bg-brand"]):not(.xv-studio-generate):hover:not(:disabled) {
+:root:not(.dark)
+  .xv-shell
+  button:not([class*="bg-brand"]):not(.xv-composer button):not(.xv-sidebar-new-chat):hover:not(
+    :disabled
+  ),
+:root:not(.dark)
+  .xv-studio-shell
+  button:not([class*="bg-brand"]):not(.xv-studio-generate):hover:not(:disabled) {
   border-color: color-mix(in oklab, var(--foreground) 25%, var(--border));
   background-color: color-mix(in oklab, var(--foreground) 6%, var(--surface));
 }
@@ -1241,7 +1314,11 @@
 
 .xv-shell {
   background:
-    radial-gradient(ellipse 42rem 30rem at 8% 0%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 72%),
+    radial-gradient(
+      ellipse 42rem 30rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 12%, transparent),
+      transparent 72%
+    ),
     radial-gradient(ellipse 36rem 30rem at 100% 100%, oklch(0.58 0.17 245 / 7%), transparent 72%),
     var(--background);
 }
@@ -1257,7 +1334,12 @@
   background:
     radial-gradient(ellipse 46rem 32rem at 8% -8%, oklch(0.88 0.07 255 / 38%), transparent 72%),
     radial-gradient(ellipse 38rem 28rem at 100% 100%, oklch(0.89 0.055 235 / 32%), transparent 74%),
-    linear-gradient(145deg, oklch(0.985 0.008 255), oklch(0.965 0.018 255) 58%, oklch(0.975 0.012 235));
+    linear-gradient(
+      145deg,
+      oklch(0.985 0.008 255),
+      oklch(0.965 0.018 255) 58%,
+      oklch(0.975 0.012 235)
+    );
 }
 
 .xv-main-panel {
@@ -1268,14 +1350,16 @@
 .xv-sidebar-panel,
 .xv-sidebar-collapsed {
   border-radius: 22px;
-  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
 }
 
 :root:not(.dark) .xv-sidebar-panel,
 :root:not(.dark) .xv-sidebar-collapsed {
   border-color: oklch(0.78 0.055 255 / 45%);
-  background:
-    linear-gradient(160deg, oklch(1 0 0 / 82%), oklch(0.95 0.035 255 / 72%));
+  background: linear-gradient(160deg, oklch(1 0 0 / 82%), oklch(0.95 0.035 255 / 72%));
   box-shadow:
     0 18px 46px oklch(0.42 0.09 255 / 9%),
     inset 0 1px 0 oklch(1 0 0 / 92%);
@@ -1353,13 +1437,17 @@
 .dark .xv-topbar {
   border-color: oklch(0.72 0.14 255 / 17%);
   background: linear-gradient(110deg, oklch(0.22 0.025 255 / 82%), oklch(0.18 0.018 255 / 88%));
-  box-shadow: 0 8px 28px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 4%);
+  box-shadow:
+    0 8px 28px oklch(0 0 0 / 14%),
+    inset 0 1px 0 oklch(1 0 0 / 4%);
 }
 
 :root:not(.dark) .xv-topbar {
   border-color: oklch(0.78 0.055 255 / 48%);
   background: linear-gradient(110deg, oklch(1 0 0 / 83%), oklch(0.96 0.03 255 / 72%));
-  box-shadow: 0 8px 24px oklch(0.42 0.09 255 / 6%), inset 0 1px 0 white;
+  box-shadow:
+    0 8px 24px oklch(0.42 0.09 255 / 6%),
+    inset 0 1px 0 white;
 }
 
 .xv-welcome {
@@ -1409,13 +1497,19 @@
   height: 46px;
   border-radius: 15px;
   border-color: color-mix(in oklab, var(--brand) 22%, var(--border));
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand-soft) 90%, var(--surface)), color-mix(in oklab, var(--brand) 13%, var(--surface)));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand-soft) 90%, var(--surface)),
+    color-mix(in oklab, var(--brand) 13%, var(--surface))
+  );
 }
 
 .dark .xv-welcome .xv-tool-card {
   background: linear-gradient(145deg, oklch(0.235 0.025 255 / 88%), oklch(0.19 0.02 255 / 92%));
   border-color: oklch(0.72 0.14 255 / 18%);
-  box-shadow: 0 14px 34px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 5%);
+  box-shadow:
+    0 14px 34px oklch(0 0 0 / 14%),
+    inset 0 1px 0 oklch(1 0 0 / 5%);
 }
 
 .dark .xv-welcome .xv-tool-card:hover {
@@ -1441,8 +1535,7 @@
 
 .dark .xv-composer {
   border-color: oklch(0.72 0.15 255 / 24%);
-  background:
-    linear-gradient(145deg, oklch(0.235 0.03 255 / 98%), oklch(0.19 0.02 255 / 98%));
+  background: linear-gradient(145deg, oklch(0.235 0.03 255 / 98%), oklch(0.19 0.02 255 / 98%));
   box-shadow:
     0 18px 48px oklch(0 0 0 / 25%),
     inset 0 1px 0 oklch(1 0 0 / 6%);
@@ -1451,7 +1544,9 @@
 :root:not(.dark) .xv-composer {
   border-color: oklch(0.76 0.075 255 / 50%);
   background: linear-gradient(145deg, oklch(1 0 0 / 94%), oklch(0.965 0.03 255 / 86%));
-  box-shadow: 0 18px 42px oklch(0.4 0.09 255 / 9%), inset 0 1px 0 white;
+  box-shadow:
+    0 18px 42px oklch(0.4 0.09 255 / 9%),
+    inset 0 1px 0 white;
 }
 
 .xv-composer:focus-within {
@@ -1515,7 +1610,11 @@
   margin-top: 2px;
   border: 1px solid color-mix(in oklab, var(--brand) 25%, var(--border));
   border-radius: 12px;
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand-soft) 90%, var(--surface)), color-mix(in oklab, var(--brand) 14%, var(--surface)));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand-soft) 90%, var(--surface)),
+    color-mix(in oklab, var(--brand) 14%, var(--surface))
+  );
   box-shadow: 0 5px 14px color-mix(in oklab, var(--brand) 10%, transparent);
 }
 
@@ -1531,7 +1630,11 @@
 .xv-studio-shell {
   min-height: 100dvh;
   background:
-    radial-gradient(ellipse 48rem 28rem at 12% -10rem, color-mix(in oklab, var(--brand) 13%, transparent), transparent 72%),
+    radial-gradient(
+      ellipse 48rem 28rem at 12% -10rem,
+      color-mix(in oklab, var(--brand) 13%, transparent),
+      transparent 72%
+    ),
     radial-gradient(ellipse 35rem 28rem at 100% 100%, oklch(0.55 0.16 240 / 7%), transparent 74%),
     var(--background);
 }
@@ -1547,7 +1650,9 @@
 .dark .xv-studio-preview {
   border-color: oklch(0.72 0.14 255 / 18%);
   background: linear-gradient(145deg, oklch(0.22 0.026 255 / 96%), oklch(0.17 0.018 255 / 98%));
-  box-shadow: 0 18px 44px oklch(0 0 0 / 20%), inset 0 1px 0 oklch(1 0 0 / 4%);
+  box-shadow:
+    0 18px 44px oklch(0 0 0 / 20%),
+    inset 0 1px 0 oklch(1 0 0 / 4%);
 }
 
 :root:not(.dark) .xv-studio-panel,
@@ -1558,7 +1663,10 @@
 
 .xv-studio-input {
   border-radius: 16px;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
 }
 
 .xv-studio-input:focus {
@@ -1572,12 +1680,21 @@
 .xv-studio-generate {
   min-height: 52px;
   border-radius: 17px;
-  background: linear-gradient(105deg, oklch(0.55 0.22 255), oklch(0.55 0.19 245) 55%, oklch(0.54 0.2 255));
-  box-shadow: 0 10px 24px oklch(0.48 0.18 255 / 22%), inset 0 1px 0 oklch(1 0 0 / 18%);
+  background: linear-gradient(
+    105deg,
+    oklch(0.55 0.22 255),
+    oklch(0.55 0.19 245) 55%,
+    oklch(0.54 0.2 255)
+  );
+  box-shadow:
+    0 10px 24px oklch(0.48 0.18 255 / 22%),
+    inset 0 1px 0 oklch(1 0 0 / 18%);
 }
 
 .xv-studio-generate:hover:not(:disabled) {
-  box-shadow: 0 14px 30px oklch(0.48 0.18 255 / 28%), inset 0 1px 0 oklch(1 0 0 / 20%);
+  box-shadow:
+    0 14px 30px oklch(0.48 0.18 255 / 28%),
+    inset 0 1px 0 oklch(1 0 0 / 20%);
 }
 
 .xv-studio-thumb {
@@ -1586,7 +1703,9 @@
 }
 
 .xv-studio-thumb img {
-  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 260ms ease;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 260ms ease;
 }
 
 .xv-studio-thumb:hover img {
@@ -1642,7 +1761,6 @@
   }
 }
 
-
 /* XOVA home dashboard — based on the selected second visual direction. */
 .xv-home-dashboard {
   isolation: isolate;
@@ -1653,8 +1771,16 @@
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--brand) 28%, var(--border));
   background:
-    radial-gradient(ellipse 26rem 18rem at 8% 45%, color-mix(in oklab, #168fff 19%, transparent), transparent 72%),
-    radial-gradient(ellipse 28rem 20rem at 92% 15%, color-mix(in oklab, #8DA8FF 17%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 26rem 18rem at 8% 45%,
+      color-mix(in oklab, #168fff 19%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 28rem 20rem at 92% 15%,
+      color-mix(in oklab, #8da8ff 17%, transparent),
+      transparent 74%
+    ),
     linear-gradient(120deg, color-mix(in oklab, var(--surface) 96%, #273b9a), var(--surface));
   box-shadow: 0 18px 54px color-mix(in oklab, var(--brand) 9%, transparent);
 }
@@ -1673,7 +1799,13 @@
   height: 85%;
   content: "";
   border-radius: 50%;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand) 17%, transparent), color-mix(in oklab, #168fff 12%, transparent), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--brand) 17%, transparent),
+    color-mix(in oklab, #168fff 12%, transparent),
+    transparent
+  );
   filter: blur(26px);
   pointer-events: none;
 }
@@ -1683,7 +1815,10 @@
   border: 1px solid color-mix(in oklab, var(--brand) 80%, white);
   background: linear-gradient(105deg, oklch(0.56 0.23 255), oklch(0.56 0.2 245));
   box-shadow: 0 8px 24px color-mix(in oklab, var(--brand) 24%, transparent);
-  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .xv-home-primary-action:hover {
@@ -1726,7 +1861,11 @@
   width: 72%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--brand) 25%, transparent), transparent 68%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--brand) 25%, transparent),
+    transparent 68%
+  );
   filter: blur(12px);
 }
 
@@ -1764,8 +1903,14 @@
   backdrop-filter: blur(12px);
 }
 
-.xv-home-float-one { inset-block-start: 12%; inset-inline-start: 7%; }
-.xv-home-float-three { inset-block-end: 8%; inset-inline-end: 14%; }
+.xv-home-float-one {
+  inset-block-start: 12%;
+  inset-inline-start: 7%;
+}
+.xv-home-float-three {
+  inset-block-end: 8%;
+  inset-inline-end: 14%;
+}
 
 .xv-home-tool-card {
   border-color: color-mix(in oklab, var(--brand) 19%, var(--border));
@@ -1789,7 +1934,11 @@
   border: 1px solid color-mix(in oklab, var(--brand) 22%, transparent);
   border-radius: 14px;
   color: var(--brand);
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand) 17%, transparent), color-mix(in oklab, #168fff 9%, transparent));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand) 17%, transparent),
+    color-mix(in oklab, #168fff 9%, transparent)
+  );
 }
 
 .xv-home-panel {
@@ -1811,8 +1960,12 @@
 .xv-home-studio-panel {
   border-color: color-mix(in oklab, var(--brand) 25%, var(--border));
   background:
-    radial-gradient(ellipse 22rem 18rem at 95% 10%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 70%),
-    linear-gradient(135deg, color-mix(in oklab, var(--surface) 96%, #EAF0FF), var(--surface));
+    radial-gradient(
+      ellipse 22rem 18rem at 95% 10%,
+      color-mix(in oklab, var(--brand) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(135deg, color-mix(in oklab, var(--surface) 96%, #eaf0ff), var(--surface));
 }
 
 .dark .xv-home-studio-panel {
@@ -1829,7 +1982,11 @@
   height: 15rem;
   border: 1px solid color-mix(in oklab, var(--brand) 25%, transparent);
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--brand) 15%, transparent), transparent 68%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--brand) 15%, transparent),
+    transparent 68%
+  );
   pointer-events: none;
 }
 
@@ -1841,8 +1998,13 @@
 }
 
 @keyframes xv-home-float {
-  0%, 100% { transform: translateY(0) rotate(-9deg); }
-  50% { transform: translateY(-8px) rotate(-6deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-9deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-6deg);
+  }
 }
 
 @media (max-width: 639px) {
@@ -1870,11 +2032,14 @@
   }
 }
 
-
 /* Settings dialog refresh: clear sections, stronger navigation and contact cards. */
 .xv-settings-dialog {
   background:
-    radial-gradient(ellipse 34rem 18rem at 100% 0%, color-mix(in oklab, var(--brand) 8%, transparent), transparent 70%),
+    radial-gradient(
+      ellipse 34rem 18rem at 100% 0%,
+      color-mix(in oklab, var(--brand) 8%, transparent),
+      transparent 70%
+    ),
     var(--surface);
 }
 
@@ -1885,7 +2050,11 @@
 .xv-settings-title-icon {
   border: 1px solid color-mix(in oklab, var(--brand) 28%, var(--border));
   color: var(--brand);
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand-soft) 90%, var(--surface)), color-mix(in oklab, var(--brand) 13%, var(--surface)));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand-soft) 90%, var(--surface)),
+    color-mix(in oklab, var(--brand) 13%, var(--surface))
+  );
   box-shadow: 0 7px 20px color-mix(in oklab, var(--brand) 9%, transparent);
 }
 
@@ -2026,7 +2195,6 @@
   }
 }
 
-
 /* =========================================================
    XOVA device layouts
    Mobile: compact drawer navigation
@@ -2110,7 +2278,6 @@
     padding: 20px 17px;
   }
 }
-
 
 /* Manual display-layout overrides from Settings. */
 .xv-shell[data-device-layout="mobile"] .xv-left-rail {
@@ -2204,14 +2371,21 @@
   }
 }
 
-
 /* =========================================================
    XOVA Coder — split workspace, responsive preview and chat
    ========================================================= */
 .xv-coder-page {
   background:
-    radial-gradient(ellipse 40rem 26rem at 8% -12%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 72%),
-    radial-gradient(ellipse 34rem 25rem at 100% 100%, color-mix(in oklab, #168fff 8%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 40rem 26rem at 8% -12%,
+      color-mix(in oklab, var(--brand) 12%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34rem 25rem at 100% 100%,
+      color-mix(in oklab, #168fff 8%, transparent),
+      transparent 74%
+    ),
     var(--background);
 }
 
@@ -2252,7 +2426,9 @@
 .dark .xv-coder-preview {
   border-color: oklch(0.72 0.14 255 / 16%);
   background: linear-gradient(155deg, oklch(0.2 0.024 255 / 94%), oklch(0.15 0.016 255 / 97%));
-  box-shadow: 0 18px 42px oklch(0 0 0 / 18%), inset 0 1px 0 oklch(1 0 0 / 4%);
+  box-shadow:
+    0 18px 42px oklch(0 0 0 / 18%),
+    inset 0 1px 0 oklch(1 0 0 / 4%);
 }
 
 .xv-coder-messages {
@@ -2266,7 +2442,11 @@
 
 .xv-coder-preview-stage {
   background:
-    radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 54%),
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in oklab, var(--brand) 7%, transparent),
+      transparent 54%
+    ),
     color-mix(in oklab, var(--background) 88%, var(--surface));
 }
 
@@ -2277,7 +2457,10 @@
 }
 
 .xv-coder-device {
-  transition: width 220ms ease, border-radius 220ms ease, box-shadow 220ms ease;
+  transition:
+    width 220ms ease,
+    border-radius 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .xv-coder-device.is-desktop {
@@ -2359,36 +2542,128 @@
 @utility xv-mascot {
   --m-shell: color-mix(in oklab, var(--foreground) 94%, var(--brand));
   --m-ink: var(--background);
-  & .xv-mascot-shell { fill: var(--m-shell); }
-  & .xv-mascot-stroke { stroke: var(--m-ink); }
-  & .xv-mascot-line-fill { fill: var(--faint); }
-  & .xv-mascot-eye { fill: var(--m-ink); transform-box: fill-box; transform-origin: center; animation: xv-m-blink 5s infinite; }
-  & .xv-mascot-pupil { fill: var(--m-shell); }
-  & .xv-mascot-accent { fill: var(--brand); }
-  & .xv-mascot-accent-stroke { stroke: var(--brand); }
-  & .xv-mascot-bulb { opacity: 0; transition: opacity 300ms ease; }
-  & .xv-mascot-bulb-glass { fill: var(--faint); transition: fill 300ms ease; }
-  & .xv-mascot-body { transform-origin: 50% 90%; animation: xv-m-float 4s ease-in-out infinite; }
-  &[data-state="thinking"] .xv-mascot-eye { animation-duration: 1.6s; }
-  &[data-state="thinking"] .xv-mascot-pupil { transform: translate(1.5px, -2px); transition: transform 300ms ease; }
-  &[data-state="thinking"] .xv-mascot-accent { animation: xv-m-pulse 1.2s ease-in-out infinite; }
-  & .xv-mascot-dots { opacity: 0; transition: opacity 250ms ease; }
-  & .xv-mascot-dots circle { animation: xv-m-pulse 1.2s ease-in-out infinite; }
-  & .xv-mascot-dots circle:nth-child(2) { animation-delay: 0.2s; }
-  & .xv-mascot-dots circle:nth-child(3) { animation-delay: 0.4s; }
-  & .xv-mascot-smile { transition: opacity 250ms ease; }
-  &[data-state="thinking"] .xv-mascot-dots { opacity: 1; }
-  &[data-state="thinking"] .xv-mascot-smile { opacity: 0; }
-  &[data-state="lit"] .xv-mascot-bulb { opacity: 1; filter: drop-shadow(0 0 3px var(--brand)); }
-  &[data-state="lit"] .xv-mascot-bulb-glass { fill: var(--brand); }
-  &[data-state="bye"] .xv-mascot-body { animation: xv-m-wave 0.9s ease-in-out 2; }
-  &[data-state="bye"] .xv-mascot-eye { transform: scaleY(0.25); }
+  & .xv-mascot-shell {
+    fill: var(--m-shell);
+  }
+  & .xv-mascot-stroke {
+    stroke: var(--m-ink);
+  }
+  & .xv-mascot-line-fill {
+    fill: var(--faint);
+  }
+  & .xv-mascot-eye {
+    fill: var(--m-ink);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: xv-m-blink 5s infinite;
+  }
+  & .xv-mascot-pupil {
+    fill: var(--m-shell);
+  }
+  & .xv-mascot-accent {
+    fill: var(--brand);
+  }
+  & .xv-mascot-accent-stroke {
+    stroke: var(--brand);
+  }
+  & .xv-mascot-bulb {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  & .xv-mascot-bulb-glass {
+    fill: var(--faint);
+    transition: fill 300ms ease;
+  }
+  & .xv-mascot-body {
+    transform-origin: 50% 90%;
+    animation: xv-m-float 4s ease-in-out infinite;
+  }
+  &[data-state="thinking"] .xv-mascot-eye {
+    animation-duration: 1.6s;
+  }
+  &[data-state="thinking"] .xv-mascot-pupil {
+    transform: translate(1.5px, -2px);
+    transition: transform 300ms ease;
+  }
+  &[data-state="thinking"] .xv-mascot-accent {
+    animation: xv-m-pulse 1.2s ease-in-out infinite;
+  }
+  & .xv-mascot-dots {
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  & .xv-mascot-dots circle {
+    animation: xv-m-pulse 1.2s ease-in-out infinite;
+  }
+  & .xv-mascot-dots circle:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  & .xv-mascot-dots circle:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  & .xv-mascot-smile {
+    transition: opacity 250ms ease;
+  }
+  &[data-state="thinking"] .xv-mascot-dots {
+    opacity: 1;
+  }
+  &[data-state="thinking"] .xv-mascot-smile {
+    opacity: 0;
+  }
+  &[data-state="lit"] .xv-mascot-bulb {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px var(--brand));
+  }
+  &[data-state="lit"] .xv-mascot-bulb-glass {
+    fill: var(--brand);
+  }
+  &[data-state="bye"] .xv-mascot-body {
+    animation: xv-m-wave 0.9s ease-in-out 2;
+  }
+  &[data-state="bye"] .xv-mascot-eye {
+    transform: scaleY(0.25);
+  }
 }
-@keyframes xv-m-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes xv-m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes xv-m-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-@keyframes xv-m-wave { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
-
+@keyframes xv-m-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes xv-m-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes xv-m-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes xv-m-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-6deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+}
 
 /* =========================================================
    XOVA authentication — cohesive light/dark experience
@@ -2398,8 +2673,16 @@
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 38rem 32rem at 6% 8%, color-mix(in oklab, var(--brand) 11%, transparent), transparent 72%),
-    radial-gradient(ellipse 34rem 30rem at 94% 92%, color-mix(in oklab, #38a5df 9%, transparent), transparent 72%),
+    radial-gradient(
+      ellipse 38rem 32rem at 6% 8%,
+      color-mix(in oklab, var(--brand) 11%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34rem 30rem at 94% 92%,
+      color-mix(in oklab, #38a5df 9%, transparent),
+      transparent 72%
+    ),
     var(--background);
 }
 
@@ -2407,8 +2690,13 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 3%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 3%, transparent) 1px, transparent 1px);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--foreground) 3%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 42px 42px;
   content: "";
   mask-image: linear-gradient(to bottom, black, transparent 78%);
@@ -2417,8 +2705,16 @@
 
 .xv-auth-story {
   background:
-    radial-gradient(ellipse 24rem 20rem at 78% 18%, color-mix(in oklab, var(--brand) 17%, transparent), transparent 75%),
-    linear-gradient(145deg, color-mix(in oklab, var(--surface) 96%, var(--brand-soft)), color-mix(in oklab, var(--surface) 88%, var(--brand-soft)));
+    radial-gradient(
+      ellipse 24rem 20rem at 78% 18%,
+      color-mix(in oklab, var(--brand) 17%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--surface) 96%, var(--brand-soft)),
+      color-mix(in oklab, var(--surface) 88%, var(--brand-soft))
+    );
   box-shadow: var(--shadow-panel);
 }
 
@@ -2469,7 +2765,9 @@
 .dark .xv-auth-card {
   background: linear-gradient(150deg, oklch(0.235 0.022 255 / 97%), oklch(0.19 0.016 255 / 98%));
   border-color: oklch(1 0 0 / 10%);
-  box-shadow: 0 28px 80px oklch(0 0 0 / 32%), inset 0 1px 0 oklch(1 0 0 / 4%);
+  box-shadow:
+    0 28px 80px oklch(0 0 0 / 32%),
+    inset 0 1px 0 oklch(1 0 0 / 4%);
 }
 
 .xv-auth-input {
@@ -2542,84 +2840,286 @@
   isolation: isolate;
   filter: drop-shadow(0 9px 16px color-mix(in oklab, var(--brand) 22%, transparent));
 }
-.xv-mascot svg { overflow: visible; }
+.xv-mascot svg {
+  overflow: visible;
+}
 .xv-bot-body {
   transform-box: fill-box;
   transform-origin: center 78%;
   animation: xv-bot-float 4s ease-in-out infinite;
 }
-.xv-bot-shadow { fill: color-mix(in oklab, #28496b 15%, transparent); filter: blur(2px); }
-.xv-bot-aura { opacity: .58; transition: opacity .35s ease; }
-.xv-bot-aura-ring { fill: none; stroke: color-mix(in oklab, #168fff 36%, transparent); stroke-width: 1.2; stroke-dasharray: 3 6; }
-.xv-bot-aura-core { fill: color-mix(in oklab, #168fff 7%, transparent); }
+.xv-bot-shadow {
+  fill: color-mix(in oklab, #28496b 15%, transparent);
+  filter: blur(2px);
+}
+.xv-bot-aura {
+  opacity: 0.58;
+  transition: opacity 0.35s ease;
+}
+.xv-bot-aura-ring {
+  fill: none;
+  stroke: color-mix(in oklab, #168fff 36%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+}
+.xv-bot-aura-core {
+  fill: color-mix(in oklab, #168fff 7%, transparent);
+}
 .xv-bot-shell {
   fill: url(#xv-bot-shell-fallback);
   fill: color-mix(in oklab, #edf6ff 92%, var(--surface));
   stroke: #8bb8e8;
   stroke-width: 2;
 }
-.xv-bot-ear { fill: #c7ddf5; stroke: #8bb8e8; stroke-width: 1.8; }
-.xv-bot-ear-light { fill: none; stroke: #168fff; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 3px #168fff); }
-.xv-bot-top-highlight { fill: none; stroke: white; stroke-width: 2.2; stroke-linecap: round; opacity: .9; }
-.xv-bot-visor { fill: #12243d; stroke: #557da8; stroke-width: 1.4; }
-.xv-bot-visor-glint { fill: none; stroke: #8bbce9; stroke-width: 1.2; opacity: .5; }
-.xv-bot-eye { fill: #59caff; filter: drop-shadow(0 0 4px #32baff) drop-shadow(0 0 8px #168fff); transform-box: fill-box; transform-origin: center; animation: xv-bot-blink 5.4s ease-in-out infinite; }
-.xv-bot-eye:nth-child(2) { animation-delay: .08s; }
-.xv-bot-eye-glint { fill: #fff; }
-.xv-bot-mouth { fill: none; stroke: #7edbff; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 3px #168fff); }
-.xv-bot-thinking { opacity: 0; fill: #8ce5ff; }
-.xv-bot-thinking circle { animation: xv-bot-pulse .9s ease-in-out infinite; }
-.xv-bot-thinking circle:nth-child(2) { animation-delay: .14s; }
-.xv-bot-thinking circle:nth-child(3) { animation-delay: .28s; }
-.xv-bot-lower-seam { stroke: #8bb8e8; stroke-width: 1.2; opacity: .8; }
-.xv-bot-status { fill: #38bdf8; filter: drop-shadow(0 0 4px #38bdf8); }
-.xv-bot-neck { fill: #c7ddf5; stroke: #8bb8e8; stroke-width: 1.5; }
-.xv-bot-chest { fill: #d9eafa; stroke: #8bb8e8; stroke-width: 1.5; }
-.xv-bot-chest-line { stroke: #168fff; stroke-width: 2; stroke-linecap: round; }
-.xv-bot-bulb { opacity: 0; transform-origin: 60px 10px; transition: opacity .25s ease; }
-.xv-bot-bulb-stem { stroke: #8bb8e8; stroke-width: 2; }
-.xv-bot-bulb-glass { fill: #ffe58a; stroke: #f0b93d; stroke-width: 1.4; }
-.xv-bot-bulb-mark { fill: none; stroke: #9a6411; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.xv-bot-ear {
+  fill: #c7ddf5;
+  stroke: #8bb8e8;
+  stroke-width: 1.8;
+}
+.xv-bot-ear-light {
+  fill: none;
+  stroke: #168fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #168fff);
+}
+.xv-bot-top-highlight {
+  fill: none;
+  stroke: white;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.xv-bot-visor {
+  fill: #12243d;
+  stroke: #557da8;
+  stroke-width: 1.4;
+}
+.xv-bot-visor-glint {
+  fill: none;
+  stroke: #8bbce9;
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+.xv-bot-eye {
+  fill: #59caff;
+  filter: drop-shadow(0 0 4px #32baff) drop-shadow(0 0 8px #168fff);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xv-bot-blink 5.4s ease-in-out infinite;
+}
+.xv-bot-eye:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.xv-bot-eye-glint {
+  fill: #fff;
+}
+.xv-bot-mouth {
+  fill: none;
+  stroke: #7edbff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #168fff);
+}
+.xv-bot-thinking {
+  opacity: 0;
+  fill: #8ce5ff;
+}
+.xv-bot-thinking circle {
+  animation: xv-bot-pulse 0.9s ease-in-out infinite;
+}
+.xv-bot-thinking circle:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.xv-bot-thinking circle:nth-child(3) {
+  animation-delay: 0.28s;
+}
+.xv-bot-lower-seam {
+  stroke: #8bb8e8;
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+.xv-bot-status {
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 4px #38bdf8);
+}
+.xv-bot-neck {
+  fill: #c7ddf5;
+  stroke: #8bb8e8;
+  stroke-width: 1.5;
+}
+.xv-bot-chest {
+  fill: #d9eafa;
+  stroke: #8bb8e8;
+  stroke-width: 1.5;
+}
+.xv-bot-chest-line {
+  stroke: #168fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.xv-bot-bulb {
+  opacity: 0;
+  transform-origin: 60px 10px;
+  transition: opacity 0.25s ease;
+}
+.xv-bot-bulb-stem {
+  stroke: #8bb8e8;
+  stroke-width: 2;
+}
+.xv-bot-bulb-glass {
+  fill: #ffe58a;
+  stroke: #f0b93d;
+  stroke-width: 1.4;
+}
+.xv-bot-bulb-mark {
+  fill: none;
+  stroke: #9a6411;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .dark .xv-mascot {
   filter: drop-shadow(0 0 10px oklch(0.65 0.2 250 / 24%)) drop-shadow(0 10px 18px #0008);
 }
-.dark .xv-bot-aura { opacity: .95; }
-.dark .xv-bot-aura-ring { stroke: #397cff; filter: drop-shadow(0 0 5px #397cff); }
-.dark .xv-bot-aura-core { fill: #397cff12; }
-.dark .xv-bot-shell { fill: #6685ad; stroke: #b5d7ff; }
-.dark .xv-bot-ear { fill: #7899c2; stroke: #b5d7ff; }
-.dark .xv-bot-ear-light { stroke: #55caff; }
-.dark .xv-bot-top-highlight { stroke: #9dbdff; opacity: .65; }
-.dark .xv-bot-visor { fill: #071426; stroke: #4778bb; }
-.dark .xv-bot-visor-glint { stroke: #8ddfff; }
-.dark .xv-bot-eye { fill: #67ddff; filter: drop-shadow(0 0 5px #35bfff) drop-shadow(0 0 11px #168fff); }
-.dark .xv-bot-mouth { stroke: #8be7ff; }
-.dark .xv-bot-lower-seam { stroke: #c0ddff; }
-.dark .xv-bot-status { fill: #71e4ff; filter: drop-shadow(0 0 5px #42caff); }
+.dark .xv-bot-aura {
+  opacity: 0.95;
+}
+.dark .xv-bot-aura-ring {
+  stroke: #397cff;
+  filter: drop-shadow(0 0 5px #397cff);
+}
+.dark .xv-bot-aura-core {
+  fill: #397cff12;
+}
+.dark .xv-bot-shell {
+  fill: #6685ad;
+  stroke: #b5d7ff;
+}
+.dark .xv-bot-ear {
+  fill: #7899c2;
+  stroke: #b5d7ff;
+}
+.dark .xv-bot-ear-light {
+  stroke: #55caff;
+}
+.dark .xv-bot-top-highlight {
+  stroke: #9dbdff;
+  opacity: 0.65;
+}
+.dark .xv-bot-visor {
+  fill: #071426;
+  stroke: #4778bb;
+}
+.dark .xv-bot-visor-glint {
+  stroke: #8ddfff;
+}
+.dark .xv-bot-eye {
+  fill: #67ddff;
+  filter: drop-shadow(0 0 5px #35bfff) drop-shadow(0 0 11px #168fff);
+}
+.dark .xv-bot-mouth {
+  stroke: #8be7ff;
+}
+.dark .xv-bot-lower-seam {
+  stroke: #c0ddff;
+}
+.dark .xv-bot-status {
+  fill: #71e4ff;
+  filter: drop-shadow(0 0 5px #42caff);
+}
 .dark .xv-bot-neck,
-.dark .xv-bot-chest { fill: #6685ad; stroke: #b5d7ff; }
-.dark .xv-bot-chest-line { stroke: #68d8ff; filter: drop-shadow(0 0 3px #168fff); }
-.dark .xv-bot-ear-light { filter: drop-shadow(0 0 5px #168fff); }
-
-.xv-mascot[data-state="thinking"] .xv-bot-eye { transform: scaleY(.68); }
-.xv-mascot[data-state="thinking"] .xv-bot-thinking { opacity: 1; }
-.xv-mascot[data-state="thinking"] .xv-bot-mouth { opacity: 0; }
-.xv-mascot[data-state="thinking"] .xv-bot-body { animation-duration: 1.25s; }
-.xv-mascot[data-state="thinking"] .xv-bot-aura { animation: xv-bot-aura-pulse 1.2s ease-in-out infinite; }
-.xv-mascot[data-state="lit"] .xv-bot-bulb { opacity: 1; filter: drop-shadow(0 0 5px #ffc94d) drop-shadow(0 0 12px #ffc94d); }
-.xv-mascot[data-state="lit"] .xv-bot-status { fill: #ffc94d; filter: drop-shadow(0 0 5px #ffc94d); }
-.xv-mascot[data-state="bye"] .xv-bot-eye { transform: scaleY(.12); }
-
-@keyframes xv-bot-float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
-@keyframes xv-bot-blink { 0%,44%,48%,100% { transform: scaleY(1); } 46% { transform: scaleY(.08); } }
-@keyframes xv-bot-pulse { 0%,100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
-@keyframes xv-bot-aura-pulse { 0%,100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .xv-bot-body, .xv-bot-eye, .xv-bot-thinking circle, .xv-bot-aura { animation: none !important; }
+.dark .xv-bot-chest {
+  fill: #6685ad;
+  stroke: #b5d7ff;
+}
+.dark .xv-bot-chest-line {
+  stroke: #68d8ff;
+  filter: drop-shadow(0 0 3px #168fff);
+}
+.dark .xv-bot-ear-light {
+  filter: drop-shadow(0 0 5px #168fff);
 }
 
+.xv-mascot[data-state="thinking"] .xv-bot-eye {
+  transform: scaleY(0.68);
+}
+.xv-mascot[data-state="thinking"] .xv-bot-thinking {
+  opacity: 1;
+}
+.xv-mascot[data-state="thinking"] .xv-bot-mouth {
+  opacity: 0;
+}
+.xv-mascot[data-state="thinking"] .xv-bot-body {
+  animation-duration: 1.25s;
+}
+.xv-mascot[data-state="thinking"] .xv-bot-aura {
+  animation: xv-bot-aura-pulse 1.2s ease-in-out infinite;
+}
+.xv-mascot[data-state="lit"] .xv-bot-bulb {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #ffc94d) drop-shadow(0 0 12px #ffc94d);
+}
+.xv-mascot[data-state="lit"] .xv-bot-status {
+  fill: #ffc94d;
+  filter: drop-shadow(0 0 5px #ffc94d);
+}
+.xv-mascot[data-state="bye"] .xv-bot-eye {
+  transform: scaleY(0.12);
+}
+
+@keyframes xv-bot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+@keyframes xv-bot-blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes xv-bot-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes xv-bot-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xv-bot-body,
+  .xv-bot-eye,
+  .xv-bot-thinking circle,
+  .xv-bot-aura {
+    animation: none !important;
+  }
+}
 
 /* =========================================================
    XOVA visual system — quiet slate + muted teal
@@ -2693,7 +3193,11 @@
 .xv-coder-page,
 .xv-auth-page {
   background:
-    radial-gradient(ellipse 44rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 6%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 44rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 6%, transparent),
+      transparent 74%
+    ),
     var(--background);
 }
 
@@ -2702,16 +3206,22 @@
 .dark .xv-coder-page,
 .dark .xv-auth-page {
   background:
-    radial-gradient(ellipse 44rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 74%),
-    linear-gradient(145deg, oklch(0.18 0.014 250), oklch(0.155 0.012 250)),
-    var(--background);
+    radial-gradient(
+      ellipse 44rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 9%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(145deg, oklch(0.18 0.014 250), oklch(0.155 0.012 250)), var(--background);
 }
 
 :root:not(.dark) .xv-shell {
   background:
-    radial-gradient(ellipse 42rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 5%, transparent), transparent 74%),
-    linear-gradient(145deg, oklch(0.97 0.005 245), oklch(0.955 0.008 240)),
-    var(--background);
+    radial-gradient(
+      ellipse 42rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 5%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(145deg, oklch(0.97 0.005 245), oklch(0.955 0.008 240)), var(--background);
 }
 
 .xv-sidebar-panel,
@@ -2761,21 +3271,37 @@
 .dark .xv-coder-chat,
 .dark .xv-coder-preview,
 .dark .xv-auth-card {
-  background: linear-gradient(145deg, color-mix(in oklab, var(--surface) 96%, white 1%), var(--surface));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--surface) 96%, white 1%),
+    var(--surface)
+  );
   border-color: oklch(1 0 0 / 8%);
 }
 
 .xv-home-hero {
   border-color: color-mix(in oklab, var(--brand) 18%, var(--border));
   background:
-    radial-gradient(ellipse 28rem 18rem at 8% 45%, color-mix(in oklab, var(--brand) 10%, transparent), transparent 72%),
-    linear-gradient(120deg, color-mix(in oklab, var(--surface) 96%, var(--brand-soft)), var(--surface));
+    radial-gradient(
+      ellipse 28rem 18rem at 8% 45%,
+      color-mix(in oklab, var(--brand) 10%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--surface) 96%, var(--brand-soft)),
+      var(--surface)
+    );
   box-shadow: var(--shadow-panel);
 }
 
 .dark .xv-home-hero {
   background:
-    radial-gradient(ellipse 28rem 18rem at 8% 45%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 28rem 18rem at 8% 45%,
+      color-mix(in oklab, var(--brand) 14%, transparent),
+      transparent 74%
+    ),
     linear-gradient(120deg, oklch(0.205 0.018 245), oklch(0.175 0.014 250));
 }
 
@@ -2832,7 +3358,6 @@
     animation: none !important;
   }
 }
-
 
 /* Final accent alignment: states and icon wells follow the muted teal token too. */
 .xv-gradient-text,
@@ -2908,7 +3433,6 @@
 .dark .xv-sidebar-new-chat {
   color: var(--primary-foreground);
 }
-
 
 /* =========================================================
    XOVA palette correction — restore the original violet/blue identity.
@@ -2992,9 +3516,12 @@
 /* Keep the new background treatment, but tint it with the restored palette. */
 :root:not(.dark) .xv-shell {
   background:
-    radial-gradient(ellipse 42rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 5%, transparent), transparent 74%),
-    linear-gradient(145deg, oklch(0.978 0.003 245), oklch(0.968 0.004 240)),
-    var(--background);
+    radial-gradient(
+      ellipse 42rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 5%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(145deg, oklch(0.978 0.003 245), oklch(0.968 0.004 240)), var(--background);
 }
 
 .dark .xv-shell,
@@ -3002,9 +3529,12 @@
 .dark .xv-coder-page,
 .dark .xv-auth-page {
   background:
-    radial-gradient(ellipse 44rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 11%, transparent), transparent 74%),
-    linear-gradient(145deg, oklch(0.19 0.025 255), oklch(0.165 0.018 255)),
-    var(--background);
+    radial-gradient(
+      ellipse 44rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 11%, transparent),
+      transparent 74%
+    ),
+    linear-gradient(145deg, oklch(0.19 0.025 255), oklch(0.165 0.018 255)), var(--background);
 }
 
 /* Restore the previous blue-violet accents on primary actions. */
@@ -3018,7 +3548,12 @@
 
 /* Restore the original blue-to-violet heading treatments. */
 .xv-gradient-text {
-  background: linear-gradient(110deg, var(--foreground) 25%, oklch(0.7 0.17 240) 55%, oklch(0.6 0.24 255));
+  background: linear-gradient(
+    110deg,
+    var(--foreground) 25%,
+    oklch(0.7 0.17 240) 55%,
+    oklch(0.6 0.24 255)
+  );
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -3040,7 +3575,6 @@
 .dark .xv-bot-eye {
   filter: drop-shadow(0 0 5px #35bfff) drop-shadow(0 0 11px #168fff);
 }
-
 
 /* =========================================================
    Light mode correction — visibly softer neutral surfaces.
@@ -3069,7 +3603,11 @@
 :root:not(.dark) .xv-coder-page,
 :root:not(.dark) .xv-auth-page {
   background:
-    radial-gradient(ellipse 44rem 28rem at 8% 0%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 44rem 28rem at 8% 0%,
+      color-mix(in oklab, var(--brand) 7%, transparent),
+      transparent 74%
+    ),
     linear-gradient(145deg, oklch(0.945 0.008 255), oklch(0.925 0.012 255));
 }
 
@@ -3080,7 +3618,9 @@
 :root:not(.dark) .xv-tools-rail {
   background: linear-gradient(155deg, oklch(0.958 0.007 255), oklch(0.935 0.01 255));
   border-color: oklch(0.84 0.016 255);
-  box-shadow: 0 12px 30px oklch(0.25 0.02 255 / 7%), inset 0 1px 0 oklch(1 0 0 / 40%);
+  box-shadow:
+    0 12px 30px oklch(0.25 0.02 255 / 7%),
+    inset 0 1px 0 oklch(1 0 0 / 40%);
 }
 
 /* Message composer and content cards are lighter than the page, not pure white. */
@@ -3103,8 +3643,16 @@
 :root:not(.dark) .xv-home-hero,
 :root:not(.dark) .xv-home-studio-panel {
   background:
-    radial-gradient(ellipse 27rem 18rem at 8% 45%, color-mix(in oklab, #168fff 10%, transparent), transparent 72%),
-    radial-gradient(ellipse 28rem 20rem at 92% 15%, color-mix(in oklab, #8DA8FF 9%, transparent), transparent 74%),
+    radial-gradient(
+      ellipse 27rem 18rem at 8% 45%,
+      color-mix(in oklab, #168fff 10%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 28rem 20rem at 92% 15%,
+      color-mix(in oklab, #8da8ff 9%, transparent),
+      transparent 74%
+    ),
     linear-gradient(120deg, oklch(0.955 0.018 255), oklch(0.94 0.01 255));
 }
 
@@ -3135,7 +3683,6 @@
 :root:not(.dark) .xv-settings-nav-item.is-active {
   background: color-mix(in oklab, var(--brand-soft) 76%, oklch(0.95 0.008 255));
 }
-
 
 /* =========================================================
    XOVA studio refresh — richer atmosphere, refined toolbar,
@@ -3183,7 +3730,7 @@
 .xv-wave-orbit-dot,
 .xv-wave-geometry-dot {
   fill: #7c75ff;
-  filter: drop-shadow(0 0 5px #315DEB);
+  filter: drop-shadow(0 0 5px #315deb);
 }
 
 .xv-wave-geometry-dot {
@@ -3209,8 +3756,12 @@
 }
 
 @keyframes xv-geometry-drift {
-  from { transform: translate3d(-4px, 2px, 0) rotate(-0.4deg); }
-  to { transform: translate3d(5px, -5px, 0) rotate(0.5deg); }
+  from {
+    transform: translate3d(-4px, 2px, 0) rotate(-0.4deg);
+  }
+  to {
+    transform: translate3d(5px, -5px, 0) rotate(0.5deg);
+  }
 }
 
 /* A premium floating toolbar with a clear visual hierarchy. */
@@ -3221,7 +3772,11 @@
   border: 1px solid color-mix(in oklab, var(--brand) 20%, var(--border));
   border-radius: 22px;
   background:
-    radial-gradient(ellipse 22rem 8rem at 0% 0%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 75%),
+    radial-gradient(
+      ellipse 22rem 8rem at 0% 0%,
+      color-mix(in oklab, var(--brand) 9%, transparent),
+      transparent 75%
+    ),
     color-mix(in oklab, var(--surface) 90%, transparent);
   box-shadow:
     0 14px 34px color-mix(in oklab, var(--brand) 7%, transparent),
@@ -3237,7 +3792,11 @@
   inset-inline-end: 22%;
   width: 1px;
   content: "";
-  background: linear-gradient(transparent, color-mix(in oklab, var(--brand) 16%, transparent), transparent);
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--brand) 16%, transparent),
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -3266,7 +3825,12 @@
   background: color-mix(in oklab, var(--surface) 76%, var(--brand-soft));
   color: var(--muted-foreground);
   box-shadow: 0 3px 10px color-mix(in oklab, var(--foreground) 4%, transparent);
-  transition: transform 160ms ease, color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .xv-toolbar-icon:hover {
@@ -3282,7 +3846,10 @@
   border: 1px solid color-mix(in oklab, var(--brand) 68%, white);
   background: linear-gradient(112deg, oklch(0.56 0.23 255), oklch(0.55 0.2 245));
   box-shadow: 0 7px 18px color-mix(in oklab, var(--brand) 22%, transparent);
-  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .xv-toolbar-primary:hover {
@@ -3308,7 +3875,9 @@
   background:
     radial-gradient(ellipse 24rem 8rem at 0% 0%, oklch(0.48 0.18 255 / 18%), transparent 74%),
     linear-gradient(115deg, oklch(0.22 0.026 255 / 96%), oklch(0.17 0.018 255 / 96%));
-  box-shadow: 0 16px 38px oklch(0 0 0 / 22%), inset 0 1px 0 oklch(1 0 0 / 6%);
+  box-shadow:
+    0 16px 38px oklch(0 0 0 / 22%),
+    inset 0 1px 0 oklch(1 0 0 / 6%);
 }
 
 .dark .xv-toolbar-icon {
@@ -3333,7 +3902,9 @@
   background:
     radial-gradient(ellipse 24rem 8rem at 0% 0%, oklch(0.88 0.08 255 / 24%), transparent 74%),
     linear-gradient(115deg, oklch(0.975 0.008 255 / 96%), oklch(0.945 0.018 255 / 94%));
-  box-shadow: 0 13px 30px oklch(0.38 0.1 255 / 8%), inset 0 1px 0 white;
+  box-shadow:
+    0 13px 30px oklch(0.38 0.1 255 / 8%),
+    inset 0 1px 0 white;
 }
 
 :root:not(.dark) .xv-toolbar-mode {
@@ -3362,7 +3933,11 @@
   border: 1px solid color-mix(in oklab, var(--brand) 16%, var(--border));
   border-radius: 24px;
   background:
-    radial-gradient(ellipse 18rem 14rem at 100% 0%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 76%),
+    radial-gradient(
+      ellipse 18rem 14rem at 100% 0%,
+      color-mix(in oklab, var(--brand) 9%, transparent),
+      transparent 76%
+    ),
     color-mix(in oklab, var(--surface) 84%, transparent);
   box-shadow: 0 16px 38px color-mix(in oklab, var(--foreground) 6%, transparent);
   backdrop-filter: blur(24px) saturate(145%);
@@ -3376,7 +3951,11 @@
 
 .xv-tools-heading-icon {
   border: 1px solid color-mix(in oklab, var(--brand) 24%, var(--border));
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand-soft) 88%, var(--surface)), color-mix(in oklab, var(--brand) 12%, var(--surface)));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand-soft) 88%, var(--surface)),
+    color-mix(in oklab, var(--brand) 12%, var(--surface))
+  );
   color: var(--brand);
   box-shadow: 0 7px 18px color-mix(in oklab, var(--brand) 10%, transparent);
 }
@@ -3410,8 +3989,16 @@
   min-height: 86px;
   border-color: color-mix(in oklab, var(--brand) 36%, var(--border));
   background:
-    radial-gradient(ellipse 13rem 7rem at 5% 0%, color-mix(in oklab, #36aaff 18%, transparent), transparent 75%),
-    linear-gradient(120deg, color-mix(in oklab, var(--brand-soft) 88%, var(--surface)), color-mix(in oklab, var(--surface) 80%, #a68cff));
+    radial-gradient(
+      ellipse 13rem 7rem at 5% 0%,
+      color-mix(in oklab, #36aaff 18%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--brand-soft) 88%, var(--surface)),
+      color-mix(in oklab, var(--surface) 80%, #a68cff)
+    );
   box-shadow: 0 9px 22px color-mix(in oklab, var(--brand) 10%, transparent);
 }
 
@@ -3457,7 +4044,11 @@
 .xv-tools-footer {
   border: 1px solid color-mix(in oklab, var(--brand) 17%, var(--border));
   background:
-    radial-gradient(ellipse 10rem 7rem at 0% 0%, color-mix(in oklab, var(--brand) 12%, transparent), transparent 75%),
+    radial-gradient(
+      ellipse 10rem 7rem at 0% 0%,
+      color-mix(in oklab, var(--brand) 12%, transparent),
+      transparent 75%
+    ),
     color-mix(in oklab, var(--brand-soft) 42%, var(--surface));
 }
 
@@ -3531,7 +4122,6 @@
   }
 }
 
-
 /* =========================================================
    XOVA left navigation — new identity and conversation rail.
    The sidebar is intentionally distinct from the tools dock.
@@ -3547,8 +4137,16 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 15rem 13rem at 0% 0%, color-mix(in oklab, var(--brand) 13%, transparent), transparent 78%),
-    radial-gradient(ellipse 12rem 14rem at 100% 75%, color-mix(in oklab, #168fff 7%, transparent), transparent 80%),
+    radial-gradient(
+      ellipse 15rem 13rem at 0% 0%,
+      color-mix(in oklab, var(--brand) 13%, transparent),
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 12rem 14rem at 100% 75%,
+      color-mix(in oklab, #168fff 7%, transparent),
+      transparent 80%
+    ),
     color-mix(in oklab, var(--rail) 94%, var(--background));
   box-shadow:
     0 18px 45px color-mix(in oklab, var(--foreground) 8%, transparent),
@@ -3563,7 +4161,11 @@
   pointer-events: none;
   background:
     linear-gradient(145deg, color-mix(in oklab, var(--brand) 5%, transparent), transparent 34%),
-    radial-gradient(circle at 96% 28%, color-mix(in oklab, #6D8FFF 7%, transparent), transparent 32%);
+    radial-gradient(
+      circle at 96% 28%,
+      color-mix(in oklab, #6d8fff 7%, transparent),
+      transparent 32%
+    );
 }
 
 .xv-sidebar-v3-header {
@@ -3591,8 +4193,14 @@
   place-items: center;
   border: 1px solid color-mix(in oklab, var(--brand) 25%, white);
   border-radius: 15px;
-  background: linear-gradient(145deg, oklch(0.99 0 0 / 92%), color-mix(in oklab, var(--brand-soft) 76%, white));
-  box-shadow: 0 7px 18px color-mix(in oklab, var(--brand) 13%, transparent), inset 0 1px 0 white;
+  background: linear-gradient(
+    145deg,
+    oklch(0.99 0 0 / 92%),
+    color-mix(in oklab, var(--brand-soft) 76%, white)
+  );
+  box-shadow:
+    0 7px 18px color-mix(in oklab, var(--brand) 13%, transparent),
+    inset 0 1px 0 white;
 }
 
 .xv-sidebar-brand-copy {
@@ -3620,7 +4228,10 @@
   border-radius: 11px;
   background: color-mix(in oklab, var(--surface) 70%, transparent);
   color: var(--muted-foreground);
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease;
 }
 
 .xv-sidebar-collapse-button:hover {
@@ -3648,8 +4259,13 @@
   color: white;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 9px 20px color-mix(in oklab, var(--brand) 22%, transparent), inset 0 1px 0 oklch(1 0 0 / 20%);
-  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+  box-shadow:
+    0 9px 20px color-mix(in oklab, var(--brand) 22%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 20%);
+  transition:
+    transform 150ms ease,
+    filter 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .xv-sidebar-v3-new-chat:hover {
@@ -3695,7 +4311,11 @@
   color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 600;
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease, transform 150ms ease;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
 }
 
 .xv-sidebar-v3-nav-link:hover {
@@ -3742,7 +4362,10 @@
   color: var(--foreground);
   font-size: 11px;
   box-shadow: inset 0 1px 2px color-mix(in oklab, var(--foreground) 3%, transparent);
-  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .xv-sidebar-v3-search::placeholder {
@@ -3821,7 +4444,10 @@
   padding: 5px 7px;
   border: 1px solid transparent;
   border-radius: 14px;
-  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .xv-sidebar-v3-conversation:hover {
@@ -3831,8 +4457,11 @@
 
 .xv-sidebar-v3-conversation.is-active {
   border-color: color-mix(in oklab, var(--brand) 31%, var(--border));
-  background:
-    linear-gradient(105deg, color-mix(in oklab, var(--brand-soft) 75%, var(--surface)), color-mix(in oklab, #168fff 5%, var(--surface)));
+  background: linear-gradient(
+    105deg,
+    color-mix(in oklab, var(--brand-soft) 75%, var(--surface)),
+    color-mix(in oklab, #168fff 5%, var(--surface))
+  );
   box-shadow: 0 5px 15px color-mix(in oklab, var(--brand) 7%, transparent);
 }
 
@@ -3843,7 +4472,7 @@
   width: 3px;
   border-radius: 0 4px 4px 0;
   content: "";
-  background: linear-gradient(180deg, #168fff, #8DA8FF);
+  background: linear-gradient(180deg, #168fff, #8da8ff);
 }
 
 .xv-sidebar-v3-conversation-main {
@@ -3919,7 +4548,9 @@
   border: 1px solid transparent;
   border-radius: 12px;
   text-align: start;
-  transition: border-color 150ms ease, background 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
 }
 
 .xv-sidebar-v3-result:hover {
@@ -3986,7 +4617,9 @@
   font-size: 11px;
   font-weight: 600;
   text-align: start;
-  transition: color 150ms ease, background 150ms ease;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
 }
 
 .xv-sidebar-v3-settings:hover {
@@ -4014,7 +4647,10 @@
   border-radius: 15px;
   background: color-mix(in oklab, var(--surface) 76%, transparent);
   text-align: start;
-  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .xv-sidebar-v3-profile:hover {
@@ -4031,7 +4667,11 @@
   place-items: center;
   border: 1px solid color-mix(in oklab, var(--brand) 27%, var(--border));
   border-radius: 11px;
-  background: linear-gradient(145deg, color-mix(in oklab, var(--brand-soft) 94%, white), color-mix(in oklab, #168fff 14%, var(--surface)));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--brand-soft) 94%, white),
+    color-mix(in oklab, #168fff 14%, var(--surface))
+  );
   color: var(--brand);
 }
 
@@ -4065,7 +4705,11 @@
   border: 1px solid transparent;
   border-radius: 13px;
   color: var(--muted-foreground);
-  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, color 150ms ease;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .xv-sidebar-mini-button:hover {
@@ -4100,7 +4744,9 @@
     radial-gradient(ellipse 15rem 13rem at 0% 0%, oklch(0.48 0.18 255 / 19%), transparent 78%),
     radial-gradient(ellipse 12rem 14rem at 100% 75%, oklch(0.5 0.16 245 / 10%), transparent 80%),
     linear-gradient(165deg, oklch(0.205 0.026 255 / 98%), oklch(0.15 0.018 255 / 99%));
-  box-shadow: 0 20px 50px oklch(0 0 0 / 34%), inset 0 1px 0 oklch(1 0 0 / 5%);
+  box-shadow:
+    0 20px 50px oklch(0 0 0 / 34%),
+    inset 0 1px 0 oklch(1 0 0 / 5%);
 }
 
 .dark .xv-sidebar-v3-header,
@@ -4111,7 +4757,9 @@
 .dark .xv-sidebar-brand-mark {
   border-color: oklch(0.76 0.15 255 / 30%);
   background: linear-gradient(145deg, oklch(0.28 0.06 255), oklch(0.2 0.035 250));
-  box-shadow: 0 7px 20px oklch(0 0 0 / 20%), inset 0 1px 0 oklch(1 0 0 / 7%);
+  box-shadow:
+    0 7px 20px oklch(0 0 0 / 20%),
+    inset 0 1px 0 oklch(1 0 0 / 7%);
 }
 
 .dark .xv-sidebar-collapse-button,
@@ -4194,7 +4842,6 @@
   }
 }
 
-
 .xv-sidebar-v3.xv-sidebar-collapsed {
   width: 68px;
   min-height: 0;
@@ -4204,7 +4851,6 @@
   gap: 8px;
   padding: 12px 0;
 }
-
 
 /* Keep the light-mode sidebar controls from inheriting generic workspace button fills. */
 :root:not(.dark) .xv-shell .xv-sidebar-v3 .xv-sidebar-v3-new-chat {
@@ -4234,7 +4880,6 @@
 :root:not(.dark) .xv-shell .xv-sidebar-v3 .xv-sidebar-v3-new-chat:hover {
   background: linear-gradient(112deg, oklch(0.58 0.23 255), oklch(0.57 0.2 245));
 }
-
 
 /* Background ornaments — clearer luminous blue/violet accents in both themes. */
 .xv-wave-bg {
@@ -4276,7 +4921,7 @@
 .xv-wave-orbit-dot,
 .xv-wave-geometry-dot {
   opacity: 0.94;
-  filter: drop-shadow(0 0 5px #315DEB) drop-shadow(0 0 10px rgb(72 164 255 / 44%));
+  filter: drop-shadow(0 0 5px #315deb) drop-shadow(0 0 10px rgb(72 164 255 / 44%));
 }
 
 .xv-wave-geometry-line {
@@ -4361,7 +5006,6 @@
   }
 }
 
-
 /* Keep XOVA's robot standing beside the chat input instead of above it. */
 .xv-composer-dock {
   position: relative;
@@ -4397,7 +5041,6 @@
     margin-bottom: 1.1rem;
   }
 }
-
 
 /* =========================================================
    XOVA new home concept — neon glass, generous spacing,
@@ -4477,7 +5120,7 @@
 
 .xv-home-title .xv-gradient-text {
   width: fit-content;
-  background-image: linear-gradient(105deg, #6D8FFF 5%, #5d9dff 52%, #28d2ff 100%);
+  background-image: linear-gradient(105deg, #6d8fff 5%, #5d9dff 52%, #28d2ff 100%);
 }
 
 .xv-home-hero-copy > p {
@@ -4486,7 +5129,7 @@
 
 .xv-home-primary-action {
   border-color: oklch(0.7 0.19 255 / 58%);
-  background: linear-gradient(105deg, #315DEB, #315eff 65%, #129cfb);
+  background: linear-gradient(105deg, #315deb, #315eff 65%, #129cfb);
   box-shadow:
     0 10px 28px oklch(0.47 0.22 255 / 36%),
     inset 0 1px 0 oklch(1 0 0 / 22%);
@@ -4521,7 +5164,12 @@
 
 .xv-home-art-glow {
   width: 85%;
-  background: radial-gradient(circle, oklch(0.58 0.22 255 / 32%), oklch(0.55 0.2 245 / 12%) 45%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    oklch(0.58 0.22 255 / 32%),
+    oklch(0.55 0.2 245 / 12%) 45%,
+    transparent 72%
+  );
   filter: blur(20px);
 }
 
@@ -4541,8 +5189,7 @@
   width: clamp(170px, 20vw, 270px);
   height: clamp(170px, 20vw, 270px);
   overflow: visible;
-  filter:
-    drop-shadow(0 18px 26px oklch(0.1 0.03 255 / 55%))
+  filter: drop-shadow(0 18px 26px oklch(0.1 0.03 255 / 55%))
     drop-shadow(0 0 22px oklch(0.58 0.2 255 / 24%));
 }
 
@@ -4627,7 +5274,9 @@
   border-color: oklch(0.72 0.17 255 / 36%);
   background: linear-gradient(145deg, oklch(0.36 0.1 255 / 78%), oklch(0.23 0.07 250 / 84%));
   color: oklch(0.84 0.12 255);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), 0 7px 18px oklch(0.4 0.16 255 / 16%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 10%),
+    0 7px 18px oklch(0.4 0.16 255 / 16%);
 }
 
 .xv-home-tool-image .xv-home-tool-icon,
@@ -4652,7 +5301,9 @@
   border: 1px solid oklch(0.72 0.15 255 / 20%);
   background: oklch(0.34 0.09 255 / 42%);
   color: oklch(0.83 0.1 255);
-  transition: transform 180ms ease, background 180ms ease;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
 }
 
 .xv-home-tool-card:hover .xv-home-tool-arrow {
@@ -4674,7 +5325,9 @@
 .dark .xv-sidebar-v3-new-chat {
   border-color: oklch(0.75 0.17 255 / 46%);
   background: linear-gradient(105deg, #8e28f2, #375cff 68%, #109af1);
-  box-shadow: 0 9px 28px oklch(0.46 0.22 255 / 34%), inset 0 1px 0 oklch(1 0 0 / 18%);
+  box-shadow:
+    0 9px 28px oklch(0.46 0.22 255 / 34%),
+    inset 0 1px 0 oklch(1 0 0 / 18%);
 }
 
 .dark .xv-sidebar-v3-nav-icon {
@@ -4693,7 +5346,9 @@
 .dark .xv-sidebar-v3-conversation.is-active {
   border-color: oklch(0.7 0.19 255 / 58%);
   background: linear-gradient(100deg, oklch(0.36 0.11 255 / 75%), oklch(0.23 0.07 245 / 74%));
-  box-shadow: 0 0 24px oklch(0.48 0.2 255 / 18%), inset 3px 0 0 oklch(0.72 0.18 255 / 90%);
+  box-shadow:
+    0 0 24px oklch(0.48 0.2 255 / 18%),
+    inset 3px 0 0 oklch(0.72 0.18 255 / 90%);
 }
 
 .dark .xv-sidebar-v3-profile {
@@ -4706,7 +5361,9 @@
   background:
     radial-gradient(ellipse 24rem 8rem at 0% 0%, oklch(0.46 0.18 255 / 20%), transparent 76%),
     linear-gradient(110deg, oklch(0.16 0.025 255 / 94%), oklch(0.12 0.02 255 / 96%));
-  box-shadow: 0 12px 38px oklch(0 0 0 / 20%), inset 0 1px 0 oklch(1 0 0 / 6%);
+  box-shadow:
+    0 12px 38px oklch(0 0 0 / 20%),
+    inset 0 1px 0 oklch(1 0 0 / 6%);
 }
 
 .dark .xv-composer {
@@ -4722,7 +5379,9 @@
 
 .dark .xv-composer:focus-within {
   border-color: oklch(0.76 0.19 255 / 65%);
-  box-shadow: 0 0 0 3px oklch(0.55 0.2 255 / 16%), 0 18px 48px oklch(0 0 0 / 32%);
+  box-shadow:
+    0 0 0 3px oklch(0.55 0.2 255 / 16%),
+    0 18px 48px oklch(0 0 0 / 32%);
 }
 
 :root:not(.dark) .xv-home-hero {
@@ -4730,7 +5389,12 @@
   background:
     radial-gradient(ellipse 28rem 20rem at 92% 45%, oklch(0.86 0.1 255 / 40%), transparent 72%),
     radial-gradient(ellipse 28rem 18rem at 8% 94%, oklch(0.86 0.08 245 / 33%), transparent 72%),
-    linear-gradient(118deg, oklch(0.985 0.012 255), oklch(0.955 0.035 255) 58%, oklch(0.965 0.025 245));
+    linear-gradient(
+      118deg,
+      oklch(0.985 0.012 255),
+      oklch(0.955 0.035 255) 58%,
+      oklch(0.965 0.025 245)
+    );
 }
 
 :root:not(.dark) .xv-home-title {
@@ -4758,12 +5422,16 @@
   background:
     radial-gradient(ellipse 13rem 9rem at 100% 0%, oklch(0.88 0.08 255 / 25%), transparent 75%),
     linear-gradient(145deg, oklch(1 0 0 / 91%), oklch(0.94 0.035 255 / 88%));
-  box-shadow: 0 10px 28px oklch(0.38 0.08 255 / 8%), inset 0 1px 0 white;
+  box-shadow:
+    0 10px 28px oklch(0.38 0.08 255 / 8%),
+    inset 0 1px 0 white;
 }
 
 :root:not(.dark) .xv-home-tool-card:hover {
   border-color: oklch(0.69 0.13 255 / 65%);
-  box-shadow: 0 15px 32px oklch(0.45 0.11 255 / 13%), 0 0 0 1px oklch(0.65 0.14 255 / 12%);
+  box-shadow:
+    0 15px 32px oklch(0.45 0.11 255 / 13%),
+    0 0 0 1px oklch(0.65 0.14 255 / 12%);
 }
 
 :root:not(.dark) .xv-home-tool-arrow {
@@ -4859,7 +5527,6 @@
   }
 }
 
-
 /* Restore XOVA's original X monogram as the main welcome hero artwork. */
 .xv-home-art-mark {
   position: relative;
@@ -4869,14 +5536,12 @@
   height: auto;
   opacity: 1;
   transform: none;
-  filter:
-    drop-shadow(0 0 18px oklch(0.62 0.22 255 / 34%))
+  filter: drop-shadow(0 0 18px oklch(0.62 0.22 255 / 34%))
     drop-shadow(0 18px 30px oklch(0.35 0.18 255 / 24%));
 }
 
 .dark .xv-home-art-mark {
-  filter:
-    drop-shadow(0 0 22px oklch(0.68 0.22 255 / 48%))
+  filter: drop-shadow(0 0 22px oklch(0.68 0.22 255 / 48%))
     drop-shadow(0 18px 32px oklch(0.28 0.16 255 / 40%));
 }
 
@@ -4885,7 +5550,6 @@
     width: 148px;
   }
 }
-
 
 /* Make the X monogram unmistakable in the welcome hero. */
 .xv-home-art {
@@ -4944,9 +5608,7 @@
   visibility: visible !important;
   overflow: visible;
   transform: none;
-  filter:
-    drop-shadow(0 0 12px rgb(39 157 255 / 58%))
-    drop-shadow(0 0 26px rgb(144 65 255 / 54%))
+  filter: drop-shadow(0 0 12px rgb(39 157 255 / 58%)) drop-shadow(0 0 26px rgb(144 65 255 / 54%))
     drop-shadow(0 12px 18px rgb(3 9 29 / 45%));
 }
 
@@ -5076,7 +5738,7 @@
 .xv-wave-orbit-dot,
 .xv-wave-geometry-dot {
   opacity: 0.36 !important;
-  filter: drop-shadow(0 0 2px #315DEB) !important;
+  filter: drop-shadow(0 0 2px #315deb) !important;
 }
 
 .xv-wave-geometry-line {
@@ -5142,43 +5804,41 @@
   }
 }
 
-
-
 /* XOVA Paper / Blue — clean workspace surfaces and a restrained blue identity. */
 :root {
   color-scheme: light;
-  --background: #F4F5F7;
+  --background: #f4f5f7;
   --foreground: #172235;
-  --rail: #ECEFF3;
-  --surface: #FFFFFF;
-  --elevated: #FFFFFF;
-  --composer: #FFFFFF;
-  --hover: #E9EEF5;
-  --active: #DFE8FF;
-  --subtle: #F0F3F7;
-  --faint: #8490A0;
+  --rail: #eceff3;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --composer: #ffffff;
+  --hover: #e9eef5;
+  --active: #dfe8ff;
+  --subtle: #f0f3f7;
+  --faint: #8490a0;
 
-  --card: #FFFFFF;
+  --card: #ffffff;
   --card-foreground: #172235;
-  --popover: #FFFFFF;
+  --popover: #ffffff;
   --popover-foreground: #172235;
-  --primary: #315DEB;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E9EEF5;
-  --secondary-foreground: #24334A;
-  --muted: #EEF1F5;
-  --muted-foreground: #68768A;
-  --accent: #E5ECFF;
-  --accent-foreground: #244BBF;
-  --destructive: #D94848;
-  --destructive-foreground: #FFFFFF;
-  --border: #DCE2EA;
-  --input: #D6DEE8;
-  --ring: #315DEB;
+  --primary: #315deb;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef5;
+  --secondary-foreground: #24334a;
+  --muted: #eef1f5;
+  --muted-foreground: #68768a;
+  --accent: #e5ecff;
+  --accent-foreground: #244bbf;
+  --destructive: #d94848;
+  --destructive-foreground: #ffffff;
+  --border: #dce2ea;
+  --input: #d6dee8;
+  --ring: #315deb;
 
-  --brand: #315DEB;
-  --brand-soft: #DFE7FF;
-  --brand-foreground: #FFFFFF;
+  --brand: #315deb;
+  --brand-soft: #dfe7ff;
+  --brand-foreground: #ffffff;
   --shadow-panel: 0 1px 2px rgb(23 34 53 / 4%), 0 8px 24px rgb(23 34 53 / 5%);
   --shadow-float: 0 14px 36px rgb(23 34 53 / 10%);
 }
@@ -5186,37 +5846,37 @@
 .dark {
   color-scheme: dark;
   --background: #111827;
-  --foreground: #E8EEF7;
-  --rail: #0D1625;
+  --foreground: #e8eef7;
+  --rail: #0d1625;
   --surface: #172235;
-  --elevated: #1C2A40;
+  --elevated: #1c2a40;
   --composer: #172235;
   --hover: #223149;
-  --active: #263A59;
-  --subtle: #1B2A3D;
-  --faint: #91A2B8;
+  --active: #263a59;
+  --subtle: #1b2a3d;
+  --faint: #91a2b8;
 
   --card: #172235;
-  --card-foreground: #E8EEF7;
-  --popover: #1C2A40;
-  --popover-foreground: #E8EEF7;
-  --primary: #6D8FFF;
-  --primary-foreground: #FFFFFF;
+  --card-foreground: #e8eef7;
+  --popover: #1c2a40;
+  --popover-foreground: #e8eef7;
+  --primary: #6d8fff;
+  --primary-foreground: #ffffff;
   --secondary: #223149;
-  --secondary-foreground: #E8EEF7;
+  --secondary-foreground: #e8eef7;
   --muted: #223149;
-  --muted-foreground: #A8B7C9;
+  --muted-foreground: #a8b7c9;
   --accent: #243858;
-  --accent-foreground: #DCE7FF;
-  --destructive: #F07171;
-  --destructive-foreground: #1B1720;
-  --border: #2B3A50;
-  --input: #35465E;
-  --ring: #7FA0FF;
+  --accent-foreground: #dce7ff;
+  --destructive: #f07171;
+  --destructive-foreground: #1b1720;
+  --border: #2b3a50;
+  --input: #35465e;
+  --ring: #7fa0ff;
 
-  --brand: #6D8FFF;
+  --brand: #6d8fff;
   --brand-soft: #243858;
-  --brand-foreground: #FFFFFF;
+  --brand-foreground: #ffffff;
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 16%), 0 8px 24px rgb(0 0 0 / 14%);
   --shadow-float: 0 16px 42px rgb(0 0 0 / 25%);
 }
@@ -5278,7 +5938,7 @@ body {
 .xv-studio-generate {
   background: var(--brand) !important;
   border: 1px solid var(--brand) !important;
-  color: #FFFFFF !important;
+  color: #ffffff !important;
   box-shadow: none !important;
 }
 
@@ -5286,9 +5946,9 @@ body {
 .xv-toolbar-primary:hover,
 .xv-home-primary-action:hover,
 .xv-studio-generate:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--brand) 88%, #102D83) !important;
-  border-color: color-mix(in srgb, var(--brand) 88%, #102D83) !important;
-  color: #FFFFFF !important;
+  background: color-mix(in srgb, var(--brand) 88%, #102d83) !important;
+  border-color: color-mix(in srgb, var(--brand) 88%, #102d83) !important;
+  color: #ffffff !important;
   transform: translateY(-1px);
 }
 
@@ -5477,7 +6137,7 @@ body {
 
 .xv-user-message > div:not(ul) {
   background: var(--brand) !important;
-  color: #FFFFFF !important;
+  color: #ffffff !important;
   border: 1px solid var(--brand) !important;
 }
 
@@ -5572,7 +6232,10 @@ select:focus,
 }
 
 button {
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 @media (max-width: 639px) {
@@ -5596,12 +6259,10 @@ button {
   }
 }
 
-
 /* The Paper / Blue workspace keeps the canvas quiet and free of ambient ribbons. */
 .xv-wave-bg {
   display: none !important;
 }
-
 
 /* Keep light-theme controls crisp and neutral; blue is reserved for active states. */
 :root:not(.dark) button:not([class*="border"]):not(.xv-composer button) {
@@ -5629,7 +6290,6 @@ button {
 :root:not(.dark) fieldset > div {
   border-color: var(--border) !important;
 }
-
 
 /* XOVA sidebar — flat, compact conversation rail inspired by ChatGPT. */
 .xv-shell {
@@ -5994,7 +6654,6 @@ button {
   box-shadow: none !important;
 }
 
-
 /* Desktop collapse shrinks the wrapper together with the icon rail. */
 .xv-shell[data-device-layout="desktop"] .xv-left-rail.is-collapsed {
   width: 64px !important;
@@ -6002,7 +6661,6 @@ button {
   max-width: 64px !important;
   flex: 0 0 64px !important;
 }
-
 
 /* Composer contrast: a lighter blue input surface against the darker workspace canvas. */
 .dark .xv-composer-wrap {
@@ -6016,23 +6674,22 @@ button {
 
 .dark .xv-composer:focus-within {
   background: #244263 !important;
-  border-color: #6D8FFF !important;
+  border-color: #6d8fff !important;
   box-shadow: 0 0 0 2px rgb(109 143 255 / 13%) !important;
 }
 
 .dark .xv-composer textarea {
   background: transparent !important;
-  color: #F1F6FF !important;
+  color: #f1f6ff !important;
 }
 
 .dark .xv-composer textarea::placeholder {
-  color: #B5C5DA !important;
+  color: #b5c5da !important;
 }
 
 .dark .xv-composer button:not([class*="bg-brand"]):hover:not(:disabled) {
-  background: #2C496D !important;
+  background: #2c496d !important;
 }
-
 
 /* Clear, readable XOVA identity in the sidebar header. */
 .xv-sidebar-v3-header {
@@ -6085,23 +6742,37 @@ button {
   flex: 0 0 32px !important;
 }
 
-
 /* Typography: Inter is the closest widely available SF Pro-style UI face on Windows;
    Noto Sans Arabic keeps Arabic text balanced and readable. */
 :root {
-  --font-sans: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-sans:
+    "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
 @layer base {
   body {
-    font-family: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+    font-family:
+      "Inter",
+      "Noto Sans Arabic",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Arial,
+      sans-serif !important;
     font-optical-sizing: auto;
     font-kerning: normal;
     font-synthesis: none;
   }
 
   html[lang="ar"] body {
-    font-family: "Noto Sans Arabic", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+    font-family:
+      "Noto Sans Arabic",
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Arial,
+      sans-serif !important;
   }
 
   button,
@@ -6133,7 +6804,6 @@ button {
 .xv-assistant-message {
   letter-spacing: -0.008em;
 }
-
 
 /* Mathematical notation rendered by KaTeX. Keep formulas LTR and readable inside Arabic answers. */
 .xv-math-inline {
@@ -6200,7 +6870,7 @@ button {
 }
 
 .dark .xv-math-block {
-  background: color-mix(in srgb, var(--surface) 88%, #315DEB 12%);
+  background: color-mix(in srgb, var(--surface) 88%, #315deb 12%);
   border-color: var(--border);
 }
 
@@ -6216,7 +6886,6 @@ button {
   }
 }
 
-
 /* Display equations need a block-level slot even though Markdown text is inline. */
 .xv-math-block,
 .xv-math-fallback-block {
@@ -6231,71 +6900,180 @@ button {
   margin: 0 !important;
 }
 
-
 /* XOVA motion system: subtle, consistent movement across the whole workspace. */
 @keyframes xv-page-enter {
-  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 @keyframes xv-soft-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 @keyframes xv-glow-breathe {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 0%, transparent); }
-  50% { box-shadow: 0 0 26px 1px color-mix(in oklab, var(--brand) 13%, transparent); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 26px 1px color-mix(in oklab, var(--brand) 13%, transparent);
+  }
 }
 @keyframes xv-shimmer {
-  from { background-position: 180% 0; }
-  to { background-position: -180% 0; }
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -180% 0;
+  }
 }
-.xv-shell { animation: xv-page-enter 520ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-left-rail { animation: xv-page-enter 560ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-main-panel { animation: xv-page-enter 620ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-topbar { animation: xv-page-enter 650ms 70ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-sidebar-v3-nav-link, .xv-sidebar-v3-new-chat, .xv-sidebar-v3-settings,
-.xv-sidebar-v3-conversation, .xv-toolbar-icon, .xv-toolbar-primary {
-  transition: transform 220ms cubic-bezier(.2,.75,.25,1), box-shadow 220ms ease,
-    background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+.xv-shell {
+  animation: xv-page-enter 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
-.xv-sidebar-v3-nav-link:hover, .xv-sidebar-v3-new-chat:hover,
-.xv-sidebar-v3-settings:hover, .xv-toolbar-icon:hover, .xv-toolbar-primary:hover {
+.xv-left-rail {
+  animation: xv-page-enter 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-main-panel {
+  animation: xv-page-enter 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-topbar {
+  animation: xv-page-enter 650ms 70ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-sidebar-v3-nav-link,
+.xv-sidebar-v3-new-chat,
+.xv-sidebar-v3-settings,
+.xv-sidebar-v3-conversation,
+.xv-toolbar-icon,
+.xv-toolbar-primary {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+.xv-sidebar-v3-nav-link:hover,
+.xv-sidebar-v3-new-chat:hover,
+.xv-sidebar-v3-settings:hover,
+.xv-toolbar-icon:hover,
+.xv-toolbar-primary:hover {
   transform: translateY(-2px);
 }
-.xv-home-tool-card { animation: xv-page-enter 560ms both; transition: transform 240ms cubic-bezier(.2,.75,.25,1), box-shadow 240ms ease, border-color 240ms ease; }
-.xv-home-tool-card:nth-child(2) { animation-delay: 70ms; }
-.xv-home-tool-card:nth-child(3) { animation-delay: 140ms; }
-.xv-home-tool-card:nth-child(4) { animation-delay: 210ms; }
-.xv-home-tool-card:hover { transform: translateY(-4px) scale(1.012); box-shadow: var(--shadow-float); }
-.xv-mascot { transform-origin: 50% 80%; animation: xv-soft-float 4.2s ease-in-out infinite; }
-.xv-mascot[data-state="thinking"] { animation-duration: 1.2s; }
-.xv-mascot[data-state="lit"] { animation-duration: 2s; filter: drop-shadow(0 0 12px color-mix(in oklab, var(--brand) 30%, transparent)); }
-.xv-composer-dock { animation: xv-page-enter 500ms 120ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-composer:focus-within { animation: xv-glow-breathe 2.8s ease-in-out infinite; }
-.xv-prose > * { animation: xv-page-enter 360ms ease both; }
-.xv-prose > *:nth-child(2) { animation-delay: 35ms; }
-.xv-prose > *:nth-child(3) { animation-delay: 70ms; }
-.xv-prose > *:nth-child(4) { animation-delay: 105ms; }
-.xv-coder-page, .xv-image-studio { animation: xv-page-enter 520ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-coder-header { animation: xv-page-enter 480ms 50ms ease both; }
-.xv-coder-page button, .xv-image-studio button { transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease; }
-.xv-coder-page button:not(:disabled):hover, .xv-image-studio button:not(:disabled):hover { transform: translateY(-1px); }
-.xv-prose figure { animation: xv-page-enter 560ms cubic-bezier(.2,.75,.25,1) both; }
-.xv-prose .recharts-wrapper { animation: xv-page-enter 700ms 80ms ease both; }
-.xv-bot-aura-ring { animation: xv-glow-breathe 3.4s ease-in-out infinite; }
+.xv-home-tool-card {
+  animation: xv-page-enter 560ms both;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}
+.xv-home-tool-card:nth-child(2) {
+  animation-delay: 70ms;
+}
+.xv-home-tool-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+.xv-home-tool-card:nth-child(4) {
+  animation-delay: 210ms;
+}
+.xv-home-tool-card:hover {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow: var(--shadow-float);
+}
+.xv-mascot {
+  transform-origin: 50% 80%;
+  animation: xv-soft-float 4.2s ease-in-out infinite;
+}
+.xv-mascot[data-state="thinking"] {
+  animation-duration: 1.2s;
+}
+.xv-mascot[data-state="lit"] {
+  animation-duration: 2s;
+  filter: drop-shadow(0 0 12px color-mix(in oklab, var(--brand) 30%, transparent));
+}
+.xv-composer-dock {
+  animation: xv-page-enter 500ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-composer:focus-within {
+  animation: xv-glow-breathe 2.8s ease-in-out infinite;
+}
+.xv-prose > * {
+  animation: xv-page-enter 360ms ease both;
+}
+.xv-prose > *:nth-child(2) {
+  animation-delay: 35ms;
+}
+.xv-prose > *:nth-child(3) {
+  animation-delay: 70ms;
+}
+.xv-prose > *:nth-child(4) {
+  animation-delay: 105ms;
+}
+.xv-coder-page,
+.xv-image-studio {
+  animation: xv-page-enter 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-coder-header {
+  animation: xv-page-enter 480ms 50ms ease both;
+}
+.xv-coder-page button,
+.xv-image-studio button {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.xv-coder-page button:not(:disabled):hover,
+.xv-image-studio button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.xv-prose figure {
+  animation: xv-page-enter 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.xv-prose .recharts-wrapper {
+  animation: xv-page-enter 700ms 80ms ease both;
+}
+.xv-bot-aura-ring {
+  animation: xv-glow-breathe 3.4s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .xv-shell, .xv-left-rail, .xv-main-panel, .xv-topbar, .xv-home-tool-card,
-  .xv-mascot, .xv-composer-dock, .xv-prose > *, .xv-coder-page, .xv-image-studio,
-  .xv-coder-header, .xv-prose figure, .xv-prose .recharts-wrapper, .xv-bot-aura-ring {
+  .xv-shell,
+  .xv-left-rail,
+  .xv-main-panel,
+  .xv-topbar,
+  .xv-home-tool-card,
+  .xv-mascot,
+  .xv-composer-dock,
+  .xv-prose > *,
+  .xv-coder-page,
+  .xv-image-studio,
+  .xv-coder-header,
+  .xv-prose figure,
+  .xv-prose .recharts-wrapper,
+  .xv-bot-aura-ring {
     animation: none !important;
   }
-  .xv-sidebar-v3-nav-link:hover, .xv-sidebar-v3-new-chat:hover,
-  .xv-sidebar-v3-settings:hover, .xv-toolbar-icon:hover, .xv-toolbar-primary:hover,
-  .xv-home-tool-card:hover, .xv-coder-page button:hover, .xv-image-studio button:hover {
+  .xv-sidebar-v3-nav-link:hover,
+  .xv-sidebar-v3-new-chat:hover,
+  .xv-sidebar-v3-settings:hover,
+  .xv-toolbar-icon:hover,
+  .xv-toolbar-primary:hover,
+  .xv-home-tool-card:hover,
+  .xv-coder-page button:hover,
+  .xv-image-studio button:hover {
     transform: none !important;
   }
 }
-
 
 /* Usability polish: clearer hierarchy, comfortable targets and predictable feedback. */
 .xv-sidebar-v3-nav-link,
@@ -6307,7 +7085,7 @@ button {
 .xv-coder-starter {
   border-radius: 1rem;
   transition:
-    transform 180ms cubic-bezier(.2,.75,.25,1),
+    transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1),
     border-color 180ms ease,
     background-color 180ms ease,
     box-shadow 180ms ease,
@@ -6344,7 +7122,7 @@ button {
 .xv-home-tool-card:active,
 .xv-coder-page button:active,
 .xv-image-studio button:active {
-  transform: scale(.98);
+  transform: scale(0.98);
 }
 
 .xv-sidebar-v3-conversation:hover,
@@ -6356,7 +7134,7 @@ button {
 
 .xv-sidebar-v3-search {
   min-height: 42px;
-  border-radius: .9rem;
+  border-radius: 0.9rem;
 }
 
 .xv-sidebar-v3-search:focus-within,
@@ -6368,8 +7146,8 @@ button {
 }
 
 .xv-user-message {
-  border-radius: 1.15rem 1.15rem .35rem 1.15rem;
-  padding: .8rem 1rem;
+  border-radius: 1.15rem 1.15rem 0.35rem 1.15rem;
+  padding: 0.8rem 1rem;
   line-height: 1.75;
 }
 
@@ -6395,7 +7173,7 @@ button {
 .xv-image-studio button:disabled {
   cursor: not-allowed;
   transform: none;
-  filter: saturate(.65);
+  filter: saturate(0.65);
 }
 
 .xv-tools-rail-v2 {
@@ -6427,13 +7205,13 @@ button {
 
 @media (max-width: 767px) {
   .xv-composer-wrap {
-    padding-inline: .65rem;
-    padding-bottom: max(.65rem, env(safe-area-inset-bottom));
+    padding-inline: 0.65rem;
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
   }
 
   .xv-composer-dock {
-    padding-inline: .35rem;
-    gap: .35rem;
+    padding-inline: 0.35rem;
+    gap: 0.35rem;
   }
 
   .xv-composer {
@@ -6469,7 +7247,6 @@ button {
     transform: none;
   }
 }
-
 
 /* XOVA clean visual refresh: monochrome surfaces, restrained blue accents. */
 :root {
@@ -6609,14 +7386,24 @@ button {
 .xv-toolbar-icon,
 .xv-sidebar-v3-nav-link,
 .xv-sidebar-v3-conversation-main {
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease !important;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease !important;
 }
 @media (max-width: 767px) {
-  .xv-welcome { gap: 1.5rem !important; padding-top: 1.25rem !important; }
-  .xv-home-tools-grid { grid-template-columns: minmax(0, 1fr) !important; }
-  .xv-composer-dock { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important; }
+  .xv-welcome {
+    gap: 1.5rem !important;
+    padding-top: 1.25rem !important;
+  }
+  .xv-home-tools-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .xv-composer-dock {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+  }
 }
-
 
 /* XOVA complete usability pass: chat, navigation, tools and responsive layouts. */
 .xv-prose {
@@ -6625,15 +7412,17 @@ button {
   line-height: 1.82;
   letter-spacing: 0;
 }
-.xv-prose h1, .xv-prose h2, .xv-prose h3 {
+.xv-prose h1,
+.xv-prose h2,
+.xv-prose h3 {
   scroll-margin-top: 5rem;
-  letter-spacing: -.018em;
+  letter-spacing: -0.018em;
 }
 .xv-prose pre {
   position: relative;
   max-width: 100%;
   margin-block: 1rem;
-  border-radius: .85rem;
+  border-radius: 0.85rem;
   background: var(--rail);
   border: 1px solid var(--border);
 }
@@ -6651,14 +7440,17 @@ button {
   display: block;
   max-width: 100%;
   overflow-x: auto;
-  border-radius: .8rem;
+  border-radius: 0.8rem;
   border: 1px solid var(--border);
 }
-.xv-prose th { white-space: nowrap; }
-.xv-prose img, .xv-prose video {
+.xv-prose th {
+  white-space: nowrap;
+}
+.xv-prose img,
+.xv-prose video {
   max-width: 100%;
   height: auto;
-  border-radius: .9rem;
+  border-radius: 0.9rem;
 }
 .xv-user-message {
   max-width: min(88%, 46rem);
@@ -6672,8 +7464,12 @@ button {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.xv-assistant-message a { text-underline-offset: 3px; }
-.xv-assistant-message :focus-visible { outline-offset: 3px; }
+.xv-assistant-message a {
+  text-underline-offset: 3px;
+}
+.xv-assistant-message :focus-visible {
+  outline-offset: 3px;
+}
 
 /* Sidebar hierarchy and predictable navigation. */
 .xv-sidebar-v3 {
@@ -6707,7 +7503,7 @@ button {
 }
 .xv-sidebar-v3-new-chat {
   min-height: 44px;
-  border-radius: .8rem;
+  border-radius: 0.8rem;
 }
 
 /* Welcome screen: quiet hierarchy and clearer tool entry points. */
@@ -6720,7 +7516,7 @@ button {
 .xv-home-tools-grid {
   width: min(100%, 58rem);
   margin-inline: auto;
-  gap: .85rem;
+  gap: 0.85rem;
 }
 .xv-home-tool-card {
   min-width: 0;
@@ -6735,7 +7531,7 @@ button {
 
 /* Composer: readable input, clear toolbar, comfortable send target. */
 .xv-composer-dock {
-  padding-bottom: max(.85rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
 }
 .xv-composer {
   width: 100%;
@@ -6746,12 +7542,15 @@ button {
 .xv-composer textarea {
   min-height: 3.25rem;
   max-height: 13rem;
-  padding-block: .8rem;
+  padding-block: 0.8rem;
   color: var(--foreground);
   caret-color: var(--brand);
   overflow-wrap: anywhere;
 }
-.xv-composer textarea::placeholder { color: var(--faint); opacity: 1; }
+.xv-composer textarea::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
 .xv-composer button {
   min-width: 36px;
   min-height: 36px;
@@ -6765,7 +7564,8 @@ button {
 }
 
 /* Coder and image studio share the same calm panel language. */
-.xv-coder-page, .xv-image-studio {
+.xv-coder-page,
+.xv-image-studio {
   color: var(--foreground);
   min-width: 0;
 }
@@ -6812,16 +7612,28 @@ button {
   background: var(--background);
   color: var(--foreground);
   border: 1px solid var(--border);
-  border-radius: .65rem;
+  border-radius: 0.65rem;
 }
-[role="dialog"] button { min-height: 36px; }
+[role="dialog"] button {
+  min-height: 36px;
+}
 
 /* Global interaction polish without excessive motion or glow. */
-button, a, input, textarea, select, [role="button"] {
+button,
+a,
+input,
+textarea,
+select,
+[role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
-button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
-:focus-visible { scroll-margin-block: 5rem; }
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+:focus-visible {
+  scroll-margin-block: 5rem;
+}
 @media (prefers-reduced-motion: no-preference) {
   .xv-sidebar-v3-nav-link,
   .xv-sidebar-v3-conversation,
@@ -6831,27 +7643,51 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   .xv-studio-preview,
   .xv-coder-chat,
   .xv-coder-preview {
-    transition: background-color 170ms ease, border-color 170ms ease,
-      color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
   }
 }
 
 /* Mobile/tablet: prevent cramped controls and horizontal page overflow. */
 @media (max-width: 767px) {
-  .xv-shell { min-height: 100dvh; }
-  .xv-main-panel { min-width: 0; width: 100%; }
-  .xv-topbar { min-height: 3.5rem; padding-inline: .65rem; }
+  .xv-shell {
+    min-height: 100dvh;
+  }
+  .xv-main-panel {
+    min-width: 0;
+    width: 100%;
+  }
+  .xv-topbar {
+    min-height: 3.5rem;
+    padding-inline: 0.65rem;
+  }
   .xv-composer-dock {
     align-items: flex-end;
-    gap: .35rem;
-    padding-inline: .55rem;
-    padding-bottom: max(.65rem, env(safe-area-inset-bottom));
+    gap: 0.35rem;
+    padding-inline: 0.55rem;
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
   }
-  .xv-composer textarea { min-height: 2.8rem; font-size: 16px; }
-  .xv-user-message { max-width: 94%; }
-  .xv-prose { font-size: .93rem; }
-  .xv-prose pre { margin-inline: -.15rem; }
-  .xv-coder-page, .xv-image-studio { padding-inline: .65rem; }
+  .xv-composer textarea {
+    min-height: 2.8rem;
+    font-size: 16px;
+  }
+  .xv-user-message {
+    max-width: 94%;
+  }
+  .xv-prose {
+    font-size: 0.93rem;
+  }
+  .xv-prose pre {
+    margin-inline: -0.15rem;
+  }
+  .xv-coder-page,
+  .xv-image-studio {
+    padding-inline: 0.65rem;
+  }
   [role="dialog"] {
     width: calc(100vw - 1rem);
     max-width: calc(100vw - 1rem);
@@ -6860,15 +7696,24 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   }
 }
 @media (min-width: 768px) and (max-width: 1279px) {
-  .xv-home-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .xv-composer-dock { max-width: 100%; }
+  .xv-home-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xv-composer-dock {
+    max-width: 100%;
+  }
 }
 @media (max-width: 380px) {
-  .xv-composer-dock { padding-inline: .3rem; }
-  .xv-composer { border-radius: .9rem !important; }
-  .xv-prose { font-size: .9rem; }
+  .xv-composer-dock {
+    padding-inline: 0.3rem;
+  }
+  .xv-composer {
+    border-radius: 0.9rem !important;
+  }
+  .xv-prose {
+    font-size: 0.9rem;
+  }
 }
-
 
 /* XOVA signature glyph system: crisp line art with a quiet, crafted hover response. */
 .xv-welcome svg,
@@ -6887,7 +7732,11 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .xv-sidebar-v3-new-icon {
   position: relative;
   isolation: isolate;
-  transition: transform 180ms ease, color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 
 .xv-home-tool-card:hover .xv-home-tool-icon,
@@ -6902,7 +7751,9 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .xv-tools-footer-mark svg,
 .xv-sidebar-v3-new-icon svg {
   filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--brand) 12%, transparent));
-  transition: transform 180ms ease, filter 180ms ease;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
 }
 
 .xv-home-tool-card:hover .xv-home-tool-icon svg,
@@ -6915,7 +7766,9 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .xv-sidebar-mini-button svg,
 .xv-toolbar-icon svg,
 .xv-composer button svg {
-  transition: transform 160ms ease, color 160ms ease;
+  transition:
+    transform 160ms ease,
+    color 160ms ease;
 }
 
 .xv-sidebar-v3-nav-link:hover svg,
@@ -6940,5 +7793,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   .xv-sidebar-v3-nav-link svg,
   .xv-sidebar-mini-button svg,
   .xv-toolbar-icon svg,
-  .xv-composer button svg { transition: none; }
+  .xv-composer button svg {
+    transition: none;
+  }
 }
