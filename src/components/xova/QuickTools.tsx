@@ -1,4 +1,4 @@
-import { ArrowUpRight, Code2, FileSearch, Image as ImageIcon, Lightbulb, Zap } from "lucide-react";
+import { XovaGlyph, type XovaGlyphName } from "./XovaGlyph";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 
@@ -10,7 +10,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
   const { lang, dir } = useI18n();
   const tools = [
     {
-      Icon: Code2,
+      glyph: "code",
       title: lang === "ar" ? "مساعد برمجي" : "Coding assistant",
       description: lang === "ar" ? "اكتب وراجع الكود" : "Write and review code",
       prompt:
@@ -20,7 +20,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
       tone: "blue",
     },
     {
-      Icon: Lightbulb,
+      glyph: "idea",
       title: lang === "ar" ? "اشرح أي شيء" : "Explain anything",
       description: lang === "ar" ? "شرح بسيط بأمثلة" : "Simple explanations with examples",
       prompt:
@@ -30,7 +30,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
       tone: "violet",
     },
     {
-      Icon: FileSearch,
+      glyph: "file-search",
       title: lang === "ar" ? "تحليل ملف" : "Analyze a file",
       description: lang === "ar" ? "ارفق ملفك وابدأ التحليل" : "Attach a file to get started",
       prompt:
@@ -56,7 +56,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
           </h2>
         </div>
         <span className="xv-tools-heading-icon grid h-10 w-10 place-items-center rounded-2xl">
-          <Zap className="h-[18px] w-[18px]" />
+          <XovaGlyph name="instant" className="h-[18px] w-[18px]" />
         </span>
       </div>
 
@@ -72,7 +72,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
           className="xv-quicktool-card xv-quicktool-featured xv-focus group flex items-center gap-3 rounded-2xl p-3.5 text-start transition-all"
         >
           <span className="xv-quicktool-icon xv-quicktool-icon-image grid h-11 w-11 shrink-0 place-items-center rounded-xl">
-            <ImageIcon className="h-5 w-5" />
+            <XovaGlyph name="image" className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-bold">
@@ -82,10 +82,10 @@ export function QuickTools({ onPick }: QuickToolsProps) {
               {lang === "ar" ? "ابتكر صورة جديدة" : "Create something visual"}
             </span>
           </span>
-          <ArrowUpRight className="xv-quicktool-arrow h-4 w-4 shrink-0" />
+          <XovaGlyph name="arrow" className="xv-quicktool-arrow h-4 w-4 shrink-0" />
         </Link>
 
-        {tools.map(({ Icon, title, description, prompt, tone }, index) => (
+        {tools.map(({ glyph, title, description, prompt, tone }, index) => (
           <button
             key={title}
             type="button"
@@ -93,7 +93,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
             className={`xv-quicktool-card xv-focus group flex w-full items-center gap-3 rounded-2xl p-3 text-start transition-all xv-quicktool-${tone}`}
           >
             <span className="xv-quicktool-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-              <Icon className="h-[18px] w-[18px]" />
+              <XovaGlyph name={glyph as XovaGlyphName} className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold">{title}</span>
@@ -109,7 +109,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
       <div className="xv-tools-footer mt-auto rounded-2xl p-3.5">
         <span className="flex items-center gap-2 text-xs font-bold">
           <span className="xv-tools-footer-mark grid h-7 w-7 place-items-center rounded-lg">
-            <Zap className="h-3.5 w-3.5" />
+            <XovaGlyph name="instant" className="h-3.5 w-3.5" />
           </span>
           {lang === "ar" ? "كل أفكارك في مكان واحد" : "One space for every idea"}
         </span>
