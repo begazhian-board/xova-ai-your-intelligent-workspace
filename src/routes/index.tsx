@@ -399,14 +399,20 @@ function Workspace() {
         />
 
         {messages.length > 0 && !messagesLoading && (
-          <div className="flex flex-wrap items-center justify-end gap-2 px-4 pb-2 sm:px-6" aria-label={dir === "rtl" ? "تصدير المحادثة" : "Export conversation"}>
+          <div
+            className="flex flex-wrap items-center justify-end gap-2 px-4 pb-2 sm:px-6"
+            aria-label={dir === "rtl" ? "تصدير المحادثة" : "Export conversation"}
+          >
             {(["txt", "md", "zip"] as const).map((format) => (
               <button
                 key={format}
                 type="button"
                 onClick={() => {
                   try {
-                    exportConversation(messages.filter((message) => !message.streaming), format);
+                    exportConversation(
+                      messages.filter((message) => !message.streaming),
+                      format,
+                    );
                     toast.success(dir === "rtl" ? "تم تجهيز التصدير" : "Export prepared");
                   } catch (caught) {
                     console.error("Conversation export failed", caught);
