@@ -91,6 +91,17 @@ function Banner({
   );
 }
 
+type WorkspacePreferences = { autoScroll: boolean; showQuickTools: boolean; showExportButtons: boolean };
+const WORKSPACE_PREFERENCES_KEY = "xova-workspace-preferences-v1";
+const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = { autoScroll: true, showQuickTools: true, showExportButtons: true };
+function readWorkspacePreferences(): WorkspacePreferences {
+  try {
+    const value = window.localStorage.getItem(WORKSPACE_PREFERENCES_KEY);
+    if (value) return { ...DEFAULT_WORKSPACE_PREFERENCES, ...JSON.parse(value) };
+  } catch { /* Keep safe defaults when storage is unavailable. */ }
+  return DEFAULT_WORKSPACE_PREFERENCES;
+}
+
 type DeviceLayout = "mobile" | "tablet" | "desktop";
 type DeviceLayoutPreference = "auto" | DeviceLayout;
 const DEVICE_LAYOUT_STORAGE_KEY = "xova-device-layout";
@@ -140,6 +151,19 @@ function Workspace() {
   const [draft, setDraft] = useState<string | null>(null);
 
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [workspacePreferences, setWorkspacePreferences] = useState<WorkspacePreferences>(DEFAULT_WORKSPACE_PREFERENCES);
+
+  useEffect(() => {
+    setWorkspacePreferences(readWorkspacePreferences());
+  }, []);
+
+  const updateWorkspacePreferences = (patch: Partial<WorkspacePreferences>) => {
+    setWorkspacePreferences((current) => {
+      const next = { ...current, ...patch };
+      try { window.localStorage.setItem(WORKSPACE_PREFERENCES_KEY, JSON.stringify(next)); } catch { /* Preference remains active for this session. */ }
+      return next;
+    });
+  };
   const scrollRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const previousLayoutRef = useRef<DeviceLayout | null>(null);
@@ -247,9 +271,9 @@ function Workspace() {
 
   useEffect(() => {
     const node = scrollRef.current;
-    if (!node || !pinnedRef.current) return;
+    if (!node || !workspacePreferences.autoScroll || !pinnedRef.current) return;
     node.scrollTop = node.scrollHeight;
-  }, [messages, status]);
+  }, [messages, status, workspacePreferences.autoScroll]);
 
   const userMessageCount = messages.filter((message) => message.role === "user").length;
   const assistantResponse = useMemo(() => {
@@ -398,7 +422,7 @@ function Workspace() {
           onNewChat={handleNewChat}
         />
 
-        {messages.length > 0 && !messagesLoading && (
+        {workspacePreferences.showExportButtons && messages.length > 0 && !messagesLoading && (
           <div
             className="flex flex-wrap items-center justify-end gap-2 px-4 pb-2 sm:px-6"
             aria-label={dir === "rtl" ? "تصدير المحادثة" : "Export conversation"}
@@ -513,13 +537,15 @@ function Workspace() {
         </div>
       </main>
 
-      {messages.length > 0 && <QuickTools onPick={(text) => setDraft(text)} />}
+      {workspacePreferences.showQuickTools && messages.length > 0 && <QuickTools onPick={(text) => setDraft(text)} />}
 
       <SettingsDialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         profile={profile}
         email={email}
+        workspacePreferences={workspacePreferences}
+        onWorkspacePreferencesChange={updateWorkspacePreferences}
         deviceLayoutPreference={deviceLayoutPreference}
         onDeviceLayoutChange={handleDeviceLayoutChange}
         onUpdate={async (patch) => {
