@@ -91,14 +91,24 @@ function Banner({
   );
 }
 
-type WorkspacePreferences = { autoScroll: boolean; showQuickTools: boolean; showExportButtons: boolean };
+type WorkspacePreferences = {
+  autoScroll: boolean;
+  showQuickTools: boolean;
+  showExportButtons: boolean;
+};
 const WORKSPACE_PREFERENCES_KEY = "xova-workspace-preferences-v1";
-const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = { autoScroll: true, showQuickTools: true, showExportButtons: true };
+const DEFAULT_WORKSPACE_PREFERENCES: WorkspacePreferences = {
+  autoScroll: true,
+  showQuickTools: true,
+  showExportButtons: true,
+};
 function readWorkspacePreferences(): WorkspacePreferences {
   try {
     const value = window.localStorage.getItem(WORKSPACE_PREFERENCES_KEY);
     if (value) return { ...DEFAULT_WORKSPACE_PREFERENCES, ...JSON.parse(value) };
-  } catch { /* Keep safe defaults when storage is unavailable. */ }
+  } catch {
+    /* Keep safe defaults when storage is unavailable. */
+  }
   return DEFAULT_WORKSPACE_PREFERENCES;
 }
 
@@ -151,7 +161,9 @@ function Workspace() {
   const [draft, setDraft] = useState<string | null>(null);
 
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
-  const [workspacePreferences, setWorkspacePreferences] = useState<WorkspacePreferences>(DEFAULT_WORKSPACE_PREFERENCES);
+  const [workspacePreferences, setWorkspacePreferences] = useState<WorkspacePreferences>(
+    DEFAULT_WORKSPACE_PREFERENCES,
+  );
 
   useEffect(() => {
     setWorkspacePreferences(readWorkspacePreferences());
@@ -160,7 +172,11 @@ function Workspace() {
   const updateWorkspacePreferences = (patch: Partial<WorkspacePreferences>) => {
     setWorkspacePreferences((current) => {
       const next = { ...current, ...patch };
-      try { window.localStorage.setItem(WORKSPACE_PREFERENCES_KEY, JSON.stringify(next)); } catch { /* Preference remains active for this session. */ }
+      try {
+        window.localStorage.setItem(WORKSPACE_PREFERENCES_KEY, JSON.stringify(next));
+      } catch {
+        /* Preference remains active for this session. */
+      }
       return next;
     });
   };
@@ -537,7 +553,9 @@ function Workspace() {
         </div>
       </main>
 
-      {workspacePreferences.showQuickTools && messages.length > 0 && <QuickTools onPick={(text) => setDraft(text)} />}
+      {workspacePreferences.showQuickTools && messages.length > 0 && (
+        <QuickTools onPick={(text) => setDraft(text)} />
+      )}
 
       <SettingsDialog
         open={settingsOpen}

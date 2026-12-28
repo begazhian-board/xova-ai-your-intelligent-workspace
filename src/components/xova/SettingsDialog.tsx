@@ -34,17 +34,65 @@ const SECTIONS: SectionId[] = [
 ];
 
 function SectionGlyph({ section }: { section: SectionId }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.65, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.65,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
   return (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden="true" {...common}>
-      {section === "general" && <><path d="M12 3.2 14 5l2.8-.2.8 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.8 2.7L14 18.4 12 20.2 10 18.4l-2.8.2-.8-2.7L4 14.4l.9-2.7L4 9l2.4-1.5.8-2.7L10 5z"/><circle cx="12" cy="11.7" r="3"/></>}
-      {section === "ai" && <><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><path d="M12 7.5 14.5 10 12 12.5 9.5 10zM12 12.5l2.5 2.5L12 17.5 9.5 15z"/></>}
-      {section === "chat" && <><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></>}
-      {section === "appearance" && <><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9h1.1A3.6 3.6 0 0 0 20.5 10 8.5 8.5 0 0 0 12 3.5Z"/><circle cx="7.8" cy="10" r=".8"/><circle cx="11" cy="7.5" r=".8"/><circle cx="15" cy="8.5" r=".8"/></>}
-      {section === "account" && <><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2"/></>}
-      {section === "privacy" && <><path d="M12 3 19 6v5.2c0 4.3-2.5 7.6-7 9.8-4.5-2.2-7-5.5-7-9.8V6z"/><path d="m9 12 2 2 4-4"/></>}
-      {section === "contact" && <><path d="M4 5.5h16v11H9l-5 3z"/><path d="m7.5 9 4.5 3.5L16.5 9"/></>}
-      {section === "about" && <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>}
+      {section === "general" && (
+        <>
+          <path d="M12 3.2 14 5l2.8-.2.8 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.8 2.7L14 18.4 12 20.2 10 18.4l-2.8.2-.8-2.7L4 14.4l.9-2.7L4 9l2.4-1.5.8-2.7L10 5z" />
+          <circle cx="12" cy="11.7" r="3" />
+        </>
+      )}
+      {section === "ai" && (
+        <>
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" />
+          <path d="M12 7.5 14.5 10 12 12.5 9.5 10zM12 12.5l2.5 2.5L12 17.5 9.5 15z" />
+        </>
+      )}
+      {section === "chat" && (
+        <>
+          <path d="M4 5.5h16v11H9l-5 3z" />
+          <path d="M8 9h8M8 12.5h5" />
+        </>
+      )}
+      {section === "appearance" && (
+        <>
+          <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9h1.1A3.6 3.6 0 0 0 20.5 10 8.5 8.5 0 0 0 12 3.5Z" />
+          <circle cx="7.8" cy="10" r=".8" />
+          <circle cx="11" cy="7.5" r=".8" />
+          <circle cx="15" cy="8.5" r=".8" />
+        </>
+      )}
+      {section === "account" && (
+        <>
+          <circle cx="12" cy="8" r="3.2" />
+          <path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2" />
+        </>
+      )}
+      {section === "privacy" && (
+        <>
+          <path d="M12 3 19 6v5.2c0 4.3-2.5 7.6-7 9.8-4.5-2.2-7-5.5-7-9.8V6z" />
+          <path d="m9 12 2 2 4-4" />
+        </>
+      )}
+      {section === "contact" && (
+        <>
+          <path d="M4 5.5h16v11H9l-5 3z" />
+          <path d="m7.5 9 4.5 3.5L16.5 9" />
+        </>
+      )}
+      {section === "about" && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8h.01" />
+        </>
+      )}
     </svg>
   );
 }
@@ -58,8 +106,14 @@ interface SettingsDialogProps {
   onDeviceLayoutChange: (preference: DeviceLayoutPreference) => void;
   onUpdate: (patch: Partial<Profile>) => Promise<{ error?: string }>;
   onDeleteConversation: () => void;
-  workspacePreferences: { autoScroll: boolean; showQuickTools: boolean; showExportButtons: boolean };
-  onWorkspacePreferencesChange: (patch: Partial<{ autoScroll: boolean; showQuickTools: boolean; showExportButtons: boolean }>) => void;
+  workspacePreferences: {
+    autoScroll: boolean;
+    showQuickTools: boolean;
+    showExportButtons: boolean;
+  };
+  onWorkspacePreferencesChange: (
+    patch: Partial<{ autoScroll: boolean; showQuickTools: boolean; showExportButtons: boolean }>,
+  ) => void;
 }
 
 function Field({
@@ -269,20 +323,55 @@ export function SettingsDialog({
                 </div>
                 <div className="rounded-2xl border border-border/70 bg-subtle/50 p-3.5">
                   <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-foreground">
-                    <span className="grid h-7 w-7 place-items-center rounded-lg border border-border bg-surface text-brand"><SectionGlyph section="chat" /></span>
+                    <span className="grid h-7 w-7 place-items-center rounded-lg border border-border bg-surface text-brand">
+                      <SectionGlyph section="chat" />
+                    </span>
                     {lang === "ar" ? "سلوك مساحة العمل" : "Workspace behavior"}
                   </div>
-                  {([
-                    { key: "autoScroll", ar: "متابعة أحدث رسالة تلقائيًا", en: "Follow the latest message automatically", hintAr: "حافظ على عرض آخر رسالة أثناء الرد.", hintEn: "Keep the newest message in view while XOVA replies." },
-                    { key: "showQuickTools", ar: "إظهار أدوات المساعدة السريعة", en: "Show quick helper tools", hintAr: "اعرض أدوات الاقتراحات بجانب المحادثة.", hintEn: "Show prompt helpers beside the conversation." },
-                    { key: "showExportButtons", ar: "إظهار أزرار تصدير المحادثة", en: "Show conversation export actions", hintAr: "إظهار TXT وMarkdown وZIP أعلى المحادثة.", hintEn: "Show TXT, Markdown and ZIP actions above the chat." },
-                  ] as const).map((item) => (
-                    <div key={item.key} className="flex items-center justify-between gap-4 border-t border-border/60 py-3 first:border-0 first:pt-0 last:pb-0">
+                  {(
+                    [
+                      {
+                        key: "autoScroll",
+                        ar: "متابعة أحدث رسالة تلقائيًا",
+                        en: "Follow the latest message automatically",
+                        hintAr: "حافظ على عرض آخر رسالة أثناء الرد.",
+                        hintEn: "Keep the newest message in view while XOVA replies.",
+                      },
+                      {
+                        key: "showQuickTools",
+                        ar: "إظهار أدوات المساعدة السريعة",
+                        en: "Show quick helper tools",
+                        hintAr: "اعرض أدوات الاقتراحات بجانب المحادثة.",
+                        hintEn: "Show prompt helpers beside the conversation.",
+                      },
+                      {
+                        key: "showExportButtons",
+                        ar: "إظهار أزرار تصدير المحادثة",
+                        en: "Show conversation export actions",
+                        hintAr: "إظهار TXT وMarkdown وZIP أعلى المحادثة.",
+                        hintEn: "Show TXT, Markdown and ZIP actions above the chat.",
+                      },
+                    ] as const
+                  ).map((item) => (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between gap-4 border-t border-border/60 py-3 first:border-0 first:pt-0 last:pb-0"
+                    >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-medium">{lang === "ar" ? item.ar : item.en}</span>
-                        <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">{lang === "ar" ? item.hintAr : item.hintEn}</span>
+                        <span className="block text-xs font-medium">
+                          {lang === "ar" ? item.ar : item.en}
+                        </span>
+                        <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">
+                          {lang === "ar" ? item.hintAr : item.hintEn}
+                        </span>
                       </span>
-                      <Switch checked={workspacePreferences[item.key]} onCheckedChange={(checked) => onWorkspacePreferencesChange({ [item.key]: checked })} aria-label={lang === "ar" ? item.ar : item.en} />
+                      <Switch
+                        checked={workspacePreferences[item.key]}
+                        onCheckedChange={(checked) =>
+                          onWorkspacePreferencesChange({ [item.key]: checked })
+                        }
+                        aria-label={lang === "ar" ? item.ar : item.en}
+                      />
                     </div>
                   ))}
                 </div>
