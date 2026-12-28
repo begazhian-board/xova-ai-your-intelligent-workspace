@@ -125,6 +125,10 @@ function Workspace() {
   const [renameId, setRenameId] = useState<string | null>(null);
   const [spaceDialogKind, setSpaceDialogKind] = useState<"project" | "folder" | null>(null);
   const [spaceName, setSpaceName] = useState("");
+  const [spaceRenameOpen, setSpaceRenameOpen] = useState(false);
+  const [spaceRenameId, setSpaceRenameId] = useState<string | null>(null);
+  const [spaceRenameValue, setSpaceRenameValue] = useState("");
+  const [confirmDeleteSpace, setConfirmDeleteSpace] = useState<string | null>(null);
   const [mode, setMode] = useState<ModeId>("instant");
   const [imageMode, setImageMode] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -206,6 +210,8 @@ function Workspace() {
     conversations,
     spaces,
     createSpace,
+    renameSpace,
+    removeSpace,
     moveConversation,
     activeId,
     newChat,
@@ -309,6 +315,14 @@ function Workspace() {
         setSpaceDialogKind(kind);
         setSpaceName("");
       }}
+      onRenameSpace={(id) => {
+        const space = spaces.find((item) => item.id === id);
+        if (!space) return;
+        setSpaceRenameId(id);
+        setSpaceRenameValue(space.name);
+        setSpaceRenameOpen(true);
+      }}
+      onDeleteSpace={(id) => setConfirmDeleteSpace(id)}
       onMoveConversation={(id, spaceId) => {
         void moveConversation(id, spaceId).then(({ error: moveError }) =>
           moveError ? toast.error(t("err.generic")) : toast.success(t("toast.saved")),
@@ -530,6 +544,40 @@ function Workspace() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={spaceRenameOpen} onOpenChange={setSpaceRenameOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader className="text-start">
+            <DialogTitle className="text-base">{dir === "rtl" ? "إعادة تسمية المساحة" : "Rename space"}</DialogTitle>
+          </DialogHeader>
+          <input autoFocus maxLength={80} value={spaceRenameValue} onChange={(event) => setSpaceRenameValue(event.target.value)} className="xv-focus w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none" />
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setSpaceRenameOpen(false)} className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium">{t("dialog.cancel")}</button>
+            <button type="button" disabled={!spaceRenameValue.trim()} onClick={() => {
+              if (!spaceRenameId || !spaceRenameValue.trim()) return;
+              void renameSpace(spaceRenameId, spaceRenameValue).then(({ error: e }) => e ? toast.error(t("err.generic")) : toast.success(t("toast.saved")));
+              setSpaceRenameOpen(false);
+            }} className="xv-focus rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground disabled:opacity-50">{t("dialog.save")}</button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={confirmDeleteSpace !== null} onOpenChange={(open) => !open && setConfirmDeleteSpace(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start">
+            <AlertDialogTitle>{dir === "rtl" ? "حذف المشروع أو المجلد؟" : "Delete this project or folder?"}</AlertDialogTitle>
+            <AlertDialogDescription>{dir === "rtl" ? "المحادثات الموجودة بداخله مش هتتمسح، لكنها هترجع للمحادثات غير المصنفة." : "Chats inside it will not be deleted; they will become unfiled."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("dialog.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              if (!confirmDeleteSpace) return;
+              void removeSpace(confirmDeleteSpace).then(({ error: e }) => e ? toast.error(t("err.generic")) : toast.success(t("toast.deleted")));
+              setConfirmDeleteSpace(null);
+            }}>{t("dialog.confirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent className="max-w-sm">
