@@ -1,18 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
-  Check,
-  Crown,
-  ClipboardCopy,
-  Download,
-  ImageIcon,
   Loader2,
-  Maximize2,
-  RefreshCw,
-  Trash2,
-  Zap,
 } from "lucide-react";
+import { XovaGlyph } from "@/components/xova/XovaGlyph";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -304,7 +295,7 @@ function ImageStudio() {
             onClick={() => void navigate({ to: "/" })}
             className="xv-focus xv-studio-control inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all hover:-translate-y-0.5"
           >
-            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            <XovaGlyph name="back" className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             {t("studio.back")}
           </button>
           <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1.5 text-[11px] font-semibold text-brand">
@@ -323,7 +314,7 @@ function ImageStudio() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand/10 text-brand">
-                  <ImageIcon className="h-4.5 w-4.5" aria-hidden="true" />
+                  <XovaGlyph name="image" className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-sm font-semibold">{t("studio.createTitle")}</h2>
@@ -441,9 +432,9 @@ function ImageStudio() {
                     >
                       <span className="flex items-center gap-1.5 text-xs font-semibold">
                         {value === "premium" ? (
-                          <Crown className="h-3.5 w-3.5" />
+                          <XovaGlyph name="award" className="h-3.5 w-3.5" />
                         ) : (
-                          <Zap className="h-3.5 w-3.5" />
+                          <XovaGlyph name="instant" className="h-3.5 w-3.5" />
                         )}
                         {t(`studio.quality.${value}`)}
                       </span>
@@ -465,7 +456,7 @@ function ImageStudio() {
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                <XovaGlyph name="image" className="h-4 w-4" aria-hidden="true" />
               )}
               {busy ? t("studio.generating") : t("studio.generate")}
             </button>
@@ -494,7 +485,7 @@ function ImageStudio() {
                   onClick={() => void download(selectedImage)}
                   className="xv-focus xv-studio-control inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <XovaGlyph name="download" className="h-3.5 w-3.5" />
                   {t("msg.download")}
                 </button>
               )}
@@ -514,7 +505,7 @@ function ImageStudio() {
                     className="max-h-[520px] w-full rounded-xl object-contain"
                   />
                   <span className="absolute bottom-5 end-5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-2 text-[11px] font-semibold text-white opacity-0 shadow-lg backdrop-blur transition-opacity group-hover/preview:opacity-100 group-focus-visible/preview:opacity-100">
-                    <Maximize2 className="h-3.5 w-3.5" />
+                    <XovaGlyph name="preview" className="h-3.5 w-3.5" />
                     {t("studio.openPreview")}
                   </span>
                 </button>
@@ -536,7 +527,7 @@ function ImageStudio() {
                         aria-label={t("studio.copyPrompt")}
                         title={t("studio.copyPrompt")}
                       >
-                        <ClipboardCopy className="h-4 w-4" />
+                        <XovaGlyph name="copy" className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
@@ -555,7 +546,7 @@ function ImageStudio() {
                         aria-label={t("msg.regenerate")}
                         title={t("msg.regenerate")}
                       >
-                        <RefreshCw className="h-4 w-4" />
+                        <XovaGlyph name="refresh" className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -567,7 +558,7 @@ function ImageStudio() {
                   {busy ? (
                     <Loader2 className="h-8 w-8 animate-spin" />
                   ) : (
-                    <ImageIcon className="h-8 w-8" />
+                    <XovaGlyph name="image" className="h-8 w-8" />
                   )}
                 </span>
                 <div>
@@ -587,7 +578,7 @@ function ImageStudio() {
           <div className="flex items-end justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand/10 text-brand">
-                <ImageIcon className="h-4 w-4" />
+                <XovaGlyph name="image" className="h-4 w-4" />
               </span>
               <div>
                 <h2 className="text-sm font-semibold">{t("studio.history")}</h2>
@@ -611,7 +602,7 @@ function ImageStudio() {
           ) : images.length === 0 && !busy ? (
             <div className="xv-studio-empty flex flex-col items-center gap-3 rounded-3xl border border-dashed px-4 py-14 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">
-                <ImageIcon className="h-5 w-5" aria-hidden="true" />
+                <XovaGlyph name="image" className="h-5 w-5" aria-hidden="true" />
               </span>
               <p className="text-sm font-medium">{t("empty.noImages")}</p>
               <p className="text-xs text-muted-foreground">{t("studio.historyEmptyHint")}</p>
@@ -652,7 +643,7 @@ function ImageStudio() {
                     </span>
                     {selectedImage?.id === row.id && (
                       <span className="absolute start-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-brand text-white shadow-md">
-                        <Check className="h-3.5 w-3.5" />
+                        <XovaGlyph name="check" className="h-3.5 w-3.5" />
                       </span>
                     )}
                   </button>
@@ -668,7 +659,7 @@ function ImageStudio() {
                         title={t("msg.download")}
                         className="xv-focus xv-studio-icon-button grid h-7 w-7 place-items-center rounded-lg border"
                       >
-                        <Download className="h-3 w-3" />
+                        <XovaGlyph name="download" className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
@@ -677,7 +668,7 @@ function ImageStudio() {
                         title={t("studio.confirmDelete")}
                         className="xv-focus xv-studio-icon-button grid h-7 w-7 place-items-center rounded-lg border hover:text-destructive"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <XovaGlyph name="trash" className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
@@ -714,7 +705,7 @@ function ImageStudio() {
                   onClick={() => void download(lightboxImage)}
                   className="xv-focus xv-studio-control inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <XovaGlyph name="download" className="h-3.5 w-3.5" />
                   {t("msg.download")}
                 </button>
               </div>
