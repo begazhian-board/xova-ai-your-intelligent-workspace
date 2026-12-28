@@ -39,6 +39,8 @@ interface SidebarProps {
   conversations: ConversationSummary[];
   spaces: ConversationSpace[];
   onCreateSpace: (kind: "project" | "folder") => void;
+  onRenameSpace: (id: string) => void;
+  onDeleteSpace: (id: string) => void;
   onMoveConversation: (id: string, spaceId: string | null) => void;
   activeId: string | null;
   onSelect: (id: string) => void;
@@ -62,6 +64,8 @@ export function Sidebar({
   conversations,
   spaces,
   onCreateSpace,
+  onRenameSpace,
+  onDeleteSpace,
   onMoveConversation,
   activeId,
   onSelect,
@@ -205,12 +209,34 @@ export function Sidebar({
           </button>
         </div>
         {spaces.length > 0 && (
-          <div className="flex max-h-28 flex-col gap-0.5 overflow-y-auto px-1 pb-2">
+          <div className="flex max-h-56 flex-col gap-1 overflow-y-auto px-1 pb-2">
             {spaces.map((space) => (
-              <div key={space.id} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
-                {space.kind === "project" ? <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" /> : <Folder className="h-3.5 w-3.5 shrink-0" />}
-                <span className="truncate">{space.name}</span>
-                <span className="ms-auto text-[10px]">{space.kind === "project" ? (lang === "ar" ? "مشروع" : "Project") : (lang === "ar" ? "مجلد" : "Folder")}</span>
+              <div key={space.id} className="group/space min-w-0 rounded-lg">
+                <div className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-hover">
+                  {space.kind === "project" ? <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" /> : <Folder className="h-3.5 w-3.5 shrink-0" />}
+                  <span className="min-w-0 flex-1 truncate font-medium text-foreground">{space.name}</span>
+                  <button type="button" onClick={() => onRenameSpace(space.id)} aria-label={lang === "ar" ? "إعادة تسمية" : "Rename"} title={lang === "ar" ? "إعادة تسمية" : "Rename"} className="xv-sidebar-v3-row-action xv-focus">
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button type="button" onClick={() => onDeleteSpace(space.id)} aria-label={lang === "ar" ? "حذف" : "Delete"} title={lang === "ar" ? "حذف" : "Delete"} className="xv-sidebar-v3-row-action xv-focus">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+                <ul className="ms-4 flex flex-col gap-0.5 border-s border-border ps-2">
+                  {conversations.filter((conversation) => conversation.spaceId === space.id).map((conversation) => (
+                    <li key={conversation.id}>
+                      <div className={cn("xv-sidebar-v3-conversation group/item", conversation.id === activeId && "is-active")}>
+                        <button type="button" onClick={() => onSelect(conversation.id)} aria-current={conversation.id === activeId ? "page" : undefined} className="xv-sidebar-v3-conversation-main xv-focus">
+                          <span className="min-w-0 flex-1 truncate text-xs">{conversation.title ?? t("nav.newChat")}</span>
+                        </button>
+                        <span className="xv-sidebar-v3-row-actions">
+                          <button type="button" onClick={() => onRename(conversation.id)} aria-label={t("dialog.rename.title")} className="xv-sidebar-v3-row-action xv-focus"><Pencil className="h-3.5 w-3.5" /></button>
+                          <button type="button" onClick={() => onDelete(conversation.id)} aria-label={t("dialog.delete.title")} className="xv-sidebar-v3-row-action xv-focus"><Trash2 className="h-3.5 w-3.5" /></button>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -299,55 +325,22 @@ export function Sidebar({
           </div>
         ) : conversations.length > 0 ? (
           <ul className="flex flex-col gap-1">
-            {conversations.map((conversation) => (
+            {conversations.filter((conversation) => !conversation.spaceId || !spaces.some((space) => space.id === conversation.spaceId)).length > 0 && (
+              <li className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{lang === "ar" ? "محادثات غير مصنفة" : "Unfiled chats"}</li>
+            )}
+            {conversations.filter((conversation) => !conversation.spaceId || !spaces.some((space) => space.id === conversation.spaceId)).map((conversation) => (
               <li key={conversation.id}>
-                <div
-                  className={cn(
-                    "xv-sidebar-v3-conversation group/item",
-                    conversation.id === activeId && "is-active",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelect(conversation.id)}
-                    aria-current={conversation.id === activeId ? "page" : undefined}
-                    className="xv-sidebar-v3-conversation-main xv-focus"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium">
-                        {conversation.title ?? t("nav.newChat")}
-                      </span>
-                    </span>
+                <div className={cn("xv-sidebar-v3-conversation group/item", conversation.id === activeId && "is-active")}>
+                  <button type="button" onClick={() => onSelect(conversation.id)} aria-current={conversation.id === activeId ? "page" : undefined} className="xv-sidebar-v3-conversation-main xv-focus">
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{conversation.title ?? t("nav.newChat")}</span>
                   </button>
                   <span className="xv-sidebar-v3-row-actions">
-                    <select
-                      aria-label={lang === "ar" ? "نقل المحادثة إلى مشروع أو مجلد" : "Move conversation to a project or folder"}
-                      value={conversation.spaceId ?? ""}
-                      onChange={(event) => onMoveConversation(conversation.id, event.target.value || null)}
-                      className="xv-focus max-w-[92px] rounded-md border border-border bg-surface px-1 py-1 text-[10px] text-muted-foreground"
-                      onClick={(event) => event.stopPropagation()}
-                    >
+                    <select aria-label={lang === "ar" ? "نقل المحادثة إلى مشروع أو مجلد" : "Move conversation to a project or folder"} value={conversation.spaceId ?? ""} onChange={(event) => onMoveConversation(conversation.id, event.target.value || null)} className="xv-focus max-w-[92px] rounded-md border border-border bg-surface px-1 py-1 text-[10px] text-muted-foreground" onClick={(event) => event.stopPropagation()}>
                       <option value="">{lang === "ar" ? "بدون" : "None"}</option>
                       {spaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
                     </select>
-                    <button
-                      type="button"
-                      onClick={() => onRename(conversation.id)}
-                      aria-label={t("dialog.rename.title")}
-                      title={t("dialog.rename.title")}
-                      className="xv-sidebar-v3-row-action xv-focus"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(conversation.id)}
-                      aria-label={t("dialog.delete.title")}
-                      title={t("dialog.delete.title")}
-                      className="xv-sidebar-v3-row-action xv-focus"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <button type="button" onClick={() => onRename(conversation.id)} aria-label={t("dialog.rename.title")} title={t("dialog.rename.title")} className="xv-sidebar-v3-row-action xv-focus"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => onDelete(conversation.id)} aria-label={t("dialog.delete.title")} title={t("dialog.delete.title")} className="xv-sidebar-v3-row-action xv-focus"><Trash2 className="h-3.5 w-3.5" /></button>
                   </span>
                 </div>
               </li>
