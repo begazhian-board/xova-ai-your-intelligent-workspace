@@ -86,7 +86,7 @@ function loadKatex(): Promise<KatexEngine | null> {
 
 const MATH_DELIMITER_PATTERN =
   /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g;
-const CODE_SEGMENT_PATTERN = /(\`{3,}|~{3,})[\s\S]*?\1|(\`+)[^\n]*?\2/g;
+const CODE_SEGMENT_PATTERN = /(`{3,}|~{3,})[\s\S]*?\1|(`+)[^\n]*?\2/g;
 
 function replaceMathInText(text: string, entries: MathEntry[]): string {
   const pattern = new RegExp(MATH_DELIMITER_PATTERN.source, "g");
