@@ -1,6 +1,5 @@
 import { useState } from "react";
-import {
-} from "lucide-react";
+import {} from "lucide-react";
 import { XovaGlyph } from "./XovaGlyph";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
@@ -243,7 +242,11 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
               label={copied ? t("msg.copied") : t("msg.copy")}
               onClick={() => void copy(message.content)}
             >
-              {copied ? <XovaGlyph name="check" className="h-3.5 w-3.5" /> : <XovaGlyph name="copy" className="h-3.5 w-3.5" />}
+              {copied ? (
+                <XovaGlyph name="check" className="h-3.5 w-3.5" />
+              ) : (
+                <XovaGlyph name="copy" className="h-3.5 w-3.5" />
+              )}
             </IconButton>
             <IconButton label={t("msg.regenerate")} onClick={onRegenerate}>
               <XovaGlyph name="refresh" className="h-3.5 w-3.5" />

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Loader2,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { XovaGlyph } from "@/components/xova/XovaGlyph";
 import { toast } from "sonner";
 import {

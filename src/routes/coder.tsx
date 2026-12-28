@@ -661,7 +661,10 @@ function XovaCoder() {
                     >
                       <XovaGlyph name="code" className="h-4 w-4 shrink-0 text-brand" />
                       <span className="min-w-0 flex-1">{isArabic ? starter.ar : starter.en}</span>
-                      <XovaGlyph name="back" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <XovaGlyph
+                        name="back"
+                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      />
                     </button>
                   ))}
                 </div>
@@ -738,7 +741,11 @@ function XovaCoder() {
                 disabled={busy || !prompt.trim()}
                 className="xv-focus inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-3.5 text-xs font-semibold text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <XovaGlyph name="send" className="h-4 w-4" />}
+                {busy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <XovaGlyph name="send" className="h-4 w-4" />
+                )}
                 {isArabic ? "نفّذ" : "Build"}
               </button>
             </div>
