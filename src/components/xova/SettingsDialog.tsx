@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
-import { BrainCircuit, Info, Mail, MessageCircle, MessagesSquare, Palette, Settings2, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import {
+  BrainCircuit,
+  Info,
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  Palette,
+  Settings2,
+  ShieldCheck,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -19,7 +30,8 @@ import {
 
 export type DeviceLayoutPreference = "auto" | "mobile" | "tablet" | "desktop";
 
-type SectionId = "general" | "ai" | "chat" | "appearance" | "account" | "privacy" | "contact" | "about";
+type SectionId =
+  "general" | "ai" | "chat" | "appearance" | "account" | "privacy" | "contact" | "about";
 
 const SECTIONS: SectionId[] = [
   "general",
@@ -31,7 +43,6 @@ const SECTIONS: SectionId[] = [
   "contact",
   "about",
 ];
-
 
 const SECTION_ICONS: Record<SectionId, LucideIcon> = {
   general: Settings2,
@@ -150,7 +161,9 @@ export function SettingsDialog({
             {t("settings.title")}
           </DialogTitle>
           <p className="mt-1 ps-[52px] text-xs leading-relaxed text-muted-foreground">
-            {lang === "ar" ? "خصص تجربة XOVA بالطريقة اللي تناسبك." : "Personalize your XOVA workspace."}
+            {lang === "ar"
+              ? "خصص تجربة XOVA بالطريقة اللي تناسبك."
+              : "Personalize your XOVA workspace."}
           </p>
         </DialogHeader>
 
@@ -173,7 +186,13 @@ export function SettingsDialog({
                   const Icon = SECTION_ICONS[item];
                   return <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />;
                 })()}
-                <span>{item === "contact" ? (lang === "ar" ? "تواصل معي" : "Contact me") : t(`settings.${item}`)}</span>
+                <span>
+                  {item === "contact"
+                    ? lang === "ar"
+                      ? "تواصل معي"
+                      : "Contact me"
+                    : t(`settings.${item}`)}
+                </span>
               </button>
             ))}
           </div>
@@ -288,8 +307,22 @@ export function SettingsDialog({
                     options={["auto", "mobile", "tablet", "desktop"]}
                     labelFor={(option) =>
                       lang === "ar"
-                        ? ({ auto: "تلقائي", mobile: "موبايل", tablet: "تابلت", desktop: "كمبيوتر" } as const)[option]
-                        : ({ auto: "Auto", mobile: "Mobile", tablet: "Tablet", desktop: "Desktop" } as const)[option]
+                        ? (
+                            {
+                              auto: "تلقائي",
+                              mobile: "موبايل",
+                              tablet: "تابلت",
+                              desktop: "كمبيوتر",
+                            } as const
+                          )[option]
+                        : (
+                            {
+                              auto: "Auto",
+                              mobile: "Mobile",
+                              tablet: "Tablet",
+                              desktop: "Desktop",
+                            } as const
+                          )[option]
                     }
                     onChange={onDeviceLayoutChange}
                   />
@@ -326,7 +359,11 @@ export function SettingsDialog({
                   />
                 </Field>
                 <Field label={t("settings.email")}>
-                  <input value={email} readOnly className={cn(inputClass, "text-muted-foreground")} />
+                  <input
+                    value={email}
+                    readOnly
+                    className={cn(inputClass, "text-muted-foreground")}
+                  />
                 </Field>
                 <button
                   type="button"
@@ -349,7 +386,6 @@ export function SettingsDialog({
                 {t("settings.privacy.desc")}
               </p>
             )}
-
 
             {section === "contact" && (
               <div className="xv-settings-contact flex flex-col gap-5">

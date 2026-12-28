@@ -84,8 +84,7 @@ function loadKatex(): Promise<KatexEngine | null> {
   return katexPromise;
 }
 
-const MATH_DELIMITER_PATTERN =
-  /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g;
+const MATH_DELIMITER_PATTERN = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g;
 const CODE_SEGMENT_PATTERN = /(`{3,}|~{3,})[\s\S]*?\1|(`+)[^\n]*?\2/g;
 
 function replaceMathInText(text: string, entries: MathEntry[]): string {
@@ -99,13 +98,13 @@ function replaceMathInText(text: string, entries: MathEntry[]): string {
     const start = match.index;
     const display = raw.startsWith("$$") || raw.startsWith("\\[");
     const dollarInline = raw.startsWith("$") && !raw.startsWith("$$");
-    const expression = raw.slice(display ? 2 : dollarInline ? 1 : 2, display || !dollarInline ? -2 : -1);
+    const expression = raw.slice(
+      display ? 2 : dollarInline ? 1 : 2,
+      display || !dollarInline ? -2 : -1,
+    );
 
     // Do not interpret escaped currency markers or values such as "$20 and $10" as equations.
-    if (
-      dollarInline &&
-      ((start > 0 && text[start - 1] === "\\") || /^\s|\s$/.test(expression))
-    ) {
+    if (dollarInline && ((start > 0 && text[start - 1] === "\\") || /^\s|\s$/.test(expression))) {
       continue;
     }
 
@@ -171,13 +170,7 @@ function formatMathFallback(expression: string): string {
   return readable.replace(/[{}]/g, (brace) => (brace === "{" ? "(" : ")")).trim();
 }
 
-function MathExpression({
-  entry,
-  katex,
-}: {
-  entry: MathEntry;
-  katex: KatexEngine | null;
-}) {
+function MathExpression({ entry, katex }: { entry: MathEntry; katex: KatexEngine | null }) {
   const { expression, display, index } = entry;
 
   if (!katex) {
@@ -254,10 +247,7 @@ function renderMathChildren(
     if (typeof child === "string") return renderPreparedText(child, entries, katex);
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
 
-    if (
-      typeof child.type === "string" &&
-      ["code", "pre", "kbd", "samp"].includes(child.type)
-    ) {
+    if (typeof child.type === "string" && ["code", "pre", "kbd", "samp"].includes(child.type)) {
       return child;
     }
 

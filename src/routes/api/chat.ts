@@ -40,10 +40,12 @@ interface TavilyResponse {
   results?: TavilyResult[];
 }
 
-type ProviderContentPart = { type: "text"; text: string } | {
-  type: "image_url";
-  image_url: { url: string };
-};
+type ProviderContentPart =
+  | { type: "text"; text: string }
+  | {
+      type: "image_url";
+      image_url: { url: string };
+    };
 
 type ProviderMessage = {
   role: "system" | "user" | "assistant";
@@ -138,11 +140,7 @@ function getTextFromDelta(value: unknown): string {
     .join("");
 }
 
-async function fetchProviderStream(
-  config: AIProviderConfig,
-  body: string,
-  signal: AbortSignal,
-) {
+async function fetchProviderStream(config: AIProviderConfig, body: string, signal: AbortSignal) {
   const retryableStatuses = new Set([429, 500, 502, 503, 504]);
   const maxAttempts = 3;
 
@@ -157,9 +155,13 @@ async function fetchProviderStream(
       signal,
     });
 
-    const errorDetails = response.status === 429
-      ? await response.clone().text().catch(() => "")
-      : "";
+    const errorDetails =
+      response.status === 429
+        ? await response
+            .clone()
+            .text()
+            .catch(() => "")
+        : "";
     const dailyQuotaExceeded = /3036|daily free allocation|used up your daily/i.test(errorDetails);
 
     if (
@@ -172,9 +174,10 @@ async function fetchProviderStream(
     }
 
     const retryAfter = Number(response.headers.get("retry-after"));
-    const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
-      ? Math.min(retryAfter * 1000, 3000)
-      : attempt * 800;
+    const delayMs =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 3000)
+        : attempt * 800;
     await response.body?.cancel().catch(() => undefined);
     await new Promise<void>((resolve, reject) => {
       if (signal.aborted) {
@@ -182,10 +185,14 @@ async function fetchProviderStream(
         return;
       }
       const timer = setTimeout(resolve, delayMs);
-      signal.addEventListener("abort", () => {
-        clearTimeout(timer);
-        reject(new DOMException("The request was aborted", "AbortError"));
-      }, { once: true });
+      signal.addEventListener(
+        "abort",
+        () => {
+          clearTimeout(timer);
+          reject(new DOMException("The request was aborted", "AbortError"));
+        },
+        { once: true },
+      );
     });
   }
 
@@ -347,7 +354,10 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
         response.status,
         (await response.text()).slice(0, 300),
       );
-      return { sources: [] as Array<{ title: string; url: string; snippet: string }>, unavailable: true };
+      return {
+        sources: [] as Array<{ title: string; url: string; snippet: string }>,
+        unavailable: true,
+      };
     }
 
     const payload = (await response.json()) as TavilyResponse;
@@ -375,7 +385,10 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
   } catch (error) {
     if (signal.aborted) throw error;
     console.error("XOVA Tavily search request failed", error);
-    return { sources: [] as Array<{ title: string; url: string; snippet: string }>, unavailable: true };
+    return {
+      sources: [] as Array<{ title: string; url: string; snippet: string }>,
+      unavailable: true,
+    };
   }
 }
 
@@ -453,7 +466,14 @@ export const Route = createFileRoute("/api/chat")({
               collected
                 .map(
                   (source, index) =>
-                    "[" + (index + 1) + "] " + source.title + "\nURL: " + source.url + "\nContent: " + source.snippet,
+                    "[" +
+                    (index + 1) +
+                    "] " +
+                    source.title +
+                    "\nURL: " +
+                    source.url +
+                    "\nContent: " +
+                    source.snippet,
                 )
                 .join("\n\n");
           } else if (mode === "research") {
@@ -475,7 +495,8 @@ export const Route = createFileRoute("/api/chat")({
                   wroteText = true;
                   controller.enqueue(encoder.encode(delta));
                 });
-                if (!wroteText) throw new AIProviderError(502, "The provider returned no visible answer");
+                if (!wroteText)
+                  throw new AIProviderError(502, "The provider returned no visible answer");
               } catch (error) {
                 if (request.signal.aborted) {
                   controller.close();

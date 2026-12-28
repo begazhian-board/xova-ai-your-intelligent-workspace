@@ -43,7 +43,8 @@ const en: Dict = {
   "composer.mode": "AI mode",
   "composer.hint": "Enter to send · Shift + Enter for a new line",
   "composer.hintCtrl": "Ctrl + Enter to send",
-  "composer.disclaimer": "XOVA may make mistakes or take longer to respond. Please verify important information.",
+  "composer.disclaimer":
+    "XOVA may make mistakes or take longer to respond. Please verify important information.",
   "composer.generate": "Generate image",
   "composer.dropHere": "Drop files to attach",
 
@@ -120,7 +121,8 @@ const en: Dict = {
   "settings.clearHistory": "Delete conversation",
   "settings.profile": "Profile",
   "settings.displayName": "Name XOVA should call you",
-  "settings.displayName.help": "Used in the welcome greeting and naturally in the first reply of each new chat.",
+  "settings.displayName.help":
+    "Used in the welcome greeting and naturally in the first reply of each new chat.",
   "settings.displayName.placeholder": "For example: Begad",
   "settings.username": "Username",
   "settings.email": "Email",
@@ -149,7 +151,8 @@ const en: Dict = {
   "studio.prompt": "Prompt",
   "studio.overlayText": "Exact text to place inside the image (optional)",
   "studio.overlayTextPlaceholder": "Paste the exact words you want to appear in the image...",
-  "studio.overlayTextTip": "XOVA draws this text separately so spelling and Arabic letters stay correct. Text rendering is free and uses the economical 4B image model.",
+  "studio.overlayTextTip":
+    "XOVA draws this text separately so spelling and Arabic letters stay correct. Text rendering is free and uses the economical 4B image model.",
   "studio.aspect": "Aspect ratio",
   "studio.aspect.1:1": "Square",
   "studio.aspect.3:2": "Landscape",
@@ -170,7 +173,8 @@ const en: Dict = {
   "studio.preview": "Preview",
   "studio.previewHint": "Your latest creation will appear here.",
   "studio.previewEmptyTitle": "Your canvas is ready",
-  "studio.previewEmptyBody": "Write a description and generate your first image. Your result will be previewed here.",
+  "studio.previewEmptyBody":
+    "Write a description and generate your first image. Your result will be previewed here.",
   "studio.openPreview": "Open full preview",
   "studio.copyPrompt": "Copy prompt",
   "studio.promptCopied": "Prompt copied",
@@ -183,7 +187,8 @@ const en: Dict = {
   "studio.confirmDeleteBody": "The image is permanently removed from your account.",
 
   "dialog.newChat.title": "Start a new conversation?",
-  "dialog.newChat.body": "This clears the current conversation from your account. It can't be undone.",
+  "dialog.newChat.body":
+    "This clears the current conversation from your account. It can't be undone.",
   "dialog.delete.title": "Delete this conversation?",
   "dialog.delete.body": "Every message in it is permanently removed from your account.",
   "dialog.cancel": "Cancel",
@@ -217,8 +222,10 @@ const en: Dict = {
   "err.aiRequest": "XOVA couldn't process that request. Try rephrasing it or shortening it.",
   "err.aiBusy": "Something went wrong while processing your request. Please try again.",
   "err.aiNetwork": "A temporary connection error occurred. Please try again.",
-  "err.aiOutputLimit": "That request is too long to complete at once. Try splitting it into smaller parts.",
-  "err.streamInterrupted": "The response stream ended before the answer completed. The partial reply was kept; retry to continue.",
+  "err.aiOutputLimit":
+    "That request is too long to complete at once. Try splitting it into smaller parts.",
+  "err.streamInterrupted":
+    "The response stream ended before the answer completed. The partial reply was kept; retry to continue.",
   "err.rate": "Something went wrong while processing your request. Please try again later.",
   "err.auth": "Your session expired. Please sign in again.",
   "err.upload": "That file couldn't be attached.",
@@ -227,7 +234,8 @@ const en: Dict = {
   "err.voiceUnsupported": "Voice input isn't supported in this browser.",
   "err.speechUnsupported": "Read aloud isn't supported in this browser.",
   "err.imageFailed": "Image generation failed. Please retry with a simpler description.",
-  "err.imageOverlaySave": "The image was generated, but the exact text could not be saved. Please try again.",
+  "err.imageOverlaySave":
+    "The image was generated, but the exact text could not be saved. Please try again.",
   "err.imageRate": "You reached XOVA's image limit for this hour. Try again later.",
   "err.imageNoWorkers": "Image generation is temporarily unavailable. Please try again shortly.",
   "err.imageGenerationFailed": "XOVA couldn't finish generating this image. Please try again.",
@@ -235,25 +243,32 @@ const en: Dict = {
   "err.imageTimeout": "The image download took too long. Try again.",
   "err.imageQueueTimeout": "Image generation is taking longer than expected. Please try again.",
   "err.imageQueueExpired": "Your image request expired before it finished. Please try again.",
-  "err.imageLovableConfig": "Image generation is not configured on this server. Please contact XOVA support.",
+  "err.imageLovableConfig":
+    "Image generation is not configured on this server. Please contact XOVA support.",
   "err.imageLovableAuth": "The image service could not authorize the request.",
-  "err.imageLovableCredits": "The image service is temporarily unavailable. Please try again later.",
+  "err.imageLovableCredits":
+    "The image service is temporarily unavailable. Please try again later.",
   "err.imageLovableRate": "The image service is receiving too many requests. Try again shortly.",
-  "err.imageTranslationUnavailable": "XOVA could not translate this image prompt. Please try again in English.",
+  "err.imageTranslationUnavailable":
+    "XOVA could not translate this image prompt. Please try again in English.",
   "err.imageDownload": "The image was generated, but XOVA could not download it.",
   "err.imageDailyLimit": "Image generation is temporarily unavailable. Please try again later.",
   "err.imageStorage": "The image was generated, but XOVA could not save it to Supabase Storage.",
-  "err.imageStorageAccess": "XOVA cannot access the generated_images table with your signed-in account. Check its authenticated-user RLS policies.",
-  "err.imageStorageBucket": "XOVA could not create its private image bucket. Check the Supabase service-role key and Storage permissions.",
+  "err.imageStorageAccess":
+    "XOVA cannot access the generated_images table with your signed-in account. Check its authenticated-user RLS policies.",
+  "err.imageStorageBucket":
+    "XOVA could not create its private image bucket. Check the Supabase service-role key and Storage permissions.",
   "err.imageStorageUpload": "The image bucket exists, but Supabase rejected the file upload.",
-  "err.imageStorageSign": "The image uploaded, but Supabase could not create its private viewing link.",
-  "err.imageStorageRecord": "The image uploaded, but XOVA could not save its record in the generated_images table.",
-  "err.imageBlocked": "This image couldn't be created right now. Try again, or reword the description a little.",
+  "err.imageStorageSign":
+    "The image uploaded, but Supabase could not create its private viewing link.",
+  "err.imageStorageRecord":
+    "The image uploaded, but XOVA could not save its record in the generated_images table.",
+  "err.imageBlocked":
+    "This image couldn't be created right now. Try again, or reword the description a little.",
 
   "err.searchOffline":
     "Live web search isn't connected or couldn't be reached, so XOVA answered from its own knowledge without citations.",
-  "err.searchNoSources":
-    "Tavily returned no verifiable source links for this request.",
+  "err.searchNoSources": "Tavily returned no verifiable source links for this request.",
   "err.stopped": "Generation stopped.",
 
   "toast.saved": "Saved",
@@ -390,7 +405,7 @@ const ar: Dict = {
   "settings.save": "حفظ التغييرات",
   "settings.saved": "تم حفظ الإعدادات",
   "settings.privacy.desc":
-     "بتتم معالجة الرسائل وأوصاف الصور بواسطة خدمات الذكاء الاصطناعي اللي بيستخدمها XOVA. الصور الناتجة بتتحفظ في مكتبة صورك الخاصة داخل XOVA.",
+    "بتتم معالجة الرسائل وأوصاف الصور بواسطة خدمات الذكاء الاصطناعي اللي بيستخدمها XOVA. الصور الناتجة بتتحفظ في مكتبة صورك الخاصة داخل XOVA.",
   "settings.about.desc":
     "XOVA AI مساحة عمل ذكية عامة. الإجابات من نماذج حقيقية؛ وميزات البحث والصوت والصور تعمل فقط عند توصيل مزودها.",
 
@@ -411,7 +426,8 @@ const ar: Dict = {
   "studio.prompt": "الوصف",
   "studio.overlayText": "النص اللي هيظهر جوه الصورة (اختياري)",
   "studio.overlayTextPlaceholder": "اكتب النص هنا بالظبط زي ما عايزه يظهر...",
-  "studio.overlayTextTip": "XOVA هترسم الكلام بنفس الحروف اللي كتبتها من غير تحريف. تركيب النص مجاني، ومعاه بنستخدم موديل 4B الأوفر.",
+  "studio.overlayTextTip":
+    "XOVA هترسم الكلام بنفس الحروف اللي كتبتها من غير تحريف. تركيب النص مجاني، ومعاه بنستخدم موديل 4B الأوفر.",
   "studio.aspect": "الأبعاد",
   "studio.aspect.1:1": "مربعة",
   "studio.aspect.3:2": "أفقية",
@@ -480,7 +496,8 @@ const ar: Dict = {
   "err.aiBusy": "حدث خطأ أثناء تنفيذ الطلب. حاول مرة أخرى.",
   "err.aiNetwork": "حصلت مشكلة مؤقتة في الاتصال. حاول مرة تانية.",
   "err.aiOutputLimit": "الطلب طويل جدًا عشان نكمله مرة واحدة. جرّب تقسّمه لأجزاء أصغر.",
-  "err.streamInterrupted": "الاتصال انتهى قبل ما الإجابة تكتمل. حفظت الجزء اللي وصل، وجرب تاني عشان تكمل.",
+  "err.streamInterrupted":
+    "الاتصال انتهى قبل ما الإجابة تكتمل. حفظت الجزء اللي وصل، وجرب تاني عشان تكمل.",
   "err.rate": "حدث خطأ أثناء تنفيذ الطلب. حاول مرة أخرى لاحقًا.",
   "err.auth": "انتهت الجلسة. سجّل الدخول من جديد.",
   "err.upload": "تعذّر إرفاق هذا الملف.",
@@ -505,14 +522,17 @@ const ar: Dict = {
   "err.imageDownload": "الصورة اتولدت، لكن XOVA معرفش ينزّلها.",
   "err.imageDailyLimit": "توليد الصور مش متاح حاليًا. حاول مرة أخرى لاحقًا.",
   "err.imageStorage": "الصورة اتولدت، لكن XOVA معرفش يحفظها في Supabase Storage.",
-  "err.imageStorageAccess": "XOVA مش قادر يوصل لجدول الصور بحسابك. محتاجين نراجع صلاحيات المستخدمين في قاعدة البيانات.",
-  "err.imageStorageBucket": "XOVA معرفش ينشئ مخزن الصور الخاص. راجع مفتاح Service Role وصلاحيات التخزين في Supabase.",
+  "err.imageStorageAccess":
+    "XOVA مش قادر يوصل لجدول الصور بحسابك. محتاجين نراجع صلاحيات المستخدمين في قاعدة البيانات.",
+  "err.imageStorageBucket":
+    "XOVA معرفش ينشئ مخزن الصور الخاص. راجع مفتاح Service Role وصلاحيات التخزين في Supabase.",
   "err.imageStorageUpload": "مخزن الصور موجود، لكن Supabase رفض رفع الملف.",
   "err.imageStorageSign": "الصورة اترفعت، لكن Supabase معرفش يعمل رابط عرض خاص ليها.",
   "err.imageStorageRecord": "الصورة اترفعت، لكن XOVA معرفش يسجل بياناتها في جدول generated_images.",
   "err.imageBlocked": "مقدرناش نعمل الصورة دي دلوقتي. جرّب تاني أو غيّر الوصف شوية.",
 
-  "err.searchOffline": "البحث المباشر على الويب غير موصول أو تعذّر الوصول إليه، لذلك أجاب XOVA من معرفته دون مصادر.",
+  "err.searchOffline":
+    "البحث المباشر على الويب غير موصول أو تعذّر الوصول إليه، لذلك أجاب XOVA من معرفته دون مصادر.",
   "err.searchNoSources": "لم يُرجع بحث Tavily روابط مصادر قابلة للتحقق لهذا الطلب.",
   "err.stopped": "تم إيقاف التوليد.",
 

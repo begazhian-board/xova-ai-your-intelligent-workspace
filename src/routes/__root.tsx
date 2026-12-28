@@ -81,19 +81,34 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "XOVA AI | Your Intelligent AI Workspace" },
-      { name: "description", content: "XOVA AI is an intelligent AI workspace for chat, web research, file and image understanding, and AI image generation. Use XOVA AI in Arabic or English." },
-      { name: "keywords", content: "XOVA AI, Xova, AI assistant, intelligent workspace, Arabic AI, AI chat, AI research" },
+      {
+        name: "description",
+        content:
+          "XOVA AI is an intelligent AI workspace for chat, web research, file and image understanding, and AI image generation. Use XOVA AI in Arabic or English.",
+      },
+      {
+        name: "keywords",
+        content:
+          "XOVA AI, Xova, AI assistant, intelligent workspace, Arabic AI, AI chat, AI research",
+      },
       { name: "application-name", content: "XOVA AI" },
       { name: "author", content: "XOVA AI" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:site_name", content: "XOVA AI" },
       { property: "og:title", content: "XOVA AI | Your Intelligent AI Workspace" },
-      { property: "og:description", content: "Chat, research, understand files and images, and create with AI in one intelligent workspace." },
+      {
+        property: "og:description",
+        content:
+          "Chat, research, understand files and images, and create with AI in one intelligent workspace.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://xova-ai-your-intelligent-workspace.pages.dev/" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "XOVA AI | Your Intelligent AI Workspace" },
-      { name: "twitter:description", content: "Your intelligent AI workspace for chat, research, and creation." },
+      {
+        name: "twitter:description",
+        content: "Your intelligent AI workspace for chat, research, and creation.",
+      },
     ],
     links: [
       {

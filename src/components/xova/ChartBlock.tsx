@@ -84,9 +84,7 @@ function parseChartSpec(source: string): ChartSpec | null {
     const seenKeys = new Set<string>();
 
     for (const item of rawSeries) {
-      if (
-        !isRecord(item)
-      ) {
+      if (!isRecord(item)) {
         return null;
       }
       const key = item["key"] ?? item["dataKey"] ?? item["yKey"];
@@ -279,7 +277,13 @@ export function ChartBlock({ code }: { code: string }) {
               {spec.type === "line" && (
                 <LineChart data={spec.data} margin={{ top: 8, right: 10, bottom: 8, left: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-                  <XAxis dataKey={spec.xKey} tick={axisTick} tickLine={false} axisLine={axisLine} minTickGap={18} />
+                  <XAxis
+                    dataKey={spec.xKey}
+                    tick={axisTick}
+                    tickLine={false}
+                    axisLine={axisLine}
+                    minTickGap={18}
+                  />
                   <YAxis
                     tick={axisTick}
                     tickLine={false}
@@ -332,7 +336,13 @@ export function ChartBlock({ code }: { code: string }) {
                     ))}
                   </defs>
                   <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-                  <XAxis dataKey={spec.xKey} tick={axisTick} tickLine={false} axisLine={axisLine} minTickGap={18} />
+                  <XAxis
+                    dataKey={spec.xKey}
+                    tick={axisTick}
+                    tickLine={false}
+                    axisLine={axisLine}
+                    minTickGap={18}
+                  />
                   <YAxis
                     tick={axisTick}
                     tickLine={false}

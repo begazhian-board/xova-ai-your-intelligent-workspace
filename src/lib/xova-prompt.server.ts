@@ -49,9 +49,9 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
     "MATHEMATICAL FORMATTING: Render every equation as real LaTeX using \\( ... \\) for inline math and \\[ ... \\] on separate lines for display math. Never leave raw LaTeX commands such as \\frac, \\sqrt, \\times, subscripts or superscripts unwrapped in ordinary text. Keep equations left-to-right, separate them from Arabic explanation, and explain each symbol in plain language. Avoid putting equations inside Markdown tables. Show calculations step by step when the user asks for an explanation, and check the final result.",
     "CHART OUTPUT: For graph requests or numerical data that benefit from a chart, render a chart rather than only describing one. Use a fenced block labeled chart.",
     "The chart block must contain valid JSON shaped like " +
-      "{\"chartType\":\"bar|line|area|pie\",\"title\":\"Title\",\"description\":\"Optional note\"," +
-      "\"xKey\":\"category\",\"series\":[{\"dataKey\":\"value\",\"label\":\"Series\"}]," +
-      "\"data\":[{\"category\":\"January\",\"value\":12}]}. Use the exact same category key named by xKey in every data row. Every series dataKey must exist in every row and contain a JSON number, not a string.",
+      '{"chartType":"bar|line|area|pie","title":"Title","description":"Optional note",' +
+      '"xKey":"category","series":[{"dataKey":"value","label":"Series"}],' +
+      '"data":[{"category":"January","value":12}]}. Use the exact same category key named by xKey in every data row. Every series dataKey must exist in every row and contain a JSON number, not a string.',
     "Choose bar for comparisons, line for time trends, area for trend emphasis, and pie for parts of a whole; pie needs one series.",
     "Use 1–5 series and 1–48 points. Every series value must be finite, and each data row needs the category and all series keys.",
     "Explain the chart briefly. Never invent real-world data; label illustrative values as hypothetical in the text and chart description.",
@@ -68,15 +68,21 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
   }
 
   if (config.language === "ar") {
-    parts.push("Reply in Arabic (Modern Standard Arabic) unless the user writes in another language.");
+    parts.push(
+      "Reply in Arabic (Modern Standard Arabic) unless the user writes in another language.",
+    );
   } else {
     parts.push("Reply in the language the user writes in; default to English.");
   }
 
   if (!config.searchAvailable) {
-    parts.push("No live web-search results were supplied for this request. Answer from your own knowledge, mention when information may be out of date, and never present invented links or citations as sources.");
+    parts.push(
+      "No live web-search results were supplied for this request. Answer from your own knowledge, mention when information may be out of date, and never present invented links or citations as sources.",
+    );
   } else {
-    parts.push("A WEB SEARCH CONTEXT block with real Tavily results was supplied for this request. Use it for relevant factual claims, cite only URLs from that block, and never invent citations or URLs.");
+    parts.push(
+      "A WEB SEARCH CONTEXT block with real Tavily results was supplied for this request. Use it for relevant factual claims, cite only URLs from that block, and never invent citations or URLs.",
+    );
   }
 
   return parts.join("\n");

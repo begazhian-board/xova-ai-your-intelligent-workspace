@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cacheAppearance, readCachedAppearance } from "@/lib/theme";
-import type {
-  LanguageId,
-  ModeId,
-  PersonalityId,
-  ResponseStyleId,
-  ThemeChoice,
-} from "@/lib/xova";
+import type { LanguageId, ModeId, PersonalityId, ResponseStyleId, ThemeChoice } from "@/lib/xova";
 
 const PAPER_BLUE_APPLIED_KEY = "xova.paper-blue-applied-v1";
 

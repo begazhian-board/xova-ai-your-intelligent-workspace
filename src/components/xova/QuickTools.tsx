@@ -1,11 +1,4 @@
-import {
-  ArrowUpRight,
-  Code2,
-  FileSearch,
-  Image as ImageIcon,
-  Lightbulb,
-  Zap,
-} from "lucide-react";
+import { ArrowUpRight, Code2, FileSearch, Image as ImageIcon, Lightbulb, Zap } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 
@@ -20,27 +13,39 @@ export function QuickTools({ onPick }: QuickToolsProps) {
       Icon: Code2,
       title: lang === "ar" ? "مساعد برمجي" : "Coding assistant",
       description: lang === "ar" ? "اكتب وراجع الكود" : "Write and review code",
-      prompt: lang === "ar" ? "ساعدني في كتابة أو مراجعة الكود التالي: " : "Help me write or review this code: ",
+      prompt:
+        lang === "ar"
+          ? "ساعدني في كتابة أو مراجعة الكود التالي: "
+          : "Help me write or review this code: ",
       tone: "blue",
     },
     {
       Icon: Lightbulb,
       title: lang === "ar" ? "اشرح أي شيء" : "Explain anything",
       description: lang === "ar" ? "شرح بسيط بأمثلة" : "Simple explanations with examples",
-      prompt: lang === "ar" ? "اشرح لي الموضوع ده ببساطة وبأمثلة: " : "Explain this simply with examples: ",
+      prompt:
+        lang === "ar"
+          ? "اشرح لي الموضوع ده ببساطة وبأمثلة: "
+          : "Explain this simply with examples: ",
       tone: "violet",
     },
     {
       Icon: FileSearch,
       title: lang === "ar" ? "تحليل ملف" : "Analyze a file",
       description: lang === "ar" ? "ارفق ملفك وابدأ التحليل" : "Attach a file to get started",
-      prompt: lang === "ar" ? "هرفق ملف، حلّله واستخرج أهم المعلومات والنقاط: " : "I'll attach a file. Analyze it and extract the key information: ",
+      prompt:
+        lang === "ar"
+          ? "هرفق ملف، حلّله واستخرج أهم المعلومات والنقاط: "
+          : "I'll attach a file. Analyze it and extract the key information: ",
       tone: "indigo",
     },
   ];
 
   return (
-    <aside dir={dir} className="xv-tools-rail xv-tools-rail-v2 relative z-10 hidden h-full w-[260px] shrink-0 flex-col gap-4 p-4 xl:flex">
+    <aside
+      dir={dir}
+      className="xv-tools-rail xv-tools-rail-v2 relative z-10 hidden h-full w-[260px] shrink-0 flex-col gap-4 p-4 xl:flex"
+    >
       <div className="xv-tools-heading flex items-center justify-between">
         <div>
           <span className="xv-tools-kicker block text-[10px] font-bold uppercase tracking-[0.18em]">
@@ -96,9 +101,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
                 {description}
               </span>
             </span>
-            <span className="xv-quicktool-number text-[10px] font-semibold">
-              0{index + 2}
-            </span>
+            <span className="xv-quicktool-number text-[10px] font-semibold">0{index + 2}</span>
           </button>
         ))}
       </div>

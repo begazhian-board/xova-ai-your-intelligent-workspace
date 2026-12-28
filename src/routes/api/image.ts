@@ -52,7 +52,10 @@ async function translateToEnglish(text: string) {
     );
     if (!res.ok) return text;
     const json = (await res.json()) as Array<Array<[string]>>;
-    const out = (json[0] ?? []).map((seg) => seg[0]).join("").trim();
+    const out = (json[0] ?? [])
+      .map((seg) => seg[0])
+      .join("")
+      .trim();
     return out || text;
   } catch {
     return text;
@@ -157,7 +160,11 @@ export const Route = createFileRoute("/api/image")({
         const overlayText = body.overlayText?.trim().slice(0, 500) ?? "";
         const aspect = body.aspect && ASPECTS.has(body.aspect) ? body.aspect : "1:1";
         // Accurate text is composited locally; use the economical 4B model for text-bearing images.
-        const quality = overlayText ? "standard" : body.quality === "premium" ? "premium" : "standard";
+        const quality = overlayText
+          ? "standard"
+          : body.quality === "premium"
+            ? "premium"
+            : "standard";
 
         const cloudflareAccountId = process.env["CLOUDFLARE_ACCOUNT_ID"]?.trim();
         const cloudflareApiToken = process.env["CLOUDFLARE_API_TOKEN"]?.trim();
@@ -197,8 +204,7 @@ export const Route = createFileRoute("/api/image")({
           (total, bucket, index) => total + (usageResults[index].count ?? 0) * bucket.neurons,
           0,
         );
-        const requestedNeurons =
-          quality === "premium" ? PREMIUM_NEURONS : STANDARD_NEURONS[aspect];
+        const requestedNeurons = quality === "premium" ? PREMIUM_NEURONS : STANDARD_NEURONS[aspect];
         if (usedNeurons + requestedNeurons > DAILY_NEURON_BUDGET) {
           return Response.json({ error: "err.imageDailyLimit" }, { status: 429 });
         }
@@ -242,7 +248,9 @@ export const Route = createFileRoute("/api/image")({
             for (let attempt = 1; attempt <= 3; attempt += 1) {
               const res = await fetch(
                 "https://api.cloudflare.com/client/v4/accounts/" +
-                  encodeURIComponent(cloudflareAccountId) + "/ai/run/" + modelId,
+                  encodeURIComponent(cloudflareAccountId) +
+                  "/ai/run/" +
+                  modelId,
                 {
                   method: "POST",
                   headers: { Authorization: "Bearer " + cloudflareApiToken },
@@ -254,17 +262,24 @@ export const Route = createFileRoute("/api/image")({
               if (!res.ok) {
                 lastStatus = res.status;
                 lastProviderDetail = await res.text().catch(() => "");
-                console.error("XOVA Cloudflare image error", res.status, lastProviderDetail.slice(0, 500));
+                console.error(
+                  "XOVA Cloudflare image error",
+                  res.status,
+                  lastProviderDetail.slice(0, 500),
+                );
 
-                const dailyQuotaExceeded =
-                  /3036|daily free allocation|used up your daily/i.test(lastProviderDetail);
-                const retryable = [429, 500, 502, 503, 504].includes(res.status) && !dailyQuotaExceeded;
+                const dailyQuotaExceeded = /3036|daily free allocation|used up your daily/i.test(
+                  lastProviderDetail,
+                );
+                const retryable =
+                  [429, 500, 502, 503, 504].includes(res.status) && !dailyQuotaExceeded;
                 if (!retryable || attempt === 3) break;
 
                 const retryAfter = Number(res.headers.get("retry-after"));
-                const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
-                  ? Math.min(retryAfter * 1000, 3000)
-                  : attempt * 800;
+                const delayMs =
+                  Number.isFinite(retryAfter) && retryAfter > 0
+                    ? Math.min(retryAfter * 1000, 3000)
+                    : attempt * 800;
                 await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
                 continue;
               }
@@ -283,7 +298,10 @@ export const Route = createFileRoute("/api/image")({
                   bytes = base64ToBytes(base64.replace(/^data:[^;]+;base64,/, ""));
                 } else {
                   lastProviderDetail = JSON.stringify(payload.errors ?? []);
-                  console.error("XOVA Cloudflare image response missing image data", lastProviderDetail.slice(0, 500));
+                  console.error(
+                    "XOVA Cloudflare image response missing image data",
+                    lastProviderDetail.slice(0, 500),
+                  );
                 }
               }
               break;
@@ -307,7 +325,10 @@ export const Route = createFileRoute("/api/image")({
           const path = `${user.id}/${crypto.randomUUID()}.${isJpeg ? "jpg" : "png"}`;
           const { error: uploadError } = await supabaseAdmin.storage
             .from("xova-images")
-            .upload(path, bytes, { contentType: isJpeg ? "image/jpeg" : "image/png", upsert: false });
+            .upload(path, bytes, {
+              contentType: isJpeg ? "image/jpeg" : "image/png",
+              upsert: false,
+            });
           if (uploadError) {
             console.error("XOVA image upload", uploadError.message);
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
@@ -325,9 +346,7 @@ export const Route = createFileRoute("/api/image")({
             .from("generated_images")
             .insert({
               user_id: user.id,
-              prompt: overlayText
-                ? `${prompt}\\n\\n[XOVA_TEXT_OVERLAY]\\n${overlayText}`
-                : prompt,
+              prompt: overlayText ? `${prompt}\\n\\n[XOVA_TEXT_OVERLAY]\\n${overlayText}` : prompt,
               aspect,
               quality,
               storage_path: path,

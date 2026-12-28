@@ -5,11 +5,7 @@
  */
 type TextBlock = { kind: "heading" | "paragraph" | "bullet"; text: string };
 
-function wrapText(
-  context: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-): string[] {
+function wrapText(context: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const result: string[] = [];
   const paragraphs = text.split(/\\r?\\n/);
   for (const paragraph of paragraphs) {
@@ -103,7 +99,8 @@ function renderDocument(
     });
     requiredHeight = layout.reduce(
       (total, item) =>
-        total + Math.max(1, item.lines.length) * lineHeight +
+        total +
+        Math.max(1, item.lines.length) * lineHeight +
         (item.block.text ? Math.round(bodyFontSize * 0.38) : Math.round(bodyFontSize * 0.2)),
       0,
     );
@@ -149,10 +146,17 @@ function renderTable(
   height: number,
   text: string,
 ) {
-  const lines = text.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
-  const parsed = lines.map((line) => line.split(line.includes("\\t") ? "\\t" : "|").map((cell) => cell.trim()));
+  const lines = text
+    .split(/\\r?\\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const parsed = lines.map((line) =>
+    line.split(line.includes("\\t") ? "\\t" : "|").map((cell) => cell.trim()),
+  );
   const columnCount = Math.max(...parsed.map((row) => row.length));
-  const rows = parsed.map((row) => Array.from({ length: columnCount }, (_, index) => row[index] ?? ""));
+  const rows = parsed.map((row) =>
+    Array.from({ length: columnCount }, (_, index) => row[index] ?? ""),
+  );
   const margin = Math.round(width * 0.045);
   const panelX = margin;
   const panelY = margin;
@@ -191,7 +195,12 @@ function renderTable(
 
   rows.forEach((row, rowIndex) => {
     const y = tableY + rowIndex * rowHeight;
-    context.fillStyle = rowIndex === 0 ? "rgba(31,90,73,0.16)" : (rowIndex % 2 ? "rgba(0,0,0,0.025)" : "rgba(255,255,255,0.45)");
+    context.fillStyle =
+      rowIndex === 0
+        ? "rgba(31,90,73,0.16)"
+        : rowIndex % 2
+          ? "rgba(0,0,0,0.025)"
+          : "rgba(255,255,255,0.45)";
     context.fillRect(tableX, y, tableWidth, rowHeight);
     row.forEach((cell, colIndex) => {
       const x = tableX + colIndex * colWidth;
@@ -204,7 +213,12 @@ function renderTable(
       context.fillStyle = rowIndex === 0 ? "#173c32" : "#24231f";
       context.font = `${rowIndex === 0 ? "800" : "600"} ${fontSize}px "Noto Sans Arabic", Tahoma, Arial, sans-serif`;
       visibleLines.forEach((cellLine, index) => {
-        context.fillText(cellLine, x + colWidth / 2, startY + index * lineHeight, colWidth - padding * 0.55);
+        context.fillText(
+          cellLine,
+          x + colWidth / 2,
+          startY + index * lineHeight,
+          colWidth - padding * 0.55,
+        );
       });
     });
   });
@@ -227,9 +241,14 @@ export async function renderImageWithText(imageUrl: string, text: string): Promi
     context.drawImage(bitmap, 0, 0);
 
     const tableLines = cleanText.split(/\\r?\\n/).filter((line) => line.trim());
-    const isTable = tableLines.length >= 2 &&
+    const isTable =
+      tableLines.length >= 2 &&
       tableLines.every((line) => line.includes("|") || line.includes("\\t")) &&
-      new Set(tableLines.map((line) => line.includes("\\t") ? line.split("\\t").length : line.split("|").length)).size === 1;
+      new Set(
+        tableLines.map((line) =>
+          line.includes("\\t") ? line.split("\\t").length : line.split("|").length,
+        ),
+      ).size === 1;
 
     if (isTable) {
       renderTable(context, canvas.width, canvas.height, cleanText);

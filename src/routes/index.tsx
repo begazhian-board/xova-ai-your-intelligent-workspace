@@ -34,7 +34,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "XOVA AI | Intelligent AI Chat, Research & Creation" },
-      { name: "keywords", content: "XOVA AI, Xova AI assistant, AI chat, AI workspace, Arabic AI assistant, web research, AI image generation" },
+      {
+        name: "keywords",
+        content:
+          "XOVA AI, Xova AI assistant, AI chat, AI workspace, Arabic AI assistant, web research, AI image generation",
+      },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       {
         name: "description",
@@ -116,7 +120,8 @@ function Workspace() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [deviceLayout, setDeviceLayout] = useState<DeviceLayout>("desktop");
-  const [deviceLayoutPreference, setDeviceLayoutPreference] = useState<DeviceLayoutPreference>("auto");
+  const [deviceLayoutPreference, setDeviceLayoutPreference] =
+    useState<DeviceLayoutPreference>("auto");
   const [drawer, setDrawer] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
@@ -247,10 +252,11 @@ function Workspace() {
 
   const userMessageCount = messages.filter((message) => message.role === "user").length;
   const assistantResponse = useMemo(() => {
-    const latest = [...messages].reverse().find(
-      (message) =>
-        message.role === "assistant" && !message.streaming && message.content.trim(),
-    );
+    const latest = [...messages]
+      .reverse()
+      .find(
+        (message) => message.role === "assistant" && !message.streaming && message.content.trim(),
+      );
     return latest ? { id: latest.id, content: latest.content } : null;
   }, [messages]);
   const title =
@@ -354,12 +360,22 @@ function Workspace() {
   );
 
   return (
-    <div dir="ltr" data-device-layout={deviceLayout} className="xv-shell relative isolate flex h-dvh overflow-hidden text-foreground">
+    <div
+      dir="ltr"
+      data-device-layout={deviceLayout}
+      className="xv-shell relative isolate flex h-dvh overflow-hidden text-foreground"
+    >
       <AmbientWaves />
-      <div className={`xv-left-rail relative z-10 ${deviceLayout === "mobile" ? "hidden" : "hidden md:flex"} ${collapsed ? "is-collapsed" : ""}`}>{sidebar()}</div>
+      <div
+        className={`xv-left-rail relative z-10 ${deviceLayout === "mobile" ? "hidden" : "hidden md:flex"} ${collapsed ? "is-collapsed" : ""}`}
+      >
+        {sidebar()}
+      </div>
 
       <Dialog open={drawer} onOpenChange={setDrawer}>
-        <DialogContent className={`left-0 top-0 h-screen w-[86vw] max-w-xs translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 ${deviceLayout === "mobile" ? "" : "md:hidden"}`}>
+        <DialogContent
+          className={`left-0 top-0 h-screen w-[86vw] max-w-xs translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 ${deviceLayout === "mobile" ? "" : "md:hidden"}`}
+        >
           <DialogHeader className="sr-only">
             <DialogTitle>{t("nav.conversation")}</DialogTitle>
           </DialogHeader>
@@ -367,7 +383,10 @@ function Workspace() {
         </DialogContent>
       </Dialog>
 
-      <main dir={dir} className="xv-main-panel xv-ambient relative z-10 flex min-w-0 flex-1 flex-col">
+      <main
+        dir={dir}
+        className="xv-main-panel xv-ambient relative z-10 flex min-w-0 flex-1 flex-col"
+      >
         <Topbar
           title={title}
           mode={mode}
@@ -489,13 +508,20 @@ function Workspace() {
         }}
       />
 
-      <Dialog open={spaceDialogKind !== null} onOpenChange={(open) => !open && setSpaceDialogKind(null)}>
+      <Dialog
+        open={spaceDialogKind !== null}
+        onOpenChange={(open) => !open && setSpaceDialogKind(null)}
+      >
         <DialogContent className="max-w-sm">
           <DialogHeader className="text-start">
             <DialogTitle className="text-base">
               {spaceDialogKind === "project"
-                ? (dir === "rtl" ? "إنشاء مشروع جديد" : "Create a new project")
-                : (dir === "rtl" ? "إنشاء مجلد جديد" : "Create a new folder")}
+                ? dir === "rtl"
+                  ? "إنشاء مشروع جديد"
+                  : "Create a new project"
+                : dir === "rtl"
+                  ? "إنشاء مجلد جديد"
+                  : "Create a new folder"}
             </DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5">
@@ -523,7 +549,11 @@ function Workspace() {
             />
           </label>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setSpaceDialogKind(null)} className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setSpaceDialogKind(null)}
+              className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium"
+            >
               {t("dialog.cancel")}
             </button>
             <button
@@ -548,33 +578,71 @@ function Workspace() {
       <Dialog open={spaceRenameOpen} onOpenChange={setSpaceRenameOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader className="text-start">
-            <DialogTitle className="text-base">{dir === "rtl" ? "إعادة تسمية المساحة" : "Rename space"}</DialogTitle>
+            <DialogTitle className="text-base">
+              {dir === "rtl" ? "إعادة تسمية المساحة" : "Rename space"}
+            </DialogTitle>
           </DialogHeader>
-          <input autoFocus maxLength={80} value={spaceRenameValue} onChange={(event) => setSpaceRenameValue(event.target.value)} className="xv-focus w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none" />
+          <input
+            autoFocus
+            maxLength={80}
+            value={spaceRenameValue}
+            onChange={(event) => setSpaceRenameValue(event.target.value)}
+            className="xv-focus w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none"
+          />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setSpaceRenameOpen(false)} className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium">{t("dialog.cancel")}</button>
-            <button type="button" disabled={!spaceRenameValue.trim()} onClick={() => {
-              if (!spaceRenameId || !spaceRenameValue.trim()) return;
-              void renameSpace(spaceRenameId, spaceRenameValue).then(({ error: e }) => e ? toast.error(t("err.generic")) : toast.success(t("toast.saved")));
-              setSpaceRenameOpen(false);
-            }} className="xv-focus rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground disabled:opacity-50">{t("dialog.save")}</button>
+            <button
+              type="button"
+              onClick={() => setSpaceRenameOpen(false)}
+              className="xv-focus rounded-lg border border-border px-3 py-1.5 text-xs font-medium"
+            >
+              {t("dialog.cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={!spaceRenameValue.trim()}
+              onClick={() => {
+                if (!spaceRenameId || !spaceRenameValue.trim()) return;
+                void renameSpace(spaceRenameId, spaceRenameValue).then(({ error: e }) =>
+                  e ? toast.error(t("err.generic")) : toast.success(t("toast.saved")),
+                );
+                setSpaceRenameOpen(false);
+              }}
+              className="xv-focus rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-brand-foreground disabled:opacity-50"
+            >
+              {t("dialog.save")}
+            </button>
           </div>
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={confirmDeleteSpace !== null} onOpenChange={(open) => !open && setConfirmDeleteSpace(null)}>
+      <AlertDialog
+        open={confirmDeleteSpace !== null}
+        onOpenChange={(open) => !open && setConfirmDeleteSpace(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader className="text-start">
-            <AlertDialogTitle>{dir === "rtl" ? "حذف المشروع أو المجلد؟" : "Delete this project or folder?"}</AlertDialogTitle>
-            <AlertDialogDescription>{dir === "rtl" ? "المحادثات الموجودة بداخله مش هتتمسح، لكنها هترجع للمحادثات غير المصنفة." : "Chats inside it will not be deleted; they will become unfiled."}</AlertDialogDescription>
+            <AlertDialogTitle>
+              {dir === "rtl" ? "حذف المشروع أو المجلد؟" : "Delete this project or folder?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {dir === "rtl"
+                ? "المحادثات الموجودة بداخله مش هتتمسح، لكنها هترجع للمحادثات غير المصنفة."
+                : "Chats inside it will not be deleted; they will become unfiled."}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("dialog.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => {
-              if (!confirmDeleteSpace) return;
-              void removeSpace(confirmDeleteSpace).then(({ error: e }) => e ? toast.error(t("err.generic")) : toast.success(t("toast.deleted")));
-              setConfirmDeleteSpace(null);
-            }}>{t("dialog.confirm")}</AlertDialogAction>
+            <AlertDialogAction
+              onClick={() => {
+                if (!confirmDeleteSpace) return;
+                void removeSpace(confirmDeleteSpace).then(({ error: e }) =>
+                  e ? toast.error(t("err.generic")) : toast.success(t("toast.deleted")),
+                );
+                setConfirmDeleteSpace(null);
+              }}
+            >
+              {t("dialog.confirm")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -31,7 +31,8 @@ export const Route = createFileRoute("/coder")({
       { title: "XOVA Coder — Build your website with AI" },
       {
         name: "description",
-        content: "Describe a website, build it with XOVA AI, preview it live and export the complete project.",
+        content:
+          "Describe a website, build it with XOVA AI, preview it live and export the complete project.",
       },
     ],
   }),
@@ -61,17 +62,20 @@ const STARTERS = [
   {
     ar: "موقع شخصي احترافي لعرض أعمالي",
     en: "A professional personal portfolio website",
-    prompt: "Create a polished personal portfolio website with a hero section, about section, skills, selected projects, and a contact section.",
+    prompt:
+      "Create a polished personal portfolio website with a hero section, about section, skills, selected projects, and a contact section.",
   },
   {
     ar: "متجر إلكتروني للملابس",
     en: "A modern online clothing store",
-    prompt: "Create a modern clothing store website with a product grid, category filters, product cards, a shopping cart demo, and a clean checkout preview.",
+    prompt:
+      "Create a modern clothing store website with a product grid, category filters, product cards, a shopping cart demo, and a clean checkout preview.",
   },
   {
     ar: "موقع مطعم مع قائمة طعام",
     en: "A restaurant website with a menu",
-    prompt: "Create a premium restaurant website with an attractive hero, menu categories, popular dishes, opening hours, location, and a reservation form demo.",
+    prompt:
+      "Create a premium restaurant website with an attractive hero, menu categories, popular dishes, opening hours, location, and a reservation form demo.",
   },
 ];
 
@@ -87,7 +91,12 @@ function createEmptyProject(): CoderProject {
 }
 
 function cleanAssetPath(value: string) {
-  return value.split(/[?#]/, 1)[0]?.replace(/^\.?\//, "").replace(/^\/+/, "") ?? "";
+  return (
+    value
+      .split(/[?#]/, 1)[0]
+      ?.replace(/^\.?\//, "")
+      .replace(/^\/+/, "") ?? ""
+  );
 }
 
 function buildPreviewHtml(files: ProjectFile[]) {
@@ -113,21 +122,32 @@ function buildPreviewHtml(files: ProjectFile[]) {
     return "<style>\n" + file.content.replace(/<\/style/gi, "<\\/style") + "\n</style>";
   });
 
-  html = html.replace(/<script\b([^>]*)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (tag, before: string, src: string, after: string) => {
-    if (/^(https?:|data:|\/\/)/i.test(src)) return tag;
-    const file = findFile(src);
-    if (!file || !/\.(js|mjs)$/i.test(file.path)) return tag;
-    inlinedScripts.add(file.path);
-    const attributes = (before + after).replace(/\s*type\s*=\s*["']module["']/i, "");
-    return "<script" + attributes + ">\n" + file.content.replace(/<\/script/gi, "<\\/script") + "\n</script>";
-  });
+  html = html.replace(
+    /<script\b([^>]*)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi,
+    (tag, before: string, src: string, after: string) => {
+      if (/^(https?:|data:|\/\/)/i.test(src)) return tag;
+      const file = findFile(src);
+      if (!file || !/\.(js|mjs)$/i.test(file.path)) return tag;
+      inlinedScripts.add(file.path);
+      const attributes = (before + after).replace(/\s*type\s*=\s*["']module["']/i, "");
+      return (
+        "<script" +
+        attributes +
+        ">\n" +
+        file.content.replace(/<\/script/gi, "<\\/script") +
+        "\n</script>"
+      );
+    },
+  );
 
   const extraCss = files
     .filter((file) => file.path.toLowerCase().endsWith(".css") && !inlinedCss.has(file.path))
     .map((file) => "<style>\n" + file.content.replace(/<\/style/gi, "<\\/style") + "\n</style>")
     .join("\n");
   if (extraCss) {
-    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, extraCss + "\n</head>") : extraCss + html;
+    html = /<\/head>/i.test(html)
+      ? html.replace(/<\/head>/i, extraCss + "\n</head>")
+      : extraCss + html;
   }
 
   const extraScripts = files
@@ -135,12 +155,16 @@ function buildPreviewHtml(files: ProjectFile[]) {
     .map((file) => "<script>\n" + file.content.replace(/<\/script/gi, "<\\/script") + "\n</script>")
     .join("\n");
   if (extraScripts) {
-    html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, extraScripts + "\n</body>") : html + extraScripts;
+    html = /<\/body>/i.test(html)
+      ? html.replace(/<\/body>/i, extraScripts + "\n</body>")
+      : html + extraScripts;
   }
 
   if (!/<meta\b[^>]*name=["']viewport["']/i.test(html)) {
     const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">';
-    html = /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, (tag) => tag + viewport) : viewport + html;
+    html = /<head\b[^>]*>/i.test(html)
+      ? html.replace(/<head\b[^>]*>/i, (tag) => tag + viewport)
+      : viewport + html;
   }
   return html;
 }
@@ -148,7 +172,8 @@ function buildPreviewHtml(files: ProjectFile[]) {
 function friendlyError(code: string | undefined, lang: string) {
   const arabic: Record<string, string> = {
     "err.auth": "انتهت جلسة تسجيل الدخول. سجّل دخولك تاني.",
-    "err.aiConfig": "بيانات Cloudflare الخاصة بالذكاء الاصطناعي مش متظبطة. راجع CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN.",
+    "err.aiConfig":
+      "بيانات Cloudflare الخاصة بالذكاء الاصطناعي مش متظبطة. راجع CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN.",
     "err.coderRate": "وصلت للحد المؤقت لإنشاء المواقع. جرّب بعد شوية.",
     "err.coderPrompt": "اكتب وصف للموقع، وخليه أقل من 6000 حرف.",
     "err.coderRequest": "الطلب مش واضح. جرّب تاني.",
@@ -160,33 +185,46 @@ function friendlyError(code: string | undefined, lang: string) {
     "err.aiCredits": "حساب مزود الذكاء الاصطناعي مفيهوش رصيد أو حصة كفاية.",
     "err.aiModel": "موديل إنشاء المواقع مش موجود في إعدادات مزود الذكاء الاصطناعي.",
     "err.aiRequest": "مزود الذكاء الاصطناعي رفض طلب إنشاء الموقع. راجع الوصف أو إعدادات التوليد.",
-    "err.aiOutputLimit": "وصل توليد الموقع للحد الأقصى للرد. XOVA احتفظ بملفات المشروع الحالية؛ جرّب إعادة المحاولة.",
-    "err.unavailable": "مزود الذكاء الاصطناعي رجّع خطأ غير متوقع. جرّب تاني، ولو استمر العطل راجع سجلات السيرفر.",
+    "err.aiOutputLimit":
+      "وصل توليد الموقع للحد الأقصى للرد. XOVA احتفظ بملفات المشروع الحالية؛ جرّب إعادة المحاولة.",
+    "err.unavailable":
+      "مزود الذكاء الاصطناعي رجّع خطأ غير متوقع. جرّب تاني، ولو استمر العطل راجع سجلات السيرفر.",
     "err.aiBusy": "خدمة الذكاء الاصطناعي مشغولة أو غير متاحة مؤقتًا. جرّب بعد شوية.",
     "err.aiNetwork": "XOVA معرفش يتصل بمزود الذكاء الاصطناعي. راجع اتصال السيرفر وجرب تاني.",
     "err.rate": "فيه طلبات كتير على الخدمة. استنى شوية وجرب تاني.",
   };
   const english: Record<string, string> = {
     "err.auth": "Your sign-in session expired. Please sign in again.",
-    "err.aiConfig": "Cloudflare AI is not configured. Check CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN on the server.",
+    "err.aiConfig":
+      "Cloudflare AI is not configured. Check CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN on the server.",
     "err.coderRate": "You reached the temporary website-generation limit. Try again later.",
     "err.coderPrompt": "Describe the website in fewer than 6,000 characters.",
     "err.coderRequest": "The request was not clear. Please try again.",
     "err.coderFiles": "The project files are too large or contain an unsupported file type.",
-    "err.coderTooLarge": "This project is too large for one request. Split the change into smaller steps.",
+    "err.coderTooLarge":
+      "This project is too large for one request. Split the change into smaller steps.",
     "err.coderFormat": "The AI returned an unexpected file format. Please try again.",
-    "err.coderGeneration": "Something went wrong while building the website. Please try again shortly.",
-    "err.coderTimeout": "Generation took too long and was stopped to help protect your credits. Try a smaller request.",
+    "err.coderGeneration":
+      "Something went wrong while building the website. Please try again shortly.",
+    "err.coderTimeout":
+      "Generation took too long and was stopped to help protect your credits. Try a smaller request.",
     "err.aiCredits": "The AI provider account has no remaining credits or quota.",
     "err.aiModel": "The website-generation model was not found. Check the configured model name.",
-    "err.aiRequest": "The AI provider rejected the website-generation request. Check the prompt or settings.",
-    "err.aiOutputLimit": "Website generation reached the maximum response size. Your existing project files were kept; please retry.",
-    "err.unavailable": "The AI provider returned an unexpected error. Please retry; check server logs if it continues.",
+    "err.aiRequest":
+      "The AI provider rejected the website-generation request. Check the prompt or settings.",
+    "err.aiOutputLimit":
+      "Website generation reached the maximum response size. Your existing project files were kept; please retry.",
+    "err.unavailable":
+      "The AI provider returned an unexpected error. Please retry; check server logs if it continues.",
     "err.aiBusy": "The AI provider is temporarily busy or unavailable. Please try again shortly.",
-    "err.aiNetwork": "XOVA could not connect to the AI provider. Check the server connection and retry.",
+    "err.aiNetwork":
+      "XOVA could not connect to the AI provider. Check the server connection and retry.",
     "err.rate": "The service is receiving too many requests. Please wait and try again.",
   };
-  return (lang === "ar" ? arabic : english)[code ?? ""] ?? (lang === "ar" ? "حصل خطأ. جرّب تاني." : "Something went wrong. Please try again.");
+  return (
+    (lang === "ar" ? arabic : english)[code ?? ""] ??
+    (lang === "ar" ? "حصل خطأ. جرّب تاني." : "Something went wrong. Please try again.")
+  );
 }
 
 function XovaCoder() {
@@ -218,20 +256,25 @@ function XovaCoder() {
     try {
       const raw = window.localStorage.getItem(STORAGE_PREFIX + user.id);
       if (raw) {
-        const saved = JSON.parse(raw) as { projects?: CoderProject[]; activeProjectId?: string | null };
+        const saved = JSON.parse(raw) as {
+          projects?: CoderProject[];
+          activeProjectId?: string | null;
+        };
         const safeProjects = Array.isArray(saved.projects)
-          ? saved.projects.filter((item) =>
-              item &&
-              typeof item.id === "string" &&
-              Array.isArray(item.files) &&
-              Array.isArray(item.messages),
+          ? saved.projects.filter(
+              (item) =>
+                item &&
+                typeof item.id === "string" &&
+                Array.isArray(item.files) &&
+                Array.isArray(item.messages),
             )
           : [];
         setProjects(safeProjects.slice(0, 12));
         setActiveProjectId(
-          typeof saved.activeProjectId === "string" && safeProjects.some((project) => project.id === saved.activeProjectId)
+          typeof saved.activeProjectId === "string" &&
+            safeProjects.some((project) => project.id === saved.activeProjectId)
             ? saved.activeProjectId
-            : safeProjects[0]?.id ?? null,
+            : (safeProjects[0]?.id ?? null),
         );
       } else {
         setProjects([]);
@@ -257,7 +300,9 @@ function XovaCoder() {
   }, [projects, activeProjectId, loadedUserId, user?.id]);
 
   const updateProject = (id: string, updater: (project: CoderProject) => CoderProject) => {
-    setProjects((current) => current.map((project) => project.id === id ? updater(project) : project));
+    setProjects((current) =>
+      current.map((project) => (project.id === id ? updater(project) : project)),
+    );
   };
 
   const startNewProject = () => {
@@ -312,7 +357,11 @@ function XovaCoder() {
     const requestMessages = [...project.messages, userLine];
     setProjects((current) => {
       const exists = current.some((item) => item.id === projectId);
-      if (!exists) return [{ ...project!, messages: requestMessages, updatedAt: new Date().toISOString() }, ...current].slice(0, 12);
+      if (!exists)
+        return [
+          { ...project!, messages: requestMessages, updatedAt: new Date().toISOString() },
+          ...current,
+        ].slice(0, 12);
       return current.map((item) =>
         item.id === projectId
           ? { ...item, messages: requestMessages, updatedAt: new Date().toISOString() }
@@ -345,7 +394,11 @@ function XovaCoder() {
       try {
         payload = JSON.parse(responseText) as CoderResponse;
       } catch {
-        console.error("XOVA Coder received a non-JSON response", response.status, responseText.slice(0, 400));
+        console.error(
+          "XOVA Coder received a non-JSON response",
+          response.status,
+          responseText.slice(0, 400),
+        );
         throw new Error(response.ok ? "err.coderGeneration" : "err.aiBusy");
       }
       if (!response.ok || !Array.isArray(payload.files)) {
@@ -355,7 +408,11 @@ function XovaCoder() {
       const assistantLine: ChatLine = {
         id: newId(),
         role: "assistant",
-        content: payload.description || (isArabic ? "تم تحديث الموقع. راجع المعاينة، وتقدر تطلب أي تعديل." : "The website has been updated. Check the preview and ask for any changes."),
+        content:
+          payload.description ||
+          (isArabic
+            ? "تم تحديث الموقع. راجع المعاينة، وتقدر تطلب أي تعديل."
+            : "The website has been updated. Check the preview and ask for any changes."),
       };
       updateProject(projectId, (current) => ({
         ...current,
@@ -395,7 +452,8 @@ function XovaCoder() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = (activeProject.name || "xova-website").replace(/[^a-zA-Z0-9-_]+/g, "-") + ".zip";
+    anchor.download =
+      (activeProject.name || "xova-website").replace(/[^a-zA-Z0-9-_]+/g, "-") + ".zip";
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -416,7 +474,10 @@ function XovaCoder() {
   ];
 
   return (
-    <main dir={dir} className="xv-coder-page flex h-[100dvh] min-h-[560px] flex-col overflow-hidden bg-background text-foreground">
+    <main
+      dir={dir}
+      className="xv-coder-page flex h-[100dvh] min-h-[560px] flex-col overflow-hidden bg-background text-foreground"
+    >
       <header className="xv-coder-header flex shrink-0 items-center gap-3 border-b border-border/70 px-3 py-3 sm:px-5">
         <Link
           to="/"
@@ -443,7 +504,9 @@ function XovaCoder() {
         >
           <option value="">{isArabic ? "مشروع جديد" : "New project"}</option>
           {projects.map((project) => (
-            <option key={project.id} value={project.id}>{project.name}</option>
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
           ))}
         </select>
 
@@ -482,7 +545,12 @@ function XovaCoder() {
           {projects.map((project) => (
             <div
               key={project.id}
-              className={"inline-flex shrink-0 items-center rounded-full border " + (project.id === activeProjectId ? "border-brand/40 bg-brand/10 text-brand" : "border-border text-muted-foreground")}
+              className={
+                "inline-flex shrink-0 items-center rounded-full border " +
+                (project.id === activeProjectId
+                  ? "border-brand/40 bg-brand/10 text-brand"
+                  : "border-border text-muted-foreground")
+              }
             >
               <button
                 type="button"
@@ -496,7 +564,9 @@ function XovaCoder() {
                 type="button"
                 onClick={() => deleteProject(project.id)}
                 disabled={busy}
-                aria-label={isArabic ? `حذف مشروع ${project.name}` : `Delete project ${project.name}`}
+                aria-label={
+                  isArabic ? `حذف مشروع ${project.name}` : `Delete project ${project.name}`
+                }
                 title={isArabic ? "حذف المشروع" : "Delete project"}
                 className="xv-focus grid h-7 w-7 place-items-center rounded-e-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-35"
               >
@@ -511,28 +581,51 @@ function XovaCoder() {
         <button
           type="button"
           onClick={() => setMobileTab("chat")}
-          className={"xv-focus rounded-xl border px-3 py-2 text-xs font-semibold " + (mobileTab === "chat" ? "border-brand/35 bg-brand/10 text-brand" : "border-border text-muted-foreground")}
+          className={
+            "xv-focus rounded-xl border px-3 py-2 text-xs font-semibold " +
+            (mobileTab === "chat"
+              ? "border-brand/35 bg-brand/10 text-brand"
+              : "border-border text-muted-foreground")
+          }
         >
-          <Code2 className="me-2 inline h-4 w-4" />{isArabic ? "البناء والمحادثة" : "Build & chat"}
+          <Code2 className="me-2 inline h-4 w-4" />
+          {isArabic ? "البناء والمحادثة" : "Build & chat"}
         </button>
         <button
           type="button"
           onClick={() => setMobileTab("preview")}
-          className={"xv-focus rounded-xl border px-3 py-2 text-xs font-semibold " + (mobileTab === "preview" ? "border-brand/35 bg-brand/10 text-brand" : "border-border text-muted-foreground")}
+          className={
+            "xv-focus rounded-xl border px-3 py-2 text-xs font-semibold " +
+            (mobileTab === "preview"
+              ? "border-brand/35 bg-brand/10 text-brand"
+              : "border-border text-muted-foreground")
+          }
         >
-          <Eye className="me-2 inline h-4 w-4" />{isArabic ? "معاينة الموقع" : "Live preview"}
+          <Eye className="me-2 inline h-4 w-4" />
+          {isArabic ? "معاينة الموقع" : "Live preview"}
         </button>
       </div>
 
       <div className="xv-coder-workspace grid min-h-0 flex-1 grid-cols-1 gap-3 p-3 lg:grid-cols-[minmax(320px,0.82fr)_minmax(0,1.18fr)] lg:gap-4 lg:p-4">
-        <section className={"xv-coder-chat flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/70 " + (mobileTab === "chat" ? "flex" : "hidden lg:flex")}>
+        <section
+          className={
+            "xv-coder-chat flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/70 " +
+            (mobileTab === "chat" ? "flex" : "hidden lg:flex")
+          }
+        >
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 px-4 py-3">
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold">{activeProject?.name ?? (isArabic ? "ابدأ موقع جديد" : "Start a new website")}</h1>
+              <h1 className="truncate text-sm font-bold">
+                {activeProject?.name ?? (isArabic ? "ابدأ موقع جديد" : "Start a new website")}
+              </h1>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 {fileCount > 0
-                  ? isArabic ? fileCount + " ملفات في المشروع" : fileCount + " project files"
-                  : isArabic ? "اكتب فكرتك، وXOVA هيبني الموقع" : "Describe your idea and XOVA will build it"}
+                  ? isArabic
+                    ? fileCount + " ملفات في المشروع"
+                    : fileCount + " project files"
+                  : isArabic
+                    ? "اكتب فكرتك، وXOVA هيبني الموقع"
+                    : "Describe your idea and XOVA will build it"}
               </p>
             </div>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
@@ -560,7 +653,9 @@ function XovaCoder() {
                       key={starter.en}
                       type="button"
                       disabled={busy}
-                      onClick={() => void submitPrompt(undefined, isArabic ? starter.ar : starter.prompt)}
+                      onClick={() =>
+                        void submitPrompt(undefined, isArabic ? starter.ar : starter.prompt)
+                      }
                       className="xv-coder-starter xv-focus flex items-center gap-3 rounded-xl border border-border/80 bg-background/65 px-3 py-3 text-start text-xs transition-colors hover:border-brand/35 hover:bg-brand/5 disabled:opacity-50"
                     >
                       <FileCode2 className="h-4 w-4 shrink-0 text-brand" />
@@ -573,11 +668,34 @@ function XovaCoder() {
             ) : (
               <div className="flex flex-col gap-4">
                 {activeProject.messages.map((line) => (
-                  <article key={line.id} className={"flex gap-2.5 " + (line.role === "user" ? "flex-row-reverse" : "flex-row")}>
-                    <span className={"grid h-8 w-8 shrink-0 place-items-center rounded-xl " + (line.role === "assistant" ? "bg-brand/12 text-brand" : "bg-subtle text-muted-foreground")}>
-                      {line.role === "assistant" ? <Code2 className="h-4 w-4" /> : <span className="text-[10px] font-bold">{isArabic ? "أنت" : "You"}</span>}
+                  <article
+                    key={line.id}
+                    className={
+                      "flex gap-2.5 " + (line.role === "user" ? "flex-row-reverse" : "flex-row")
+                    }
+                  >
+                    <span
+                      className={
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-xl " +
+                        (line.role === "assistant"
+                          ? "bg-brand/12 text-brand"
+                          : "bg-subtle text-muted-foreground")
+                      }
+                    >
+                      {line.role === "assistant" ? (
+                        <Code2 className="h-4 w-4" />
+                      ) : (
+                        <span className="text-[10px] font-bold">{isArabic ? "أنت" : "You"}</span>
+                      )}
                     </span>
-                    <div className={"max-w-[88%] rounded-2xl px-3.5 py-3 text-xs leading-6 " + (line.role === "user" ? "bg-brand text-brand-foreground" : "border border-border/70 bg-background/75 text-foreground")}>
+                    <div
+                      className={
+                        "max-w-[88%] rounded-2xl px-3.5 py-3 text-xs leading-6 " +
+                        (line.role === "user"
+                          ? "bg-brand text-brand-foreground"
+                          : "border border-border/70 bg-background/75 text-foreground")
+                      }
+                    >
                       {line.content}
                     </div>
                   </article>
@@ -585,20 +703,29 @@ function XovaCoder() {
                 {busy && (
                   <div className="flex items-center gap-2 rounded-xl border border-brand/20 bg-brand/5 px-3 py-3 text-xs text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin text-brand" />
-                    {isArabic ? "XOVA بيبني الموقع وبيجهز الملفات..." : "XOVA is building your website and preparing its files..."}
+                    {isArabic
+                      ? "XOVA بيبني الموقع وبيجهز الملفات..."
+                      : "XOVA is building your website and preparing its files..."}
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          <form onSubmit={(event) => void submitPrompt(event)} className="shrink-0 border-t border-border/70 p-3">
+          <form
+            onSubmit={(event) => void submitPrompt(event)}
+            className="shrink-0 border-t border-border/70 p-3"
+          >
             <textarea
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
               rows={3}
               maxLength={6000}
-              placeholder={isArabic ? "اوصف الموقع أو التعديل اللي عايزه بالتفصيل..." : "Describe the website or the change you want..."}
+              placeholder={
+                isArabic
+                  ? "اوصف الموقع أو التعديل اللي عايزه بالتفصيل..."
+                  : "Describe the website or the change you want..."
+              }
               className="xv-focus w-full resize-y rounded-xl border border-border bg-background/80 px-3.5 py-3 text-xs leading-6 outline-none placeholder:text-muted-foreground focus:border-brand/50"
             />
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -617,12 +744,23 @@ function XovaCoder() {
           </form>
         </section>
 
-        <section className={"xv-coder-preview flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/55 " + (mobileTab === "preview" ? "flex" : "hidden lg:flex")}>
+        <section
+          className={
+            "xv-coder-preview flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface/55 " +
+            (mobileTab === "preview" ? "flex" : "hidden lg:flex")
+          }
+        >
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/70 px-3 py-3 sm:px-4">
             <div className="me-auto flex min-w-0 items-center gap-2">
               <Eye className="h-4 w-4 shrink-0 text-brand" />
-              <span className="truncate text-xs font-bold">{isArabic ? "معاينة الموقع" : "Website preview"}</span>
-              {fileCount > 0 && <span className="rounded-full bg-brand/10 px-2 py-1 text-[10px] text-brand">{fileCount} {isArabic ? "ملفات" : "files"}</span>}
+              <span className="truncate text-xs font-bold">
+                {isArabic ? "معاينة الموقع" : "Website preview"}
+              </span>
+              {fileCount > 0 && (
+                <span className="rounded-full bg-brand/10 px-2 py-1 text-[10px] text-brand">
+                  {fileCount} {isArabic ? "ملفات" : "files"}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-1 rounded-xl border border-border bg-background/75 p-1">
               {previewOptions.map(({ id, label, Icon }) => (
@@ -632,7 +770,12 @@ function XovaCoder() {
                   onClick={() => setPreviewSize(id)}
                   aria-pressed={previewSize === id}
                   title={label}
-                  className={"xv-focus grid h-8 grid-cols-[auto_auto] place-items-center gap-1 rounded-lg px-2 text-[10px] " + (previewSize === id ? "bg-brand/12 text-brand" : "text-muted-foreground hover:bg-hover")}
+                  className={
+                    "xv-focus grid h-8 grid-cols-[auto_auto] place-items-center gap-1 rounded-lg px-2 text-[10px] " +
+                    (previewSize === id
+                      ? "bg-brand/12 text-brand"
+                      : "text-muted-foreground hover:bg-hover")
+                  }
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span className="hidden xl:inline">{label}</span>
@@ -654,9 +797,21 @@ function XovaCoder() {
           <div className="xv-coder-preview-stage flex min-h-0 flex-1 items-stretch justify-center overflow-auto p-2.5 sm:p-4">
             {previewHtml ? (
               <div
-                className={"xv-coder-device flex min-h-0 flex-1 flex-col overflow-hidden border border-border/80 bg-white shadow-xl " + (previewSize === "mobile" ? "is-mobile" : previewSize === "tablet" ? "is-tablet" : "is-desktop")}
+                className={
+                  "xv-coder-device flex min-h-0 flex-1 flex-col overflow-hidden border border-border/80 bg-white shadow-xl " +
+                  (previewSize === "mobile"
+                    ? "is-mobile"
+                    : previewSize === "tablet"
+                      ? "is-tablet"
+                      : "is-desktop")
+                }
                 style={{
-                  width: previewSize === "mobile" ? "390px" : previewSize === "tablet" ? "820px" : "100%",
+                  width:
+                    previewSize === "mobile"
+                      ? "390px"
+                      : previewSize === "tablet"
+                        ? "820px"
+                        : "100%",
                   maxWidth: "100%",
                 }}
               >
@@ -674,13 +829,19 @@ function XovaCoder() {
                 <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand">
                   <Laptop className="h-7 w-7" />
                 </div>
-                <h2 className="mt-4 text-sm font-bold">{isArabic ? "المعاينة هتظهر هنا" : "Your preview will appear here"}</h2>
+                <h2 className="mt-4 text-sm font-bold">
+                  {isArabic ? "المعاينة هتظهر هنا" : "Your preview will appear here"}
+                </h2>
                 <p className="mt-2 max-w-sm text-xs leading-6 text-muted-foreground">
-                  {isArabic ? "اكتب وصف الموقع في الناحية التانية واضغط نفّذ. هتشوف النتيجة هنا." : "Describe your website in the other panel and press Build. The result will show here."}
+                  {isArabic
+                    ? "اكتب وصف الموقع في الناحية التانية واضغط نفّذ. هتشوف النتيجة هنا."
+                    : "Describe your website in the other panel and press Build. The result will show here."}
                 </p>
                 <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/75 px-3 py-1.5 text-[10px] text-muted-foreground">
                   <FolderOpen className="h-3.5 w-3.5" />
-                  {isArabic ? "ملفات المشروع هتتجمع تلقائيًا" : "Project files are collected automatically"}
+                  {isArabic
+                    ? "ملفات المشروع هتتجمع تلقائيًا"
+                    : "Project files are collected automatically"}
                 </div>
               </div>
             )}
@@ -688,17 +849,33 @@ function XovaCoder() {
 
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2.5 sm:px-4">
             <div className="flex min-w-0 items-center gap-2 text-[10px] text-muted-foreground">
-              {fileCount > 0 ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <FileCode2 className="h-3.5 w-3.5" />}
-              <span>{fileCount > 0 ? (isArabic ? "المشروع جاهز للمعاينة والتصدير" : "Ready to preview and export") : (isArabic ? "لسه مفيش ملفات" : "No project files yet")}</span>
+              {fileCount > 0 ? (
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+              ) : (
+                <FileCode2 className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {fileCount > 0
+                  ? isArabic
+                    ? "المشروع جاهز للمعاينة والتصدير"
+                    : "Ready to preview and export"
+                  : isArabic
+                    ? "لسه مفيش ملفات"
+                    : "No project files yet"}
+              </span>
             </div>
             {fileCount > 0 && (
               <details className="xv-coder-file-list relative">
                 <summary className="xv-focus cursor-pointer list-none rounded-lg border border-border bg-background/75 px-3 py-1.5 text-[10px] text-muted-foreground hover:text-foreground">
-                  <FileText className="me-1.5 inline h-3.5 w-3.5" />{isArabic ? "ملفات المشروع" : "Project files"}
+                  <FileText className="me-1.5 inline h-3.5 w-3.5" />
+                  {isArabic ? "ملفات المشروع" : "Project files"}
                 </summary>
                 <div className="absolute bottom-full end-0 z-20 mb-2 max-h-52 w-64 overflow-y-auto rounded-xl border border-border bg-surface p-2 shadow-xl">
                   {activeProject?.files.map((file) => (
-                    <div key={file.path} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] text-muted-foreground">
+                    <div
+                      key={file.path}
+                      className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] text-muted-foreground"
+                    >
                       <FileCode2 className="h-3.5 w-3.5 shrink-0 text-brand" />
                       <span className="truncate">{file.path}</span>
                     </div>

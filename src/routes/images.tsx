@@ -236,23 +236,29 @@ function ImageStudio() {
     [busy, t],
   );
 
-  const download = useCallback(async (row: ImageRow) => {
-    try {
-      await downloadWatermarkedImage(row.image_url, `xova-${row.id}.png`);
-    } catch (caught) {
-      console.error("XOVA watermarked image download failed", caught);
-      toast.error(t("err.generic"));
-    }
-  }, [t]);
+  const download = useCallback(
+    async (row: ImageRow) => {
+      try {
+        await downloadWatermarkedImage(row.image_url, `xova-${row.id}.png`);
+      } catch (caught) {
+        console.error("XOVA watermarked image download failed", caught);
+        toast.error(t("err.generic"));
+      }
+    },
+    [t],
+  );
 
-  const copyPrompt = useCallback(async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t("studio.promptCopied"));
-    } catch {
-      toast.error(t("err.generic"));
-    }
-  }, [t]);
+  const copyPrompt = useCallback(
+    async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success(t("studio.promptCopied"));
+      } catch {
+        toast.error(t("err.generic"));
+      }
+    },
+    [t],
+  );
 
   const remove = useCallback(
     async (row: ImageRow) => {
@@ -283,8 +289,14 @@ function ImageStudio() {
   }
 
   return (
-    <main dir={dir} className="xv-studio-shell relative min-h-screen overflow-hidden bg-background text-foreground">
-      <div aria-hidden="true" className="xv-studio-glow pointer-events-none absolute inset-x-0 -top-40 h-96" />
+    <main
+      dir={dir}
+      className="xv-studio-shell relative min-h-screen overflow-hidden bg-background text-foreground"
+    >
+      <div
+        aria-hidden="true"
+        className="xv-studio-glow pointer-events-none absolute inset-x-0 -top-40 h-96"
+      />
       <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-8">
         <div className="flex items-center justify-between gap-3">
           <button
@@ -304,7 +316,6 @@ function ImageStudio() {
           <h1 className="xv-gradient-text text-3xl font-bold tracking-tight sm:text-4xl">
             {t("studio.title")}
           </h1>
-          
         </header>
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,0.95fr)]">
@@ -316,7 +327,9 @@ function ImageStudio() {
                 </span>
                 <div>
                   <h2 className="text-sm font-semibold">{t("studio.createTitle")}</h2>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{t("studio.createHint")}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {t("studio.createHint")}
+                  </p>
                 </div>
               </div>
               <span className="rounded-full border border-border/80 bg-surface/70 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
@@ -337,7 +350,9 @@ function ImageStudio() {
                 placeholder={t("composer.imagePlaceholder")}
                 className="xv-focus xv-studio-input min-h-32 w-full resize-y rounded-2xl border bg-surface px-4 py-3.5 text-sm leading-7 outline-none transition-colors placeholder:text-muted-foreground/75 focus:border-brand/55"
               />
-              <p className="text-[11px] leading-relaxed text-muted-foreground">{t("studio.promptTip")}</p>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {t("studio.promptTip")}
+              </p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -456,7 +471,10 @@ function ImageStudio() {
             </button>
 
             {error && (
-              <p role="status" className="rounded-xl border border-destructive/35 bg-destructive/10 px-3 py-2.5 text-xs text-destructive">
+              <p
+                role="status"
+                className="rounded-xl border border-destructive/35 bg-destructive/10 px-3 py-2.5 text-xs text-destructive"
+              >
                 {t(error)}
               </p>
             )}
@@ -466,7 +484,9 @@ function ImageStudio() {
             <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
               <div>
                 <h2 className="text-sm font-semibold">{t("studio.preview")}</h2>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{t("studio.previewHint")}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {t("studio.previewHint")}
+                </p>
               </div>
               {selectedImage && (
                 <button
@@ -502,7 +522,11 @@ function ImageStudio() {
                   <p className="text-xs leading-6 text-muted-foreground">{selectedImage.prompt}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[10px] text-muted-foreground">
-                      {selectedImage.aspect} · {t(`studio.quality.${selectedImage.quality === "premium" ? "premium" : "standard"}`)} · {new Date(selectedImage.created_at).toLocaleDateString()}
+                      {selectedImage.aspect} ·{" "}
+                      {t(
+                        `studio.quality.${selectedImage.quality === "premium" ? "premium" : "standard"}`,
+                      )}{" "}
+                      · {new Date(selectedImage.created_at).toLocaleDateString()}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -517,12 +541,16 @@ function ImageStudio() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void generate(
-                          selectedImage.prompt,
-                          (ASPECT_CLASS[selectedImage.aspect] ? selectedImage.aspect : "1:1") as Aspect,
-                          selectedImage.quality === "premium" ? "premium" : "standard",
-                          selectedImage.overlayText ?? "",
-                        )}
+                        onClick={() =>
+                          void generate(
+                            selectedImage.prompt,
+                            (ASPECT_CLASS[selectedImage.aspect]
+                              ? selectedImage.aspect
+                              : "1:1") as Aspect,
+                            selectedImage.quality === "premium" ? "premium" : "standard",
+                            selectedImage.overlayText ?? "",
+                          )
+                        }
                         className="xv-focus xv-studio-icon-button grid h-9 w-9 place-items-center rounded-xl border disabled:opacity-45"
                         aria-label={t("msg.regenerate")}
                         title={t("msg.regenerate")}
@@ -536,11 +564,19 @@ function ImageStudio() {
             ) : (
               <div className="flex min-h-[370px] flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center">
                 <span className="xv-studio-empty-mark grid h-20 w-20 place-items-center rounded-[1.8rem] border border-brand/20 bg-brand/10 text-brand">
-                  {busy ? <Loader2 className="h-8 w-8 animate-spin" /> : <ImageIcon className="h-8 w-8" />}
+                  {busy ? (
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  ) : (
+                    <ImageIcon className="h-8 w-8" />
+                  )}
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold">{busy ? t("studio.generating") : t("studio.previewEmptyTitle")}</h3>
-                  <p className="mt-1 max-w-xs text-xs leading-6 text-muted-foreground">{t("studio.previewEmptyBody")}</p>
+                  <h3 className="text-sm font-semibold">
+                    {busy ? t("studio.generating") : t("studio.previewEmptyTitle")}
+                  </h3>
+                  <p className="mt-1 max-w-xs text-xs leading-6 text-muted-foreground">
+                    {t("studio.previewEmptyBody")}
+                  </p>
                 </div>
               </div>
             )}
@@ -555,7 +591,9 @@ function ImageStudio() {
               </span>
               <div>
                 <h2 className="text-sm font-semibold">{t("studio.history")}</h2>
-                <p className="text-[11px] text-muted-foreground">{t("studio.historyCount").replace("{count}", String(images.length))}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {t("studio.historyCount").replace("{count}", String(images.length))}
+                </p>
               </div>
             </div>
             <span className="rounded-full border border-border/80 bg-surface/70 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
@@ -619,7 +657,9 @@ function ImageStudio() {
                     )}
                   </button>
                   <div className="flex min-w-0 items-center justify-between gap-1.5 p-2">
-                    <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">{row.prompt}</span>
+                    <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">
+                      {row.prompt}
+                    </span>
                     <div className="flex shrink-0 items-center gap-0.5">
                       <button
                         type="button"
@@ -648,7 +688,10 @@ function ImageStudio() {
         </section>
       </div>
 
-      <Dialog open={lightboxImage !== null} onOpenChange={(open) => !open && setLightboxImage(null)}>
+      <Dialog
+        open={lightboxImage !== null}
+        onOpenChange={(open) => !open && setLightboxImage(null)}
+      >
         <DialogContent className="xv-studio-lightbox w-[calc(100vw-1.5rem)] max-w-5xl overflow-hidden border p-3 sm:p-5">
           {lightboxImage && (
             <>
@@ -656,10 +699,16 @@ function ImageStudio() {
                 <DialogTitle className="text-sm">{t("studio.preview")}</DialogTitle>
               </DialogHeader>
               <div className="flex max-h-[72vh] items-center justify-center overflow-auto rounded-2xl bg-black/5 p-2 dark:bg-black/30">
-                <img src={lightboxImage.image_url} alt={lightboxImage.prompt} className="max-h-[68vh] max-w-full rounded-xl object-contain" />
+                <img
+                  src={lightboxImage.image_url}
+                  alt={lightboxImage.prompt}
+                  className="max-h-[68vh] max-w-full rounded-xl object-contain"
+                />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">{lightboxImage.prompt}</p>
+                <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
+                  {lightboxImage.prompt}
+                </p>
                 <button
                   type="button"
                   onClick={() => void download(lightboxImage)}
@@ -674,7 +723,10 @@ function ImageStudio() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader className="text-start">
             <AlertDialogTitle>{t("studio.confirmDelete")}</AlertDialogTitle>

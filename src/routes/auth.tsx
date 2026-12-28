@@ -98,10 +98,16 @@ function AuthPage() {
   const isArabic = dir === "rtl";
   const mascotState = busy ? "thinking" : focused || email || password ? "lit" : "idle";
   const greeting = busy
-    ? isArabic ? "ثواني بس… بجهّزلك كل حاجة." : "One moment… getting things ready."
+    ? isArabic
+      ? "ثواني بس… بجهّزلك كل حاجة."
+      : "One moment… getting things ready."
     : mode === "signup"
-      ? isArabic ? "أهلًا بيك! يلا نبدأ رحلتنا." : "Welcome aboard. Let’s get you started."
-      : isArabic ? "نورت XOVA! جاهز نكمل؟" : "Good to see you. Ready when you are.";
+      ? isArabic
+        ? "أهلًا بيك! يلا نبدأ رحلتنا."
+        : "Welcome aboard. Let’s get you started."
+      : isArabic
+        ? "نورت XOVA! جاهز نكمل؟"
+        : "Good to see you. Ready when you are.";
 
   return (
     <main className="xv-auth-page min-h-screen px-4 py-5 sm:px-6 lg:px-10" dir={dir}>
@@ -111,7 +117,15 @@ function AuthPage() {
           <button
             type="button"
             onClick={() => setAppearance({ theme: theme === "dark" ? "light" : "dark" })}
-            aria-label={theme === "dark" ? (isArabic ? "تفعيل الوضع النهاري" : "Switch to light mode") : (isArabic ? "تفعيل الوضع الليلي" : "Switch to dark mode")}
+            aria-label={
+              theme === "dark"
+                ? isArabic
+                  ? "تفعيل الوضع النهاري"
+                  : "Switch to light mode"
+                : isArabic
+                  ? "تفعيل الوضع الليلي"
+                  : "Switch to dark mode"
+            }
             className="xv-auth-theme-button inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface/80 text-muted-foreground transition hover:text-foreground"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -128,7 +142,19 @@ function AuthPage() {
                 {isArabic ? "مساحة عملك الذكية" : "YOUR INTELLIGENT WORKSPACE"}
               </span>
               <h1 className="mt-8 max-w-lg text-4xl font-semibold leading-[1.18] tracking-tight xl:text-5xl">
-                {isArabic ? <>كل أفكارك،<br /><span className="xv-auth-gradient">في مكان واحد.</span></> : <>Your ideas deserve<br /><span className="xv-auth-gradient">a smarter space.</span></>}
+                {isArabic ? (
+                  <>
+                    كل أفكارك،
+                    <br />
+                    <span className="xv-auth-gradient">في مكان واحد.</span>
+                  </>
+                ) : (
+                  <>
+                    Your ideas deserve
+                    <br />
+                    <span className="xv-auth-gradient">a smarter space.</span>
+                  </>
+                )}
               </h1>
               <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground xl:text-base">
                 {isArabic
@@ -142,7 +168,9 @@ function AuthPage() {
                 <Mascot state={mascotState} className="h-28 w-28" />
               </div>
               <div className="xv-auth-bubble mb-3 max-w-xs rounded-2xl rounded-bl-md border border-border bg-surface/90 px-4 py-3 shadow-lg">
-                <p className="text-sm font-medium leading-6" aria-live="polite">{greeting}</p>
+                <p className="text-sm font-medium leading-6" aria-live="polite">
+                  {greeting}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {isArabic ? "أنا هنا أساعدك." : "I’m here to help."}
                 </p>
@@ -161,8 +189,12 @@ function AuthPage() {
                   <Mascot state={mascotState} className="h-14 w-14" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold" aria-live="polite">{greeting}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{isArabic ? "أنا هنا أساعدك." : "I’m here to help."}</p>
+                  <p className="text-sm font-semibold" aria-live="polite">
+                    {greeting}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {isArabic ? "أنا هنا أساعدك." : "I’m here to help."}
+                  </p>
                 </div>
               </div>
 
@@ -244,7 +276,15 @@ function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((value) => !value)}
-                      aria-label={showPassword ? (isArabic ? "إخفاء كلمة المرور" : "Hide password") : (isArabic ? "إظهار كلمة المرور" : "Show password")}
+                      aria-label={
+                        showPassword
+                          ? isArabic
+                            ? "إخفاء كلمة المرور"
+                            : "Hide password"
+                          : isArabic
+                            ? "إظهار كلمة المرور"
+                            : "Show password"
+                      }
                       className={`xv-auth-eye absolute top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground hover:text-foreground ${isArabic ? "left-2" : "right-2"}`}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -257,8 +297,12 @@ function AuthPage() {
                   className="xv-auth-submit mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy
-                    ? (isArabic ? "لحظة واحدة..." : "Please wait...")
-                    : mode === "signup" ? t("auth.signUp") : t("auth.signIn")}
+                    ? isArabic
+                      ? "لحظة واحدة..."
+                      : "Please wait..."
+                    : mode === "signup"
+                      ? t("auth.signUp")
+                      : t("auth.signIn")}
                   {!busy && <ArrowRight className={`h-4 w-4 ${isArabic ? "rotate-180" : ""}`} />}
                 </button>
               </form>
@@ -281,7 +325,8 @@ function AuthPage() {
               </p>
             </div>
             <p className="mt-5 text-center text-xs text-muted-foreground">
-              © {new Date().getFullYear()} XOVA AI <span className="mx-1">·</span> {isArabic ? "من تطوير بجاد" : "by Begad"}
+              © {new Date().getFullYear()} XOVA AI <span className="mx-1">·</span>{" "}
+              {isArabic ? "من تطوير بجاد" : "by Begad"}
             </p>
           </section>
         </div>

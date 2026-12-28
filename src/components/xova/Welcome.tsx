@@ -145,7 +145,9 @@ export function Welcome({
               {lang === "ar" ? "اكتشف إمكانيات XOVA" : "Explore what XOVA can do"}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              {lang === "ar" ? "اختار الأداة المناسبة وابدأ على طول" : "Choose a tool and jump right in"}
+              {lang === "ar"
+                ? "اختار الأداة المناسبة وابدأ على طول"
+                : "Choose a tool and jump right in"}
             </p>
           </div>
           <span className="xv-home-tools-mark hidden h-10 w-10 place-items-center rounded-xl sm:grid">

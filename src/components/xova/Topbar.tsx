@@ -26,7 +26,10 @@ export function Topbar({
   const { t, dir } = useI18n();
 
   return (
-    <header dir={dir} className="xv-topbar xv-topbar-v2 relative z-10 flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+    <header
+      dir={dir}
+      className="xv-topbar xv-topbar-v2 relative z-10 flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4"
+    >
       <button
         type="button"
         onClick={onOpenDrawer}
@@ -48,7 +51,9 @@ export function Topbar({
         ) : (
           <span className="flex items-center">
             <XovaWordmark className="md:hidden" />
-            <span className="hidden text-[15px] font-semibold md:inline">{t("nav.conversation")}</span>
+            <span className="hidden text-[15px] font-semibold md:inline">
+              {t("nav.conversation")}
+            </span>
           </span>
         )}
       </div>

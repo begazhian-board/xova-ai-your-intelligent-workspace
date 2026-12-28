@@ -15,12 +15,7 @@ function Grad({ id }: { id: string }) {
 export function XovaMark({ className }: { className?: string }) {
   const id = useId();
   return (
-    <svg
-      viewBox="0 0 48 54"
-      role="img"
-      aria-label="X"
-      className={cn("h-7 w-7", className)}
-    >
+    <svg viewBox="0 0 48 54" role="img" aria-label="X" className={cn("h-7 w-7", className)}>
       <defs>
         <Grad id={id} />
       </defs>
