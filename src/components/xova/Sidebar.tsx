@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { XovaMark } from "./Logo";
+import { XovaGlyph } from "./XovaGlyph";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -109,7 +110,7 @@ export function Sidebar({
           title={t("nav.expand")}
           className="xv-sidebar-mini-button xv-focus"
         >
-          <PanelLeftOpen className="h-[17px] w-[17px]" />
+          <XovaGlyph name="panel" className="h-[17px] w-[17px]" />
         </button>
         <span className="xv-sidebar-mini-separator" />
         <button
@@ -119,7 +120,7 @@ export function Sidebar({
           title={t("nav.newChat")}
           className="xv-sidebar-mini-button xv-sidebar-mini-primary xv-focus"
         >
-          <Plus className="h-[18px] w-[18px]" />
+          <XovaGlyph name="new" className="h-[18px] w-[18px]" />
         </button>
         <Link
           to="/images"
@@ -127,7 +128,7 @@ export function Sidebar({
           title={t("nav.imageStudio")}
           className="xv-sidebar-mini-button xv-focus"
         >
-          <ImageIcon className="h-[17px] w-[17px]" />
+          <XovaGlyph name="image" className="h-[17px] w-[17px]" />
         </Link>
         <Link
           to="/coder"
@@ -135,7 +136,7 @@ export function Sidebar({
           title={t("nav.coder")}
           className="xv-sidebar-mini-button xv-focus"
         >
-          <Code2 className="h-[17px] w-[17px]" />
+          <XovaGlyph name="code" className="h-[17px] w-[17px]" />
         </Link>
         <button
           type="button"
@@ -144,7 +145,7 @@ export function Sidebar({
           title={t("nav.settings")}
           className="xv-sidebar-mini-button xv-focus mt-auto"
         >
-          <Settings className="h-[17px] w-[17px]" />
+          <XovaGlyph name="settings" className="h-[17px] w-[17px]" />
         </button>
       </nav>
     );
@@ -182,7 +183,7 @@ export function Sidebar({
             title={t("nav.collapse")}
             className="xv-sidebar-collapse-button xv-focus hidden md:grid"
           >
-            <PanelLeftClose className="h-4 w-4" />
+            <XovaGlyph name="panel" className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -190,7 +191,7 @@ export function Sidebar({
       <div className="xv-sidebar-v3-primary">
         <button type="button" onClick={onNewChat} className="xv-sidebar-v3-new-chat xv-focus">
           <span className="xv-sidebar-v3-new-icon">
-            <Plus className="h-[18px] w-[18px]" />
+            <XovaGlyph name="new" className="h-[18px] w-[18px]" />
           </span>
           <span className="flex-1 text-start">{t("nav.newChat")}</span>
         </button>
@@ -202,7 +203,7 @@ export function Sidebar({
             onClick={() => onCreateSpace("project")}
             className="xv-sidebar-v3-nav-link xv-focus min-w-0 flex-1 text-xs"
           >
-            <BriefcaseBusiness className="h-4 w-4 shrink-0" />
+            <XovaGlyph name="project" className="h-4 w-4 shrink-0" />
             <span className="truncate">{lang === "ar" ? "مشروع" : "Project"}</span>
           </button>
           <button
@@ -210,7 +211,7 @@ export function Sidebar({
             onClick={() => onCreateSpace("folder")}
             className="xv-sidebar-v3-nav-link xv-focus min-w-0 flex-1 text-xs"
           >
-            <FolderPlus className="h-4 w-4 shrink-0" />
+            <XovaGlyph name="folder-plus" className="h-4 w-4 shrink-0" />
             <span className="truncate">{lang === "ar" ? "مجلد" : "Folder"}</span>
           </button>
         </div>
@@ -220,9 +221,9 @@ export function Sidebar({
               <div key={space.id} className="group/space min-w-0 rounded-lg">
                 <div className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-hover">
                   {space.kind === "project" ? (
-                    <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" />
+                    <XovaGlyph name="project" className="h-3.5 w-3.5 shrink-0" />
                   ) : (
-                    <Folder className="h-3.5 w-3.5 shrink-0" />
+                    <XovaGlyph name="folder" className="h-3.5 w-3.5 shrink-0" />
                   )}
                   <span className="min-w-0 flex-1 truncate font-medium text-foreground">
                     {space.name}
@@ -299,7 +300,7 @@ export function Sidebar({
             onClick={() => onCloseDrawer?.()}
             className="xv-sidebar-v3-nav-link xv-focus"
           >
-            <ImageIcon className="h-[17px] w-[17px]" />
+            <XovaGlyph name="image" className="h-[17px] w-[17px]" />
             <span>{t("nav.imageStudio")}</span>
           </Link>
           <Link
@@ -307,17 +308,14 @@ export function Sidebar({
             onClick={() => onCloseDrawer?.()}
             className="xv-sidebar-v3-nav-link xv-focus"
           >
-            <Code2 className="h-[17px] w-[17px]" />
+            <XovaGlyph name="code" className="h-[17px] w-[17px]" />
             <span>{t("nav.coder")}</span>
           </Link>
         </div>
       </div>
 
       <div className="xv-sidebar-v3-search-wrap">
-        <Search
-          className="xv-sidebar-search-icon pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
-          aria-hidden="true"
-        />
+        <XovaGlyph name="search" className="xv-sidebar-search-icon pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -456,7 +454,7 @@ export function Sidebar({
         ) : (
           <div className="xv-sidebar-v3-empty-state">
             <span className="xv-sidebar-v3-empty-icon">
-              <MessageSquare className="h-5 w-5" />
+              <XovaGlyph name="chat" className="h-5 w-5" />
             </span>
             <p>{t("empty.noMessages")}</p>
             <span>
@@ -470,7 +468,7 @@ export function Sidebar({
 
       <div className="xv-sidebar-v3-footer">
         <button type="button" onClick={onOpenSettings} className="xv-sidebar-v3-settings xv-focus">
-          <Settings className="h-[17px] w-[17px]" />
+          <XovaGlyph name="settings" className="h-[17px] w-[17px]" />
           <span>{t("nav.settings")}</span>
         </button>
 
