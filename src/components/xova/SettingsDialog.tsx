@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Mail, MessageCircle, Settings2 } from "lucide-react";
+import { XovaGlyph } from "./XovaGlyph";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -208,7 +208,7 @@ export function SettingsDialog({
         <DialogHeader className="xv-settings-header border-b border-border/70 px-5 py-4 text-start sm:px-6">
           <DialogTitle className="flex items-center gap-3 text-base font-bold">
             <span className="xv-settings-title-icon grid h-10 w-10 place-items-center rounded-xl">
-              <Settings2 className="h-5 w-5" />
+              <XovaGlyph name="settings" className="h-5 w-5" />
             </span>
             {t("settings.title")}
           </DialogTitle>
@@ -508,7 +508,7 @@ export function SettingsDialog({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <article className="xv-settings-contact-card flex min-w-0 items-center gap-3 rounded-2xl border p-4">
                     <span className="xv-settings-contact-icon is-whatsapp grid h-12 w-12 shrink-0 place-items-center rounded-xl">
-                      <MessageCircle className="h-6 w-6" />
+                      <XovaGlyph name="chat" className="h-6 w-6" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold">WhatsApp</span>
@@ -523,7 +523,7 @@ export function SettingsDialog({
 
                   <article className="xv-settings-contact-card flex min-w-0 items-center gap-3 rounded-2xl border p-4">
                     <span className="xv-settings-contact-icon is-email grid h-12 w-12 shrink-0 place-items-center rounded-xl">
-                      <Mail className="h-6 w-6" />
+                      <XovaGlyph name="mail" className="h-6 w-6" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold">Gmail</span>
