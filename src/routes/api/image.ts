@@ -358,6 +358,12 @@ export const Route = createFileRoute("/api/image")({
             .createSignedUrl(path, SIGNED_URL_TTL);
           if (signError || !signed?.signedUrl) {
             console.error("XOVA image sign", signError?.message);
+            const { error: cleanupError } = await supabaseAdmin.storage
+              .from("xova-images")
+              .remove([path]);
+            if (cleanupError) {
+              console.error("XOVA unsigned image cleanup failed", cleanupError.message);
+            }
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
@@ -375,6 +381,12 @@ export const Route = createFileRoute("/api/image")({
             .single();
           if (insertError) {
             console.error("XOVA image record", insertError.message);
+            const { error: cleanupError } = await supabaseAdmin.storage
+              .from("xova-images")
+              .remove([path]);
+            if (cleanupError) {
+              console.error("XOVA unrecorded image cleanup failed", cleanupError.message);
+            }
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
