@@ -50,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parseChartSpec(source: string): ChartSpec | null {
+function parseChartSpec(source: string, fallbackTitle: string): ChartSpec | null {
   try {
     const raw: unknown = JSON.parse(source);
     if (!isRecord(raw)) return null;
@@ -58,7 +58,7 @@ function parseChartSpec(source: string): ChartSpec | null {
     // Accept both XOVA's native schema and the common chart schema emitted by AI models.
     const rawType = raw["type"] ?? raw["chartType"];
     const type = rawType === "pie" ? "pie" : rawType;
-    const title = raw["title"] ?? raw["name"] ?? (dir === "rtl" ? "الرسم البياني" : "Chart");
+    const title = raw["title"] ?? raw["name"] ?? fallbackTitle;
     const xKey = raw["xKey"] ?? raw["xAxisKey"] ?? "x";
     const rawSeries = raw["series"];
     const rawData = raw["data"];
@@ -154,7 +154,7 @@ const chartTypeLabels: Record<ChartKind, { ar: string; en: string }> = {
 export function ChartBlock({ code }: { code: string }) {
   const chartId = useId().replace(/:/g, "");
   const { dir } = useI18n();
-  const spec = parseChartSpec(code);
+  const spec = parseChartSpec(code, dir === "rtl" ? "الرسم البياني" : "Chart");
 
   if (!spec) {
     return (
