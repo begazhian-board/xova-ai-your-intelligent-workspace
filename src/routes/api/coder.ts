@@ -74,7 +74,10 @@ async function fetchProviderWithRetry(
       return { response, attempts: attempt };
     }
 
-    const detail = await response.clone().text().catch(() => "");
+    const detail = await response
+      .clone()
+      .text()
+      .catch(() => "");
     // A daily allocation limit will not recover through an automatic retry.
     if (/3036|daily free allocation|used up your daily/i.test(detail)) {
       return { response, attempts: attempt };
@@ -467,7 +470,9 @@ export const Route = createFileRoute("/api/coder")({
             if (stageOneFiles) {
               const stageTwoPrompt =
                 "SECOND STAGE — refine the website created in the first stage.\n" +
-                "Original user request:\n" + prompt + "\n\n" +
+                "Original user request:\n" +
+                prompt +
+                "\n\n" +
                 "Improve completeness, responsive behavior, accessibility, visual consistency, " +
                 "and working interactions. Preserve all existing working features. " +
                 "Return ONLY files that need changes, with complete final contents. " +
