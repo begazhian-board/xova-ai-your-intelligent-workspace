@@ -216,13 +216,28 @@ export function Composer({
       return;
     }
     if (busy || imageMode) return;
-    if (listening) stopRecognition();
 
+    const speechWindow = window as typeof window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    if (!(speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition)) {
+      toast.error(t("err.voiceUnsupported"));
+      return;
+    }
+    if (!("speechSynthesis" in window)) {
+      toast.error(t("err.speechUnsupported"));
+      return;
+    }
+
+    if (listening) stopRecognition();
     lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
     wasBusyRef.current = false;
     voiceConversationRef.current = true;
     setVoiceConversation(true);
-    if (!("speechSynthesis" in window)) toast.error(t("err.speechUnsupported"));
+    // Start from the click handler so the browser can request microphone permission
+    // while the user gesture is still active.
+    startRecognition(true);
   };
 
   useEffect(() => {
