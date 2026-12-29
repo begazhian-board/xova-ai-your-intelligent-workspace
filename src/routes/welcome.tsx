@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, BrainCircuit, Code2, FileText, Globe2,
-  Image as ImageIcon, MessageSquareText, Search, Settings2, Sparkles,
+  Image as ImageIcon, MessageSquareText, Search, Settings2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -142,9 +142,6 @@ function WelcomePage() {
         </section>
 
         <section className="xv-welcome-closing mb-10 rounded-3xl border border-border px-6 py-9 text-center sm:px-10 sm:py-12">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
-            <Sparkles className="h-6 w-6" strokeWidth={1.8}/>
-          </div>
           <h2 className="text-2xl font-bold sm:text-3xl">
             {ar ? "ابدأ فكرتك مع XOVA" : "Bring your next idea to XOVA"}
           </h2>
