@@ -77,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/welcome': typeof WelcomeRoute
   '/welcome': typeof WelcomeRoute
+  '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/api/chat': typeof ApiChatRoute
@@ -88,6 +89,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/api/chat': typeof ApiChatRoute
@@ -100,6 +102,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/api/chat': typeof ApiChatRoute
@@ -148,6 +151,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  WelcomeRoute: typeof WelcomeRoute
   CoderRoute: typeof CoderRoute
   ImagesRoute: typeof ImagesRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -171,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/coder': {
@@ -228,6 +239,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  WelcomeRoute: WelcomeRoute,
   CoderRoute: CoderRoute,
   ImagesRoute: ImagesRoute,
   ApiChatRoute: ApiChatRoute,
