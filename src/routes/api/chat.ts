@@ -4,6 +4,7 @@ import { buildSystemPrompt } from "@/lib/xova-prompt.server";
 import { aiProviderErrorCode, getAIProviderConfig } from "@/lib/ai-provider.server";
 import { searchNoticeCode } from "@/lib/chat-contract";
 import type { AIProviderConfig } from "@/lib/ai-provider.server";
+import { z } from "zod";
 import type { ModeId } from "@/lib/xova";
 
 interface WireAttachment {
@@ -404,17 +405,46 @@ export const Route = createFileRoute("/api/chat")({
           return Response.json({ error: "err.aiConfig" }, { status: 503 });
         }
 
-        let body: WireBody;
+        const bodySchema = z.object({
+          messages: z.array(
+            z.object({
+              role: z.enum(["user", "assistant"]),
+              content: z.string().max(120_000),
+              attachments: z
+                .array(
+                  z.object({
+                    name: z.string().min(1).max(255),
+                    mime: z.string().max(150),
+                    kind: z.enum(["image", "text", "data", "unsupported"]),
+                    dataUrl: z.string().max(11_500_000).optional(),
+                    text: z.string().max(120_000).optional(),
+                  }),
+                )
+                .max(8)
+                .optional(),
+            }),
+          ).min(1).max(100),
+          mode: z.enum(["instant", "reasoning", "research", "vision", "coding", "engineering"]).optional(),
+          personality: z.string().max(40).optional(),
+          customPersonality: z.string().max(2_000).nullable().optional(),
+          responseStyle: z.enum(["concise", "balanced", "detailed"]).optional(),
+          language: z.enum(["en", "ar"]).optional(),
+          preferredName: z.string().max(48).nullable().optional(),
+        });
+
+        let rawBody: unknown;
         try {
-          body = (await request.json()) as WireBody;
+          rawBody = await request.json();
         } catch {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
 
-        const messages = Array.isArray(body.messages) ? body.messages.slice(-30) : [];
-        if (messages.length === 0) {
+        const parsedBody = bodySchema.safeParse(rawBody);
+        if (!parsedBody.success) {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
+        const body: WireBody = parsedBody.data;
+        const messages = body.messages.slice(-30);
 
         const mode: ModeId = body.mode ?? "instant";
         const local = new AbortController();
