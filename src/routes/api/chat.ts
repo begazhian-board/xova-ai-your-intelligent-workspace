@@ -435,7 +435,7 @@ export const Route = createFileRoute("/api/chat")({
           responseStyle: z.enum(["concise", "balanced", "detailed"]).optional(),
           language: z.enum(["en", "ar"]).optional(),
           preferredName: z.string().max(48).nullable().optional(),
-        });;
+        });
 
         let rawBody: unknown;
         try {
