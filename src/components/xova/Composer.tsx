@@ -402,6 +402,26 @@ export function Composer({
   };
 
   return (
+    {voiceConversation ? (
+      <section className="xv-voice-room fixed inset-0 z-[100] flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden px-5 py-7 sm:py-10" dir={dir} aria-label={t("composer.voiceChatStop")}>
+        <div className="flex w-full max-w-5xl items-center justify-between">
+          <span className="text-sm font-semibold tracking-wide text-slate-700 dark:text-slate-200">XOVA</span>
+          <button type="button" onClick={toggleVoiceConversation} aria-label={t("composer.voiceChatStop")} title={t("composer.voiceChatStop")} className="xv-voice-close grid h-10 w-10 place-items-center rounded-full"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="flex w-full flex-1 flex-col items-center justify-center gap-9 py-8">
+          <div className={cn("xv-voice-orb", listening && "is-listening", speakingReply && "is-speaking", busy && "is-thinking")} role="img" aria-label={speakingReply ? t("state.speaking") : busy ? t("state.voiceThinking") : t("state.listening")}>
+            <span className="xv-voice-orb-core" /><span className="xv-voice-orb-ring xv-voice-orb-ring-one" /><span className="xv-voice-orb-ring xv-voice-orb-ring-two" />
+          </div>
+          <div className="text-center" aria-live="polite">
+            <p className="text-xl font-semibold tracking-tight text-slate-800 dark:text-white sm:text-2xl">{speakingReply ? t("state.speaking") : busy ? t("state.voiceThinking") : listening ? t("state.listening") : t("state.voiceReady")}</p>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{lang === "ar" ? "اتكلم، وكسوفا هيسمعك ويرد عليك صوتيًا" : "Speak naturally. XOVA will listen and reply aloud."}</p>
+          </div>
+        </div>
+        <div className="flex w-full max-w-5xl items-center justify-center pb-2">
+          <button type="button" onClick={toggleVoiceConversation} className="xv-voice-end inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"><X className="h-4 w-4" />{t("composer.voiceChatStop")}</button>
+        </div>
+      </section>
+    ) : (
     <div className="xv-composer-wrap px-4 pb-4 sm:px-6 sm:pb-5 xl:px-8">
       <div className="mx-auto w-full max-w-3xl">
         <div
@@ -611,5 +631,6 @@ export function Composer({
         </p>
       </div>
     </div>
+    )}
   );
 }
