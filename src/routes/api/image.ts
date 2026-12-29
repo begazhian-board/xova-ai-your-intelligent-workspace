@@ -120,16 +120,19 @@ export const Route = createFileRoute("/api/image")({
             return Response.json({ error: "err.imageOverlaySave" }, { status: 404 });
           }
 
-          const finalStoragePath = imageRow.storage_path.replace(/\.[^.]+$/, ".png");
+          // Write the composite to a new object first. Never overwrite or delete the
+          // currently referenced image until the database points at the replacement.
+          const basePath = imageRow.storage_path.replace(/\.[^.]+$/, "");
+          const finalStoragePath = `${basePath}-overlay-${crypto.randomUUID()}.png`;
           const { error: uploadError } = await supabaseAdmin.storage
             .from("xova-images")
             .upload(finalStoragePath, compositeBytes, {
               contentType: "image/png",
-              upsert: true,
+              upsert: false,
               cacheControl: "0",
             });
           if (uploadError) {
-            console.error("XOVA text overlay save failed", uploadError.message);
+            console.error("XOVA text overlay upload failed", uploadError.message);
             return Response.json({ error: "err.imageOverlaySave" }, { status: 502 });
           }
 
@@ -137,17 +140,28 @@ export const Route = createFileRoute("/api/image")({
             .from("xova-images")
             .createSignedUrl(finalStoragePath, SIGNED_URL_TTL);
           if (signError || !signed?.signedUrl) {
+            await supabaseAdmin.storage.from("xova-images").remove([finalStoragePath]);
             return Response.json({ error: "err.imageOverlaySave" }, { status: 502 });
           }
 
-          await supabaseAdmin
+          const { error: updateError } = await supabaseAdmin
             .from("generated_images")
             .update({ storage_path: finalStoragePath, image_url: signed.signedUrl })
             .eq("id", imageId)
             .eq("user_id", user.id);
+          if (updateError) {
+            console.error("XOVA text overlay database update failed", updateError.message);
+            await supabaseAdmin.storage.from("xova-images").remove([finalStoragePath]);
+            return Response.json({ error: "err.imageOverlaySave" }, { status: 502 });
+          }
 
-          if (finalStoragePath !== imageRow.storage_path) {
-            await supabaseAdmin.storage.from("xova-images").remove([imageRow.storage_path]);
+          // The database now references the replacement, so the old object can be
+          // cleaned up safely. A cleanup failure must not invalidate the saved image.
+          const { error: cleanupError } = await supabaseAdmin.storage
+            .from("xova-images")
+            .remove([imageRow.storage_path]);
+          if (cleanupError) {
+            console.error("XOVA old image cleanup failed", cleanupError.message);
           }
 
           return Response.json({ image: signed.signedUrl });
