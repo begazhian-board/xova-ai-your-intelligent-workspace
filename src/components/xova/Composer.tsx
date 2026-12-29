@@ -642,16 +642,17 @@ export function Composer({
                 onClick={toggleVoiceConversation}
                 disabled={imageMode || (busy && !voiceConversation)}
                 className={cn(
-                  "xv-focus grid h-9 w-9 place-items-center rounded-xl border transition-all disabled:cursor-not-allowed disabled:opacity-35",
+                  "xv-focus inline-flex h-9 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-35",
                   voiceConversation
                     ? "border-brand/40 bg-brand-soft text-brand shadow-[0_0_0_3px_hsl(var(--brand)/0.08)]"
-                    : "border-border bg-elevated text-muted-foreground hover:border-brand/40 hover:bg-hover hover:text-foreground",
+                    : "border-border bg-elevated text-foreground hover:border-brand/40 hover:bg-hover",
                 )}
               >
                 <XovaGlyph
                   name="voice"
-                  className={cn("h-4 w-4", voiceConversation && listening && "animate-pulse")}
+                  className={cn("h-4 w-4 shrink-0", voiceConversation && listening && "animate-pulse")}
                 />
+                <span>{lang === "ar" ? "محادثة صوتية" : "Voice chat"}</span>
               </button>
 
               {busy ? (
