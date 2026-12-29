@@ -85,9 +85,10 @@ async function fetchProviderWithRetry(
 
     lastResponse = response;
     const retryAfter = Number(response.headers.get("retry-after"));
-    const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
-      ? Math.min(5_000, retryAfter * 1_000)
-      : attempt * 1_500;
+    const delayMs =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(5_000, retryAfter * 1_000)
+        : attempt * 1_500;
 
     await new Promise<void>((resolve, reject) => {
       if (signal.aborted) {
