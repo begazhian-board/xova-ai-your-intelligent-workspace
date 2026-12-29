@@ -119,13 +119,14 @@ function ImageStudio() {
     if (!user) return;
     let active = true;
     setLoading(true);
-    supabase
-      .from("generated_images")
-      .select("id, prompt, aspect, quality, storage_path, image_url, created_at")
-      .order("created_at", { ascending: false })
-      .then(({ data, error: dbError }) => {
+    const loadImages = async () => {
+      try {
+        const { data, error: dbError } = await supabase
+          .from("generated_images")
+          .select("id, prompt, aspect, quality, storage_path, image_url, created_at")
+          .order("created_at", { ascending: false });
         if (!active) return;
-        if (dbError) setError("err.generic");
+        if (dbError) throw dbError;
         const rows = ((data as ImageRow[] | null) ?? []).map((row) => {
           const markerIndex = row.prompt.indexOf(OVERLAY_MARKER);
           if (markerIndex < 0) return row;
@@ -137,8 +138,15 @@ function ImageStudio() {
         });
         setImages(rows);
         setSelectedImage((current) => current ?? rows[0] ?? null);
-        setLoading(false);
-      });
+        setError(null);
+      } catch (loadError) {
+        console.error("XOVA image history load failed", loadError);
+        if (active) setError("err.generic");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void loadImages();
     return () => {
       active = false;
     };
@@ -208,7 +216,7 @@ function ImageStudio() {
           ...(cleanOverlay ? { overlayText: cleanOverlay } : {}),
           aspect: useAspect,
           quality: effectiveQuality,
-          storage_path: "",
+          storage_path: json.storagePath ?? "",
           image_url: finalImageUrl,
           created_at: json.createdAt ?? new Date().toISOString(),
         };
@@ -251,15 +259,27 @@ function ImageStudio() {
 
   const remove = useCallback(
     async (row: ImageRow) => {
+      const { error: dbError } = await supabase
+        .from("generated_images")
+        .delete()
+        .eq("id", row.id);
+      if (dbError) {
+        console.error("XOVA image record delete failed", dbError.message);
+        toast.error(t("err.generic"));
+        return;
+      }
       setImages((current) => current.filter((item) => item.id !== row.id));
       setSelectedImage((current) => (current?.id === row.id ? null : current));
       setLightboxImage((current) => (current?.id === row.id ? null : current));
       if (row.storage_path) {
-        await supabase.storage.from("xova-images").remove([row.storage_path]);
+        const { error: storageError } = await supabase.storage
+          .from("xova-images")
+          .remove([row.storage_path]);
+        if (storageError) {
+          console.error("XOVA image storage cleanup failed", storageError.message);
+        }
       }
-      const { error: dbError } = await supabase.from("generated_images").delete().eq("id", row.id);
-      if (dbError) toast.error(t("err.generic"));
-      else toast.success(t("studio.deleted"));
+      toast.success(t("studio.deleted"));
     },
     [t],
   );
