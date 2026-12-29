@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileText, Image as ImageIcon, Loader2, Table2, X } from "lucide-react";
+import { FileText, Image as ImageIcon, Loader2, Mic, MicOff, Table2, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ModeSelector } from "./ModeSelector";
 import { XovaGlyph } from "./XovaGlyph";
@@ -86,6 +86,7 @@ export function Composer({
   const [voicePickerOpen, setVoicePickerOpen] = useState(false);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState("");
+  const [voiceMuted, setVoiceMuted] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -100,11 +101,15 @@ export function Composer({
 
   useEffect(() => {
     if (!("speechSynthesis" in window)) return;
-    const loadVoices = () => setAvailableVoices(window.speechSynthesis.getVoices());
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      setAvailableVoices(voices);
+      setSelectedVoiceURI((current) => current || voices.find((voice) => voice.lang.toLowerCase().startsWith(lang))?.voiceURI || voices[0]?.voiceURI || "");
+    };
     loadVoices();
     window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
     return () => window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     statusRef.current = status;
@@ -128,7 +133,7 @@ export function Composer({
   const startRecognition = useCallback(
     (conversationMode: boolean) => {
       if (recognitionRef.current) return;
-      if (conversationMode && (!voiceConversationRef.current || statusRef.current !== "idle")) {
+      if (conversationMode && (!voiceConversationRef.current || voiceMuted || statusRef.current !== "idle")) {
         return;
       }
 
@@ -206,7 +211,7 @@ export function Composer({
         toast.error(t("err.generic"));
       }
     },
-    [lang, onSend, t],
+    [lang, onSend, t, voiceMuted],
   );
 
   const toggleVoice = () => {
@@ -228,10 +233,6 @@ export function Composer({
       return;
     }
     if (busy || imageMode) return;
-    if (!selectedVoiceURI) {
-      setVoicePickerOpen(true);
-      return;
-    }
 
     const speechWindow = window as typeof window & {
       SpeechRecognition?: SpeechRecognitionConstructor;
@@ -243,6 +244,10 @@ export function Composer({
     }
     if (!("speechSynthesis" in window)) {
       toast.error(t("err.speechUnsupported"));
+      return;
+    }
+    if (!selectedVoiceURI) {
+      setVoicePickerOpen(true);
       return;
     }
 
@@ -258,6 +263,11 @@ export function Composer({
 
   useEffect(() => {
     if (!voiceConversation) return;
+
+    if (voiceMuted) {
+      stopRecognition();
+      return;
+    }
 
     if (status !== "idle") {
       wasBusyRef.current = true;
@@ -320,6 +330,7 @@ export function Composer({
     status,
     stopRecognition,
     voiceConversation,
+    voiceMuted,
   ]);
 
   useEffect(
@@ -453,9 +464,12 @@ export function Composer({
               <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-4 text-center text-sm text-white/70">{lang === "ar" ? "مفيش أصوات مناسبة متاحة على الجهاز. هنستخدم الصوت الافتراضي." : "No matching voices are available on this device. The default voice will be used."}</p>
             )}
           </div>
-          <div className="mt-6 flex gap-3">
-            <button type="button" onClick={() => setVoicePickerOpen(false)} className="flex-1 rounded-full border border-white/15 px-4 py-3 text-sm font-semibold text-white/75">{lang === "ar" ? "إلغاء" : "Cancel"}</button>
-            <button type="button" onClick={() => { setVoicePickerOpen(false); voiceConversationRef.current = true; setVoiceConversation(true); lastSpokenResponseIdRef.current = assistantResponse?.id ?? null; wasBusyRef.current = false; startRecognition(true); }} className="flex-1 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-950">{lang === "ar" ? "ابدأ المحادثة" : "Start conversation"}</button>
+          <div className="mt-4 flex gap-3">
+            <button type="button" disabled={!selectedVoiceURI} onClick={() => { const voice = availableVoices.find((item) => item.voiceURI === selectedVoiceURI); const sample = new SpeechSynthesisUtterance(lang === "ar" ? "أهلاً، أنا كسوفا. جاهز أسمعك وأرد عليك." : "Hello, I am XOVA. I am ready to listen and reply."); if (voice) sample.voice = voice; sample.lang = lang === "ar" ? "ar-EG" : "en-US"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(sample); }} className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm font-semibold text-white/85 disabled:opacity-40"><Volume2 className="h-4 w-4" />{lang === "ar" ? "تجربة الصوت" : "Preview voice"}</button>
+          </div>
+          <div className="mt-3 flex gap-3">
+            <button type="button" onClick={() => { window.speechSynthesis.cancel(); setVoicePickerOpen(false); }} className="flex-1 rounded-full border border-white/15 px-4 py-3 text-sm font-semibold text-white/75">{lang === "ar" ? "إلغاء" : "Cancel"}</button>
+            <button type="button" onClick={() => { window.speechSynthesis.cancel(); setVoicePickerOpen(false); setVoiceMuted(false); voiceConversationRef.current = true; setVoiceConversation(true); lastSpokenResponseIdRef.current = assistantResponse?.id ?? null; wasBusyRef.current = false; startRecognition(true); }} className="flex-1 rounded-full bg-white px-4 py-3 text-sm font-semibold text-slate-950">{lang === "ar" ? "ابدأ المحادثة" : "Start conversation"}</button>
           </div>
         </div>
       </section>
@@ -474,7 +488,8 @@ export function Composer({
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{lang === "ar" ? "اتكلم، وكسوفا هيسمعك ويرد عليك صوتيًا" : "Speak naturally. XOVA will listen and reply aloud."}</p>
           </div>
         </div>
-        <div className="flex w-full max-w-5xl items-center justify-center pb-2">
+        <div className="flex w-full max-w-5xl items-center justify-center gap-4 pb-2">
+          <button type="button" aria-label={voiceMuted ? (lang === "ar" ? "تشغيل المايك" : "Unmute microphone") : (lang === "ar" ? "كتم المايك" : "Mute microphone")} onClick={() => { setVoiceMuted((muted) => { const next = !muted; if (next) stopRecognition(); else startRecognition(true); return next; }); }} className="xv-voice-close grid h-12 w-12 place-items-center rounded-full">{voiceMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</button>
           <button type="button" onClick={toggleVoiceConversation} className="xv-voice-end inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"><X className="h-4 w-4" />{t("composer.voiceChatStop")}</button>
         </div>
       </section>
