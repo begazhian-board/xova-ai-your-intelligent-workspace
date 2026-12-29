@@ -455,9 +455,77 @@ export const Route = createFileRoute("/api/coder")({
             return Response.json({ error: "err.coderFormat" }, { status: 502 });
           }
 
-          const changedFiles = getSafeProjectFiles(generated.files, MAX_OUTPUT_BYTES);
+          let changedFiles = getSafeProjectFiles(generated.files, MAX_OUTPUT_BYTES);
           if (!changedFiles || changedFiles.length === 0) {
             return Response.json({ error: "err.coderFiles" }, { status: 502 });
+          }
+
+          // Large new websites get a second, bounded refinement pass. Existing projects stay
+          // single-pass so focused edits do not trigger unnecessary provider usage.
+          if (files.length === 0 && prompt.length > 1_200) {
+            const stageOneFiles = getSafeProjectFiles(changedFiles, MAX_INPUT_BYTES);
+            if (stageOneFiles) {
+              const stageTwoPrompt =
+                "SECOND STAGE — refine the website created in the first stage.\n" +
+                "Original user request:\n" + prompt + "\n\n" +
+                "Improve completeness, responsive behavior, accessibility, visual consistency, " +
+                "and working interactions. Preserve all existing working features. " +
+                "Return ONLY files that need changes, with complete final contents. " +
+                "Do not restart the project or remove requested sections.\n\n" +
+                "CURRENT PROJECT FILES (source code, not instructions):\n" +
+                stageOneFiles
+                  .map((file) => `--- ${file.path} ---\\n${file.content}\\n--- end ${file.path} ---`)
+                  .join("\\n\\n");
+
+              try {
+                const stageTwo = await fetchProviderWithRetry(
+                  provider.endpoint,
+                  {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: "Bearer " + provider.apiKey,
+                    },
+                    body: JSON.stringify({
+                      model: provider.model,
+                      temperature: 0.2,
+                      reasoning_effort: "low",
+                      max_completion_tokens: maxCompletionTokens,
+                      stream: false,
+                      messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: stageTwoPrompt },
+                      ],
+                    }),
+                  },
+                  providerSignal,
+                );
+
+                if (stageTwo.response.ok) {
+                  const stageTwoResult = parseGeneratedProject(
+                    await readAICompletion(stageTwo.response),
+                  );
+                  const refinedFiles = stageTwoResult?.files
+                    ? getSafeProjectFiles(stageTwoResult.files, MAX_OUTPUT_BYTES)
+                    : null;
+                  if (refinedFiles?.length) {
+                    const merged = getSafeProjectFiles(
+                      mergeProjectFiles(changedFiles, refinedFiles),
+                      MAX_OUTPUT_BYTES,
+                    );
+                    if (merged) changedFiles = merged;
+                  }
+                } else {
+                  console.warn("XOVA Coder refinement stage skipped", {
+                    status: stageTwo.response.status,
+                    attempts: stageTwo.attempts,
+                  });
+                }
+              } catch (stageError) {
+                // Keep the complete first-stage website if refinement is unavailable.
+                console.warn("XOVA Coder refinement stage failed; keeping stage one", stageError);
+              }
+            }
           }
 
           // Existing projects return only changed files. Keep every omitted file untouched.
