@@ -249,10 +249,12 @@ export function Composer({
       return;
     }
     // Unlock mobile browsers' speech engine during the user's tap.
-    const speechUnlock = new SpeechSynthesisUtterance(" ");
-    speechUnlock.volume = 0;
+    const speechUnlock = new SpeechSynthesisUtterance("جاهز");
+    speechUnlock.volume = 0.01;
+    speechUnlock.rate = 1.2;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(speechUnlock);
+    window.speechSynthesis.resume();
 
     if (listening) stopRecognition();
     lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
@@ -305,12 +307,35 @@ export function Composer({
       const preferredVoice = availableVoices.find((voice) => voice.voiceURI === selectedVoiceURI)
         ?? availableVoices.find((voice) => voice.lang.toLowerCase().startsWith(lang));
       if (preferredVoice) utterance.voice = preferredVoice;
-      utterance.onend = () => setSpeakingReply(false);
-      utterance.onerror = () => setSpeakingReply(false);
+      utterance.onstart = () => setSpeakingReply(true);
+      utterance.onend = () => {
+        setSpeakingReply(false);
+        if (voiceConversationRef.current && !voiceMutedRef.current) {
+          window.setTimeout(() => startRecognition(true), 250);
+        }
+      };
+      utterance.onerror = (event) => {
+        setSpeakingReply(false);
+        console.warn("[XOVA voice] Speech synthesis failed:", event.error);
+        toast.error(lang === "ar" ? "تعذر تشغيل الصوت على الجهاز. جرّب زر اختبار الصوت أو راجع صوت الجهاز." : "Audio playback failed. Try the voice test or check device audio.");
+        if (voiceConversationRef.current && !voiceMutedRef.current) {
+          window.setTimeout(() => startRecognition(true), 350);
+        }
+      };
 
+      // Mobile browsers can leave the speech engine paused after microphone
+      // recognition. Cancel stale utterances, then resume and speak on next task.
       window.speechSynthesis.cancel();
       setSpeakingReply(true);
-      window.speechSynthesis.speak(utterance);
+      window.setTimeout(() => {
+        if (!voiceConversationRef.current || voiceMutedRef.current) {
+          setSpeakingReply(false);
+          return;
+        }
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utterance);
+        window.speechSynthesis.resume();
+      }, 120);
       return;
     }
 
