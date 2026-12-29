@@ -42,7 +42,7 @@ class AIProviderError extends Error {
 }
 
 const MAX_PROVIDER_OUTPUT_CHARS = 500_000;
-const PROVIDER_TIMEOUT_MS = 90_000;
+const PROVIDER_TIMEOUT_MS = 180_000;
 
 function extractCompletionText(value: unknown): string {
   if (typeof value === "string") return value;
