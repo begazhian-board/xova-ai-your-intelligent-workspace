@@ -598,7 +598,7 @@ export const Route = createFileRoute("/api/chat")({
               "Cache-Control": "no-store, no-cache, no-transform",
               "X-Accel-Buffering": "no",
               "X-Xova-Search":
-                mode === "research" ? (collected.length > 0 ? "live" : "unavailable") : "off",
+                searchRequested ? (collected.length > 0 ? "live" : "unavailable") : "off",
             },
           });
         } catch (error) {
