@@ -75,9 +75,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/welcome': typeof WelcomeRoute
-  '/welcome': typeof WelcomeRoute
-  '/welcome': typeof WelcomeRoute
-  '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/api/chat': typeof ApiChatRoute
