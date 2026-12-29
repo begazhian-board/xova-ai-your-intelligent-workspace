@@ -7797,3 +7797,50 @@ button:disabled,
     transition: none;
   }
 }
+
+
+/* XOVA clean visual refresh: one type family, one restrained blue accent. */
+:root {
+  --font-sans: "Inter", "Noto Sans Arabic", sans-serif;
+  --brand: #315fce;
+  --brand-soft: #e8eefc;
+  --brand-foreground: #ffffff;
+}
+.dark {
+  --brand: #8ba9f5;
+  --brand-soft: #263653;
+  --brand-foreground: #111827;
+}
+html, body, button, input, textarea, select, optgroup, option {
+  font-family: "Inter", "Noto Sans Arabic", sans-serif !important;
+}
+.xv-ambient, .xv-composer:focus-within, .xv-studio-glow,
+.xv-home-art-glow, .xv-home-studio-glow {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.xv-mascot-dots, .xv-wave-bg { display: none !important; }
+.xv-welcome-page { font-family: "Inter", "Noto Sans Arabic", sans-serif; }
+.xv-welcome-hero {
+  background: var(--surface);
+  box-shadow: none;
+}
+.xv-welcome-photo {
+  background-image:
+    linear-gradient(90deg, var(--surface) 0%, transparent 42%),
+    url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1500&q=85");
+  background-position: center;
+  background-size: cover;
+}
+.dark .xv-welcome-photo {
+  background-image:
+    linear-gradient(90deg, var(--surface) 0%, transparent 42%),
+    url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1500&q=85");
+}
+@media (max-width: 1023px) {
+  .xv-welcome-photo {
+    background-image:
+      linear-gradient(180deg, var(--surface) 0%, transparent 30%),
+      url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85");
+  }
+}
