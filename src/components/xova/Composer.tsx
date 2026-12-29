@@ -52,6 +52,7 @@ interface ComposerProps {
   onGenerateImage: (prompt: string) => void;
   onStop: () => void;
   assistantResponse: { id: string; content: string } | null;
+  accessToken: string | null;
   /** Text pushed in from a suggestion or an edit action. */
   seedText?: string | null;
   onSeedConsumed?: () => void;
@@ -74,6 +75,7 @@ export function Composer({
   onGenerateImage,
   onStop,
   assistantResponse,
+  accessToken,
   seedText,
   onSeedConsumed,
 }: ComposerProps) {
@@ -91,6 +93,8 @@ export function Composer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speechAbortRef = useRef<AbortController | null>(null);
   const voiceConversationRef = useRef(false);
   const voiceMutedRef = useRef(false);
   const statusRef = useRef(status);
@@ -230,6 +234,12 @@ export function Composer({
       voiceConversationRef.current = false;
       setVoiceConversation(false);
       stopRecognition();
+      speechAbortRef.current?.abort();
+      speechAbortRef.current = null;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.removeAttribute("src");
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       setSpeakingReply(false);
       return;
@@ -244,17 +254,18 @@ export function Composer({
       toast.error(t("err.voiceUnsupported"));
       return;
     }
-    if (!("speechSynthesis" in window)) {
-      toast.error(t("err.speechUnsupported"));
-      return;
-    }
-    // Unlock mobile browsers' speech engine during the user's tap.
-    const speechUnlock = new SpeechSynthesisUtterance("جاهز");
-    speechUnlock.volume = 0.01;
-    speechUnlock.rate = 1.2;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(speechUnlock);
-    window.speechSynthesis.resume();
+    // Prime browser audio during the user's tap so the generated reply can autoplay.
+    const audio = audioRef.current ?? new Audio();
+    audioRef.current = audio;
+    audio.muted = true;
+    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    void audio.play().then(() => {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+    }).catch(() => {
+      audio.muted = false;
+    });
 
     if (listening) stopRecognition();
     lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
@@ -290,52 +301,65 @@ export function Composer({
       wasBusyRef.current = false;
       stopRecognition();
 
-      if (!("speechSynthesis" in window)) {
-        startRecognition(true);
-        return;
-      }
-
       const speechText = getSpeechText(response.content);
-      if (!speechText) {
+      if (!speechText || !accessToken) {
+        if (!accessToken) toast.error(lang === "ar" ? "تعذر تأمين الاتصال الصوتي. أعد تسجيل الدخول." : "Voice authentication failed. Please sign in again.");
         startRecognition(true);
         return;
       }
 
-      const utterance = new SpeechSynthesisUtterance(speechText);
-      utterance.lang = lang === "ar" ? "ar-EG" : "en-US";
-      utterance.rate = 1;
-      const preferredVoice = availableVoices.find((voice) => voice.voiceURI === selectedVoiceURI)
-        ?? availableVoices.find((voice) => voice.lang.toLowerCase().startsWith(lang));
-      if (preferredVoice) utterance.voice = preferredVoice;
-      utterance.onstart = () => setSpeakingReply(true);
-      utterance.onend = () => {
-        setSpeakingReply(false);
-        if (voiceConversationRef.current && !voiceMutedRef.current) {
-          window.setTimeout(() => startRecognition(true), 250);
-        }
-      };
-      utterance.onerror = (event) => {
-        setSpeakingReply(false);
-        console.warn("[XOVA voice] Speech synthesis failed:", event.error);
-        toast.error(lang === "ar" ? "تعذر تشغيل الصوت على الجهاز. جرّب زر اختبار الصوت أو راجع صوت الجهاز." : "Audio playback failed. Try the voice test or check device audio.");
-        if (voiceConversationRef.current && !voiceMutedRef.current) {
-          window.setTimeout(() => startRecognition(true), 350);
-        }
-      };
-
-      // Mobile browsers can leave the speech engine paused after microphone
-      // recognition. Cancel stale utterances, then resume and speak on next task.
-      window.speechSynthesis.cancel();
+      const controller = new AbortController();
+      speechAbortRef.current?.abort();
+      speechAbortRef.current = controller;
       setSpeakingReply(true);
-      window.setTimeout(() => {
-        if (!voiceConversationRef.current || voiceMutedRef.current) {
+
+      void fetch("/api/tts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + accessToken,
+        },
+        body: JSON.stringify({
+          text: speechText.slice(0, 5000),
+          language: lang === "ar" ? "ar-EG" : "en-US",
+        }),
+        signal: controller.signal,
+      })
+        .then(async (audioResponse) => {
+          if (!audioResponse.ok) throw new Error("TTS request failed");
+          const audioBlob = await audioResponse.blob();
+          if (!audioBlob.size) throw new Error("Empty TTS response");
+          if (controller.signal.aborted || !voiceConversationRef.current || voiceMutedRef.current) return;
+          const audio = audioRef.current ?? new Audio();
+          audioRef.current = audio;
+          audio.pause();
+          audio.src = URL.createObjectURL(audioBlob);
+          audio.onended = () => {
+            URL.revokeObjectURL(audio.src);
+            setSpeakingReply(false);
+            if (voiceConversationRef.current && !voiceMutedRef.current) {
+              window.setTimeout(() => startRecognition(true), 250);
+            }
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(audio.src);
+            setSpeakingReply(false);
+            toast.error(lang === "ar" ? "تعذر تشغيل الرد الصوتي." : "Could not play the voice reply.");
+            if (voiceConversationRef.current && !voiceMutedRef.current) {
+              window.setTimeout(() => startRecognition(true), 350);
+            }
+          };
+          await audio.play();
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          console.warn("[XOVA voice] Fish Audio request failed:", error);
           setSpeakingReply(false);
-          return;
-        }
-        window.speechSynthesis.resume();
-        window.speechSynthesis.speak(utterance);
-        window.speechSynthesis.resume();
-      }, 120);
+          toast.error(lang === "ar" ? "تعذر إنشاء الرد الصوتي حاليًا." : "Voice generation is temporarily unavailable.");
+          if (voiceConversationRef.current && !voiceMutedRef.current) {
+            window.setTimeout(() => startRecognition(true), 350);
+          }
+        });
       return;
     }
 
@@ -350,8 +374,7 @@ export function Composer({
     }
   }, [
     assistantResponse,
-    availableVoices,
-    selectedVoiceURI,
+    accessToken,
     lang,
     speakingReply,
     startRecognition,
@@ -371,6 +394,12 @@ export function Composer({
       recognitionRef.current = null;
       recognition?.stop();
       voiceConversationRef.current = false;
+      speechAbortRef.current?.abort();
+      speechAbortRef.current = null;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.removeAttribute("src");
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     },
     [],
