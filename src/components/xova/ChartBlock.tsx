@@ -193,7 +193,10 @@ export function ChartBlock({ code }: { code: string }) {
     >
       <figcaption className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h3 id={"xova-chart-title-" + chartId} className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">
+          <h3
+            id={"xova-chart-title-" + chartId}
+            className="text-sm font-semibold leading-relaxed text-foreground sm:text-base"
+          >
             {spec.title}
           </h3>
           {spec.description && (
