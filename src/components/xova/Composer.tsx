@@ -1,5 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { FileText, Image as ImageIcon, Loader2, Mic, MicOff, Table2, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ModeSelector } from "./ModeSelector";
@@ -247,10 +248,11 @@ export function Composer({
       toast.error(t("err.speechUnsupported"));
       return;
     }
-    if (!selectedVoiceURI) {
-      setVoicePickerOpen(true);
-      return;
-    }
+    // Unlock mobile browsers' speech engine during the user's tap.
+    const speechUnlock = new SpeechSynthesisUtterance(" ");
+    speechUnlock.volume = 0;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speechUnlock);
 
     if (listening) stopRecognition();
     lastSpokenResponseIdRef.current = assistantResponse?.id ?? null;
@@ -446,8 +448,8 @@ export function Composer({
   };
 
   return (
-    voicePickerOpen ? (
-      <section className="xv-voice-room fixed inset-0 z-[110] flex min-h-[100dvh] flex-col items-center justify-center overflow-y-auto px-5 py-8" dir={dir}>
+    voicePickerOpen ? createPortal((
+      <section className="xv-voice-room fixed inset-0 z-[2147483647] flex min-h-[100dvh] flex-col items-center justify-center overflow-y-auto px-5 py-8" dir={dir}>
         <div className="xv-voice-picker w-full max-w-md rounded-3xl p-6 sm:p-8">
           <div className="mb-7 text-center">
             <div className="xv-voice-picker-orb mx-auto mb-5" />
@@ -474,8 +476,8 @@ export function Composer({
           </div>
         </div>
       </section>
-    ) : voiceConversation ? (
-      <section className="xv-voice-room fixed inset-0 z-[100] flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden px-5 py-7 sm:py-10" dir={dir} aria-label={t("composer.voiceChatStop")}>
+    ), document.body) : voiceConversation ? createPortal((
+      <section className="xv-voice-room fixed inset-0 z-[2147483647] flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden px-5 py-7 sm:py-10" dir={dir} aria-label={t("composer.voiceChatStop")}>
         <div className="flex w-full max-w-5xl items-center justify-between">
           <span className="text-sm font-semibold tracking-wide text-slate-700 dark:text-slate-200">XOVA</span>
           <button type="button" onClick={toggleVoiceConversation} aria-label={t("composer.voiceChatStop")} title={t("composer.voiceChatStop")} className="xv-voice-close grid h-10 w-10 place-items-center rounded-full"><X className="h-5 w-5" /></button>
@@ -494,7 +496,7 @@ export function Composer({
           <button type="button" onClick={toggleVoiceConversation} className="xv-voice-end inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"><X className="h-4 w-4" />{t("composer.voiceChatStop")}</button>
         </div>
       </section>
-    ) : (
+    ), document.body) : (
     <div className="xv-composer-wrap px-4 pb-4 sm:px-6 sm:pb-5 xl:px-8">
       <div className="mx-auto w-full max-w-3xl">
         <div
