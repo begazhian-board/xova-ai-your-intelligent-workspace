@@ -177,6 +177,7 @@ function ImageStudio() {
         const json = (await response.json()) as {
           image?: string;
           id?: string;
+          storagePath?: string;
           createdAt?: string;
           error?: string;
           overlayText?: string;
