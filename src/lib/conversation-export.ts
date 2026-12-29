@@ -92,7 +92,10 @@ function zipStore(files: { name: string; data: Uint8Array }[]) {
   write16(endView, 10, files.length);
   write32(endView, 12, centralSize);
   write32(endView, 16, offset);
-  return new Blob([...local, ...central, end].map((part) => part.slice().buffer as ArrayBuffer), { type: "application/zip" });
+  return new Blob(
+    [...local, ...central, end].map((part) => part.slice().buffer as ArrayBuffer),
+    { type: "application/zip" },
+  );
 }
 
 export function exportConversation(messages: ChatMessage[], format: "txt" | "md" | "zip") {
