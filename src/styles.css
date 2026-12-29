@@ -8032,3 +8032,53 @@ button:disabled,
   }
   .xv-voice-orb, .xv-voice-end { transition: none; }
 }
+
+
+/* Voice experience: clean dark room and a blue animated XOVA orb. */
+.xv-voice-room,
+.dark .xv-voice-room {
+  background: #080b12;
+  color: #fff;
+}
+.xv-voice-room .xv-voice-orb {
+  width: clamp(190px, 38vw, 300px);
+  filter: drop-shadow(0 0 34px rgb(33 126 255 / 28%));
+}
+.xv-voice-room .xv-voice-orb-core,
+.xv-voice-picker-orb {
+  border: 1px solid rgb(255 255 255 / 35%);
+  background:
+    radial-gradient(circle at 35% 24%, rgb(255 255 255 / 90%), transparent 28%),
+    radial-gradient(ellipse at 50% 80%, #0877e8 0%, #0755b8 42%, #102b68 70%, #101a36 100%);
+  box-shadow: inset 0 0 28px rgb(255 255 255 / 18%), 0 0 38px rgb(0 112 255 / 30%);
+}
+.xv-voice-room .xv-voice-orb-ring,
+.xv-voice-room .xv-voice-orb-ring-two {
+  border-color: rgb(93 169 255 / 35%);
+  box-shadow: 0 0 24px rgb(25 119 255 / 28%), inset 0 0 16px rgb(255 255 255 / 10%);
+}
+.xv-voice-room .xv-voice-orb.is-speaking .xv-voice-orb-ring-one {
+  box-shadow: 0 0 34px rgb(30 144 255 / 72%), inset 0 0 22px rgb(255 255 255 / 25%);
+}
+.xv-voice-picker {
+  background: rgb(19 25 39 / 94%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(24px);
+}
+.xv-voice-picker-orb {
+  width: 92px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: xv-voice-liquid 7s ease-in-out infinite alternate;
+}
+.xv-voice-room .xv-voice-close {
+  color: #fff;
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 14%);
+}
+.xv-voice-room .xv-voice-end {
+  color: #fff;
+  background: #1e293b;
+  border: 1px solid rgb(255 255 255 / 14%);
+}
