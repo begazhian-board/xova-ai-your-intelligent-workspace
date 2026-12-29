@@ -59,9 +59,13 @@ function parseChartSpec(source: string, fallbackTitle: string): ChartSpec | null
     const rawType = raw["type"] ?? raw["chartType"];
     const type = rawType === "pie" ? "pie" : rawType;
     const title = raw["title"] ?? raw["name"] ?? fallbackTitle;
-    const xKey = raw["xKey"] ?? raw["xAxisKey"] ?? "x";
-    const rawSeries = raw["series"];
+    const xKey = raw["xKey"] ?? raw["xAxisKey"] ?? raw["nameKey"] ?? "x";
     const rawData = raw["data"];
+    const rawSeries = Array.isArray(raw["series"])
+      ? raw["series"]
+      : type === "pie" && typeof raw["valueKey"] === "string"
+        ? [{ dataKey: raw["valueKey"], label: raw["valueKey"] }]
+        : raw["series"];
 
     if (
       (type !== "bar" && type !== "line" && type !== "area" && type !== "pie") ||
@@ -184,13 +188,12 @@ export function ChartBlock({ code }: { code: string }) {
   return (
     <figure
       dir="auto"
-      role="img"
-      aria-label={spec.title}
+      aria-labelledby={"xova-chart-title-" + chartId}
       className="my-5 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
     >
       <figcaption className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">
+          <h3 id={"xova-chart-title-" + chartId} className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">
             {spec.title}
           </h3>
           {spec.description && (
