@@ -468,10 +468,10 @@ function XovaCoder() {
   }
 
   const fileCount = activeProject?.files.length ?? 0;
-  const previewOptions: { id: PreviewSize; label: string; Icon: typeof Monitor }[] = [
-    { id: "desktop", label: isArabic ? "كمبيوتر" : "Desktop", Icon: Monitor },
-    { id: "tablet", label: isArabic ? "تابلت" : "Tablet", Icon: Tablet },
-    { id: "mobile", label: isArabic ? "موبايل" : "Mobile", Icon: Smartphone },
+  const previewOptions: { id: PreviewSize; label: string; glyph: "desktop" | "tablet" | "mobile" }[] = [
+    { id: "desktop", label: isArabic ? "كمبيوتر" : "Desktop", glyph: "desktop" },
+    { id: "tablet", label: isArabic ? "تابلت" : "Tablet", glyph: "tablet" },
+    { id: "mobile", label: isArabic ? "موبايل" : "Mobile", glyph: "mobile" },
   ];
 
   return (
