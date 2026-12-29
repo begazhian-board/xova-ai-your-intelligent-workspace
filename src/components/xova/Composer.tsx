@@ -88,6 +88,7 @@ export function Composer({
   const voiceConversationRef = useRef(false);
   const statusRef = useRef(status);
   const turnSubmittedRef = useRef(false);
+  const restartTimerRef = useRef<number | null>(null);
   const wasBusyRef = useRef(false);
   const lastSpokenResponseIdRef = useRef<string | null>(assistantResponse?.id ?? null);
 
@@ -102,6 +103,10 @@ export function Composer({
   }, [voiceConversation]);
 
   const stopRecognition = useCallback(() => {
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     const recognition = recognitionRef.current;
     recognitionRef.current = null;
     recognition?.stop();
@@ -151,6 +156,7 @@ export function Composer({
       };
 
       recognition.onerror = () => {
+        if (recognitionRef.current !== recognition) return;
         recognitionRef.current = null;
         setListening(false);
         if (conversationMode) {
@@ -161,10 +167,12 @@ export function Composer({
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
         recognitionRef.current = null;
         setListening(false);
         if (conversationMode && voiceConversationRef.current && !turnSubmittedRef.current) {
-          window.setTimeout(() => {
+          restartTimerRef.current = window.setTimeout(() => {
+            restartTimerRef.current = null;
             if (voiceConversationRef.current && statusRef.current === "idle") {
               startRecognition(true);
             }
@@ -284,7 +292,14 @@ export function Composer({
 
   useEffect(
     () => () => {
-      recognitionRef.current?.stop();
+      if (restartTimerRef.current !== null) {
+        window.clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
+      }
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      recognition?.stop();
+      voiceConversationRef.current = false;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     },
     [],
