@@ -409,18 +409,21 @@ export const Route = createFileRoute("/api/chat")({
           messages: z
             .array(
               z.object({
-              role: z.enum(["user", "assistant"]),
-              content: z.string().max(120_000),
-              attachments: z
-                .array(
-                  z.object({
-                    name: z.string().min(1).max(255),
-                    mime: z.string().max(150),
-                    kind: z.enum(["image", "text", "data", "unsupported"]),
-                    dataUrl: z.string().max(11_500_000).optional(),
-                    text: z.string().max(120_000).optional(),
-                  }),
-                ),
+                role: z.enum(["user", "assistant"]),
+                content: z.string().max(120_000),
+                attachments: z
+                  .array(
+                    z.object({
+                      name: z.string().min(1).max(255),
+                      mime: z.string().max(150),
+                      kind: z.enum(["image", "text", "data", "unsupported"]),
+                      dataUrl: z.string().max(11_500_000).optional(),
+                      text: z.string().max(120_000).optional(),
+                    }),
+                  )
+                  .max(8)
+                  .optional(),
+              }),
             )
             .min(1)
             .max(100),
@@ -432,7 +435,7 @@ export const Route = createFileRoute("/api/chat")({
           responseStyle: z.enum(["concise", "balanced", "detailed"]).optional(),
           language: z.enum(["en", "ar"]).optional(),
           preferredName: z.string().max(48).nullable().optional(),
-        });
+        });;
 
         let rawBody: unknown;
         try {
