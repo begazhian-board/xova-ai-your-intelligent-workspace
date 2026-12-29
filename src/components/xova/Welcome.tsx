@@ -193,7 +193,7 @@ export function Welcome({
               <button
                 key={action}
                 type="button"
-                onClick={() => onPick(prompts[action])}
+                onClick={() => onPick(prompts[action] ?? "")}
                 className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] w-full items-center gap-3 rounded-2xl border p-4 text-start transition-all`}
               >
                 {content}
