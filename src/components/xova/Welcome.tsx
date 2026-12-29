@@ -160,7 +160,7 @@ export function Welcome({
                   </span>
                 </span>
                 <span className="xv-home-tool-arrow grid h-8 w-8 shrink-0 place-items-center rounded-full">
-                  <ArrowUpRight className="h-4 w-4" />
+                  <XovaGlyph name="arrow" className="h-4 w-4" />
                 </span>
               </>
             );
