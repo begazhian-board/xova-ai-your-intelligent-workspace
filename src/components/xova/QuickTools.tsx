@@ -39,6 +39,16 @@ export function QuickTools({ onPick }: QuickToolsProps) {
           : "I'll attach a file. Analyze it and extract the key information: ",
       tone: "indigo",
     },
+    {
+      glyph: "chart",
+      title: lang === "ar" ? "إنشاء رسم بياني" : "Create a chart",
+      description: lang === "ar" ? "حوّل الأرقام لرسم واضح" : "Turn numbers into a clear chart",
+      prompt:
+        lang === "ar"
+          ? "حوّل البيانات التالية إلى رسم بياني مناسب، واعرض الرسم داخل المحادثة باستخدام مخطط chart بصيغة JSON صحيحة. اشرح النتيجة باختصار، ولا تخترع بيانات غير موجودة: "
+          : "Turn the following data into the most suitable chart and render it in the conversation using a valid JSON chart block. Briefly explain the result and never invent missing data: ",
+      tone: "blue",
+    },
   ];
 
   return (
