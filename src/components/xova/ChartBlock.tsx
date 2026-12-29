@@ -40,10 +40,10 @@ const MAX_POINTS = 48;
 const MAX_SERIES = 5;
 const CHART_COLORS = [
   "var(--brand)",
-  "oklch(0.66 0.18 290)",
-  "oklch(0.68 0.14 165)",
-  "oklch(0.72 0.16 75)",
-  "oklch(0.68 0.18 25)",
+  "oklch(0.48 0.16 255)",
+  "oklch(0.68 0.12 250)",
+  "oklch(0.78 0.08 245)",
+  "oklch(0.42 0.025 255)",
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,7 +58,7 @@ function parseChartSpec(source: string): ChartSpec | null {
     // Accept both XOVA's native schema and the common chart schema emitted by AI models.
     const rawType = raw["type"] ?? raw["chartType"];
     const type = rawType === "pie" ? "pie" : rawType;
-    const title = raw["title"] ?? raw["name"] ?? "الرسم البياني";
+    const title = raw["title"] ?? raw["name"] ?? (dir === "rtl" ? "الرسم البياني" : "Chart");
     const xKey = raw["xKey"] ?? raw["xAxisKey"] ?? "x";
     const rawSeries = raw["series"];
     const rawData = raw["data"];
