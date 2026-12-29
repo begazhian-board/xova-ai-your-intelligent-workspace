@@ -87,8 +87,8 @@ function WelcomePage() {
           </Link>
         </header>
 
-        <section className="xv-welcome-hero mt-8 grid items-center gap-7 overflow-hidden rounded-3xl border border-border lg:grid-cols-[1fr_0.9fr]">
-          <div className="relative z-10 px-6 py-9 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+        <section className="xv-welcome-hero relative mt-8 flex min-h-[480px] items-center overflow-hidden rounded-3xl">
+          <div className="xv-welcome-hero-content relative z-10 mx-auto w-full max-w-4xl px-6 py-16 text-center sm:px-10 sm:py-20">
             <p className="mb-4 text-sm font-bold uppercase tracking-wider text-brand">
               {ar ? "مساحة عملك بالذكاء الاصطناعي" : "YOUR AI WORKSPACE"}
             </p>
@@ -104,11 +104,11 @@ function WelcomePage() {
               {ar ? "ادخل إلى XOVA" : "Enter XOVA"} {ar ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
             </Link>
           </div>
-          <div className="xv-welcome-photo min-h-[260px] self-stretch sm:min-h-[340px] lg:min-h-[510px]" role="img" aria-label={ar ? "مساحة عمل حديثة" : "A modern creative workspace"} />
+          <div className="xv-welcome-photo absolute inset-0" role="img" aria-label={ar ? "مساحة عمل حديثة" : "A modern creative workspace"} />
         </section>
 
         <section className="xv-welcome-features py-12 sm:py-16">
-          <div className="mb-8 max-w-3xl">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
             <p className="mb-2 text-sm font-bold text-brand">{ar ? "إمكانيات XOVA" : "WHAT XOVA CAN DO"}</p>
             <h2 className="text-2xl font-bold sm:text-3xl">
               {ar ? "كل أدواتك الذكية في مكان واحد" : "Your AI tools, all in one place"}
@@ -122,13 +122,13 @@ function WelcomePage() {
 
           <div className="xv-welcome-feature-grid flex flex-col gap-0">
             {features.map(({ Icon, title, body, points }) => (
-              <article key={title} className="xv-welcome-feature-card border-b border-border/50 py-7 first:pt-0 last:border-0">
+              <article key={title} className="xv-welcome-feature-card mx-auto flex w-full max-w-3xl flex-col items-center border-b border-border/50 px-4 py-9 text-center first:pt-0 last:border-0">
                 <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                   <Icon className="h-6 w-6" strokeWidth={1.8}/>
                 </div>
                 <h3 className="text-lg font-bold">{title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">{body}</p>
-                <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
+                <ul className="mt-5 inline-flex flex-col space-y-2 border-t border-border/70 pt-4 text-start">
                   {points.map((point) => (
                     <li key={point} className="flex items-start gap-2 text-sm leading-6">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true"/>
