@@ -443,8 +443,22 @@ export const Route = createFileRoute("/api/chat")({
         if (!parsedBody.success) {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
-        const body: WireBody = parsedBody.data;
-        const messages = body.messages.slice(-30);
+        const body = parsedBody.data;
+        const messages: WireMessage[] = body.messages.slice(-30).map((message) => ({
+          role: message.role,
+          content: message.content,
+          ...(message.attachments
+            ? {
+                attachments: message.attachments.map((attachment) => ({
+                  name: attachment.name,
+                  mime: attachment.mime,
+                  kind: attachment.kind,
+                  ...(attachment.dataUrl !== undefined ? { dataUrl: attachment.dataUrl } : {}),
+                  ...(attachment.text !== undefined ? { text: attachment.text } : {}),
+                })),
+              }
+            : {}),
+        }));
 
         const mode: ModeId = body.mode ?? "instant";
         const local = new AbortController();
