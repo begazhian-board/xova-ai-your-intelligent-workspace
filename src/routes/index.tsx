@@ -135,7 +135,7 @@ function readDeviceLayoutPreference(): DeviceLayoutPreference {
 function Workspace() {
   const { t, dir } = useI18n();
   const navigate = useNavigate();
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { session, user, loading: authLoading, signOut } = useAuth();
   const { setAppearance } = useAppearance();
   const { profile, loading: profileLoading, update } = useProfile(user?.id);
 
@@ -545,6 +545,7 @@ function Workspace() {
             onGenerateImage={(prompt) => void handleGenerateImage(prompt)}
             onStop={stop}
             assistantResponse={assistantResponse}
+            accessToken={session?.access_token ?? null}
             seedText={draft}
             onSeedConsumed={() => setDraft(null)}
           />
