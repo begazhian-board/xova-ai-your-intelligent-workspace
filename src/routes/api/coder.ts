@@ -367,8 +367,9 @@ export const Route = createFileRoute("/api/coder")({
               temperature: 0.25,
               reasoning_effort: "low",
               max_completion_tokens: maxCompletionTokens,
-              response_format: { type: "json_object" },
-              stream: true,
+              // Qwen 3.8 27B is not listed as JSON Mode-compatible by Cloudflare.
+              // Request a normal completion and validate the JSON ourselves below.
+              stream: false,
               messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: userPrompt },
