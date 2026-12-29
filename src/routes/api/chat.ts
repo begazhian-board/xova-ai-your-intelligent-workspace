@@ -597,8 +597,11 @@ export const Route = createFileRoute("/api/chat")({
               "Content-Type": "text/plain; charset=utf-8",
               "Cache-Control": "no-store, no-cache, no-transform",
               "X-Accel-Buffering": "no",
-              "X-Xova-Search":
-                searchRequested ? (collected.length > 0 ? "live" : "unavailable") : "off",
+              "X-Xova-Search": searchRequested
+                ? collected.length > 0
+                  ? "live"
+                  : "unavailable"
+                : "off",
             },
           });
         } catch (error) {
