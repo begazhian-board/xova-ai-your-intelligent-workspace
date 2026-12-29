@@ -468,7 +468,11 @@ function XovaCoder() {
   }
 
   const fileCount = activeProject?.files.length ?? 0;
-  const previewOptions: { id: PreviewSize; label: string; glyph: "monitor" | "tablet" | "mobile" }[] = [
+  const previewOptions: {
+    id: PreviewSize;
+    label: string;
+    glyph: "monitor" | "tablet" | "mobile";
+  }[] = [
     { id: "desktop", label: isArabic ? "كمبيوتر" : "Desktop", glyph: "monitor" },
     { id: "tablet", label: isArabic ? "تابلت" : "Tablet", glyph: "tablet" },
     { id: "mobile", label: isArabic ? "موبايل" : "Mobile", glyph: "mobile" },
