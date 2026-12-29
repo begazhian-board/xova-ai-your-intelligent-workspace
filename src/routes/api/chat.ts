@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { buildSystemPrompt } from "@/lib/xova-prompt.server";
 import { aiProviderErrorCode, getAIProviderConfig } from "@/lib/ai-provider.server";
-import { searchNoticeCode } from "@/lib/chat-contract";
+import { searchNoticeCode, shouldSearchWeb } from "@/lib/chat-contract";
 import type { AIProviderConfig } from "@/lib/ai-provider.server";
 import { z } from "zod";
 import type { ModeId } from "@/lib/xova";
@@ -472,22 +472,23 @@ export const Route = createFileRoute("/api/chat")({
 
         let collected: Array<{ title: string; url: string; snippet: string }> = [];
         let searchUnavailable = false;
+        const query = getLatestSearchQuery(messages);
+        const searchRequested = shouldSearchWeb(mode, query);
 
         try {
-          if (mode === "research") {
+          if (searchRequested && query) {
             const tavilyKey = process.env["TAVILY_API_KEY"];
-            const query = getLatestSearchQuery(messages);
             if (!tavilyKey) {
               searchUnavailable = true;
-              console.error("XOVA research search unavailable: TAVILY_API_KEY is not configured");
-            } else if (query) {
+              console.error("XOVA web search unavailable: TAVILY_API_KEY is not configured");
+            } else {
               const search = await searchWithTavily(query, tavilyKey, local.signal);
               collected = search.sources;
               searchUnavailable = search.unavailable;
             }
           }
 
-          const searchAvailable = mode === "research" && collected.length > 0;
+          const searchAvailable = searchRequested && collected.length > 0;
           let system = buildSystemPrompt({
             mode,
             personality: body.personality ?? "friendly",
@@ -525,7 +526,7 @@ export const Route = createFileRoute("/api/chat")({
                     source.snippet,
                 )
                 .join("\n\n");
-          } else if (mode === "research") {
+          } else if (searchRequested) {
             system +=
               "\n\nNo verified live search results are available for this request. Do not claim that you searched the web or invent citations.";
           }
@@ -568,7 +569,7 @@ export const Route = createFileRoute("/api/chat")({
               }
 
               const noticeCode = searchNoticeCode(
-                mode === "research",
+                searchRequested,
                 collected.length,
                 searchUnavailable,
               );
