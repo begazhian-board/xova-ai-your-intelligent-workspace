@@ -65,7 +65,7 @@ function loadKatex(): Promise<KatexEngine | null> {
     stylesheet.href = KATEX_CSS;
     stylesheet.integrity = KATEX_CSS_INTEGRITY;
     stylesheet.crossOrigin = "anonymous";
-    stylesheet.dataset.xovaKatex = "style";
+    stylesheet.dataset["xovaKatex"] = "style";
     document.head.append(stylesheet);
   }
 
@@ -75,7 +75,7 @@ function loadKatex(): Promise<KatexEngine | null> {
     script.integrity = KATEX_JS_INTEGRITY;
     script.crossOrigin = "anonymous";
     script.async = true;
-    script.dataset.xovaKatex = "script";
+    script.dataset["xovaKatex"] = "script";
     script.onload = () => resolve(window.katex ?? null);
     script.onerror = () => resolve(null);
     document.head.append(script);
