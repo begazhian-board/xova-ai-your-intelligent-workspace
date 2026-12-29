@@ -7844,3 +7844,30 @@ html, body, button, input, textarea, select, optgroup, option {
       url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85");
   }
 }
+
+
+/* Real photographic workspace background with readable translucent surfaces. */
+.xv-shell,
+.dark .xv-shell {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 76%), rgb(255 255 255 / 84%)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
+      center / cover fixed !important;
+}
+.dark .xv-shell {
+  background:
+    linear-gradient(180deg, rgb(7 10 16 / 78%), rgb(7 10 16 / 86%)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")
+      center / cover fixed !important;
+}
+.xv-main-panel,
+.xv-topbar {
+  background: color-mix(in srgb, var(--background) 84%, transparent) !important;
+  backdrop-filter: blur(14px);
+}
+@media (max-width: 767px) {
+  .xv-shell,
+  .dark .xv-shell {
+    background-attachment: scroll !important;
+  }
+}
