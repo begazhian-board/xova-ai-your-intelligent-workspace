@@ -8082,3 +8082,31 @@ button:disabled,
   background: #1e293b;
   border: 1px solid rgb(255 255 255 / 14%);
 }
+
+
+.xv-voice-room .xv-voice-orb-core {
+  animation: xv-voice-breathe 4.2s ease-in-out infinite;
+}
+.xv-voice-room .xv-voice-orb.is-listening .xv-voice-orb-core {
+  animation-duration: 1.8s;
+  filter: saturate(1.25) brightness(1.12);
+}
+.xv-voice-room .xv-voice-orb.is-speaking .xv-voice-orb-core {
+  animation-duration: 0.9s;
+  filter: saturate(1.45) brightness(1.2);
+}
+.xv-voice-room .xv-voice-orb.is-thinking .xv-voice-orb-core {
+  animation-duration: 2.4s;
+  filter: hue-rotate(12deg) brightness(1.08);
+}
+.xv-voice-room > div:first-child > span {
+  color: #fff !important;
+}
+@keyframes xv-voice-breathe {
+  0%, 100% { transform: scale(.96); }
+  50% { transform: scale(1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xv-voice-room .xv-voice-orb-core,
+  .xv-voice-picker-orb { animation: none; }
+}
