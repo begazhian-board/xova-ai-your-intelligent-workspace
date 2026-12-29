@@ -163,7 +163,7 @@ function ImageStudio() {
             prompt: clean,
             aspect: useAspect,
             quality: effectiveQuality,
-            overlayText: cleanOverlay || undefined,
+            ...(cleanOverlay ? { overlayText: cleanOverlay } : {}),
           }),
         });
         const json = (await response.json()) as {
@@ -205,7 +205,7 @@ function ImageStudio() {
         const generated: ImageRow = {
           id: json.id,
           prompt: clean,
-          overlayText: cleanOverlay || undefined,
+          ...(cleanOverlay ? { overlayText: cleanOverlay } : {}),
           aspect: useAspect,
           quality: effectiveQuality,
           storage_path: "",
