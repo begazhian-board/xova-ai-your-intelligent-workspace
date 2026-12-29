@@ -7924,3 +7924,35 @@ html, body, button, input, textarea, select, optgroup, option {
     background-attachment: scroll !important;
   }
 }
+
+
+/* Transparent photo-first workspace: remove the separate white panels marked in the UI review. */
+.xv-shell .xv-left-rail,
+.xv-shell .xv-sidebar-v3,
+.xv-shell .xv-main-panel,
+.xv-shell .xv-topbar,
+.xv-shell .xv-home-tool-card,
+.xv-shell .xv-tool-card,
+.xv-shell .xv-composer-wrap,
+.xv-shell .xv-composer-dock,
+.xv-shell .xv-composer {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.xv-shell .xv-left-rail,
+.xv-shell .xv-sidebar-v3,
+.xv-shell .xv-topbar,
+.xv-shell .xv-home-tool-card,
+.xv-shell .xv-tool-card,
+.xv-shell .xv-composer-wrap,
+.xv-shell .xv-composer-dock {
+  border-color: transparent !important;
+}
+.xv-shell .xv-home-tool-card,
+.xv-shell .xv-tool-card {
+  outline: none !important;
+}
