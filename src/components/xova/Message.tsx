@@ -79,8 +79,16 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
       setSpeaking(false);
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(message.content);
-    utterance.lang = document.documentElement.lang === "ar" ? "ar-SA" : "en-US";
+    const speechText = message.content
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/[*_`>#~]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!speechText) return;
+    const utterance = new SpeechSynthesisUtterance(speechText);
+    utterance.lang = document.documentElement.lang === "ar" ? "ar-EG" : "en-US";
     utterance.onend = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
     setSpeaking(true);
