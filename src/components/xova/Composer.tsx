@@ -402,7 +402,7 @@ export function Composer({
   };
 
   return (
-    {voiceConversation ? (
+    voiceConversation ? (
       <section className="xv-voice-room fixed inset-0 z-[100] flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden px-5 py-7 sm:py-10" dir={dir} aria-label={t("composer.voiceChatStop")}>
         <div className="flex w-full max-w-5xl items-center justify-between">
           <span className="text-sm font-semibold tracking-wide text-slate-700 dark:text-slate-200">XOVA</span>
@@ -631,6 +631,6 @@ export function Composer({
         </p>
       </div>
     </div>
-    )}
+    )
   );
 }
