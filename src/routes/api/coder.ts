@@ -56,6 +56,58 @@ function extractCompletionText(value: unknown): string {
     .join("");
 }
 
+function isRetryableProviderStatus(status: number) {
+  return status === 429 || [408, 500, 502, 503, 504, 520, 521, 522, 523, 524, 529].includes(status);
+}
+
+async function fetchProviderWithRetry(
+  endpoint: string,
+  init: RequestInit,
+  signal: AbortSignal,
+): Promise<{ response: Response; attempts: number }> {
+  const maxAttempts = 3;
+  let lastResponse: Response | null = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const response = await fetch(endpoint, { ...init, signal });
+    if (response.ok || !isRetryableProviderStatus(response.status) || attempt === maxAttempts) {
+      return { response, attempts: attempt };
+    }
+
+    const detail = await response.clone().text().catch(() => "");
+    // A daily allocation limit will not recover through an automatic retry.
+    if (/3036|daily free allocation|used up your daily/i.test(detail)) {
+      return { response, attempts: attempt };
+    }
+
+    lastResponse = response;
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.min(5_000, retryAfter * 1_000)
+      : attempt * 1_500;
+
+    await new Promise<void>((resolve, reject) => {
+      if (signal.aborted) {
+        reject(new DOMException("The provider request was aborted", "AbortError"));
+        return;
+      }
+      const timeout = setTimeout(done, delayMs);
+      function done() {
+        signal.removeEventListener("abort", abort);
+        resolve();
+      }
+      function abort() {
+        clearTimeout(timeout);
+        signal.removeEventListener("abort", abort);
+        reject(new DOMException("The provider request was aborted", "AbortError"));
+      }
+      signal.addEventListener("abort", abort, { once: true });
+    });
+  }
+
+  return { response: lastResponse!, attempts: maxAttempts };
+}
+
 async function readAICompletion(response: Response): Promise<string> {
   if (!response.body) {
     throw new AIProviderError(502, "The AI provider returned an empty response body");
@@ -356,27 +408,30 @@ export const Route = createFileRoute("/api/coder")({
         const providerSignal = AbortSignal.any([request.signal, timeoutController.signal]);
 
         try {
-          const response = await fetch(provider.endpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: "Bearer " + provider.apiKey,
+          const { response, attempts } = await fetchProviderWithRetry(
+            provider.endpoint,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + provider.apiKey,
+              },
+              body: JSON.stringify({
+                model: provider.model,
+                temperature: 0.25,
+                reasoning_effort: "low",
+                max_completion_tokens: maxCompletionTokens,
+                // Qwen 3.8 27B is not listed as JSON Mode-compatible by Cloudflare.
+                // Request a normal completion and validate the JSON ourselves below.
+                stream: false,
+                messages: [
+                  { role: "system", content: systemPrompt },
+                  { role: "user", content: userPrompt },
+                ],
+              }),
             },
-            body: JSON.stringify({
-              model: provider.model,
-              temperature: 0.25,
-              reasoning_effort: "low",
-              max_completion_tokens: maxCompletionTokens,
-              // Qwen 3.8 27B is not listed as JSON Mode-compatible by Cloudflare.
-              // Request a normal completion and validate the JSON ourselves below.
-              stream: false,
-              messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: userPrompt },
-              ],
-            }),
-            signal: providerSignal,
-          });
+            providerSignal,
+          );
 
           if (!response.ok) {
             const detail = (await response.text().catch(() => "")).slice(0, 800);
@@ -384,6 +439,7 @@ export const Route = createFileRoute("/api/coder")({
               status: response.status,
               model: provider.model,
               maxCompletionTokens,
+              attempts,
               endpoint: provider.baseUrl,
               detail,
             });
