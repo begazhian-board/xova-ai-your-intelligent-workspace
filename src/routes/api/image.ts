@@ -381,6 +381,7 @@ export const Route = createFileRoute("/api/image")({
           return Response.json({
             image: signed.signedUrl,
             id: row.id,
+            storagePath: path,
             createdAt: row.created_at,
             aspect,
             quality,
