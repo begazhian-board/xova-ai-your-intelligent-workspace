@@ -222,9 +222,9 @@ function getSafeProjectFiles(
   for (const item of value) {
     if (!item || typeof item !== "object") return null;
     const record = item as Record<string, unknown>;
-    if (typeof record.path !== "string" || typeof record.content !== "string") return null;
+    if (typeof record["path"] !== "string" || typeof record["content"] !== "string") return null;
 
-    const path = record.path.trim();
+    const path = record["path"].trim();
     if (
       !path ||
       path.startsWith("/") ||
@@ -238,12 +238,12 @@ function getSafeProjectFiles(
     if (!extension || !ALLOWED_EXTENSIONS.has(extension)) return null;
     if (!/^[a-zA-Z0-9._/-]+$/.test(path) || seen.has(path)) return null;
 
-    const size = new TextEncoder().encode(record.content).byteLength;
+    const size = new TextEncoder().encode(record["content"]).byteLength;
     if (size > MAX_FILE_BYTES) return null;
     totalBytes += size;
     if (totalBytes > maxTotalBytes) return null;
     seen.add(path);
-    files.push({ path, content: record.content });
+    files.push({ path, content: record["content"] });
   }
 
   return files;
