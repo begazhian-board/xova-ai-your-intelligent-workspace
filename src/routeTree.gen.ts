@@ -126,6 +126,7 @@ export interface FileRouteTypes {
     | '/api/title'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/welcome'
     | '/'
     | '/auth'
     | '/coder'
@@ -136,6 +137,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/title'
   id:
+    | '/welcome'
     | '__root__'
     | '/'
     | '/auth'
