@@ -423,8 +423,12 @@ export const Route = createFileRoute("/api/chat")({
                 .max(8)
                 .optional(),
             }),
-          ).min(1).max(100),
-          mode: z.enum(["instant", "reasoning", "research", "vision", "coding", "engineering"]).optional(),
+          )
+            .min(1)
+            .max(100),
+          mode: z
+            .enum(["instant", "reasoning", "research", "vision", "coding", "engineering"])
+            .optional(),
           personality: z.string().max(40).optional(),
           customPersonality: z.string().max(2_000).nullable().optional(),
           responseStyle: z.enum(["concise", "balanced", "detailed"]).optional(),
