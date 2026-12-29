@@ -485,12 +485,12 @@ export function Composer({
             <span className="xv-voice-orb-core" /><span className="xv-voice-orb-ring xv-voice-orb-ring-one" /><span className="xv-voice-orb-ring xv-voice-orb-ring-two" />
           </div>
           <div className="text-center" aria-live="polite">
-            <p className="text-xl font-semibold tracking-tight text-slate-800 dark:text-white sm:text-2xl">{speakingReply ? t("state.speaking") : busy ? t("state.voiceThinking") : listening ? t("state.listening") : t("state.voiceReady")}</p>
+            <p className="text-xl font-semibold tracking-tight text-slate-800 dark:text-white sm:text-2xl">{speakingReply ? t("state.speaking") : busy ? t("state.voiceThinking") : voiceMuted ? (lang === "ar" ? "المايك مكتوم" : "Microphone muted") : listening ? t("state.listening") : t("state.voiceReady")}</p>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{lang === "ar" ? "اتكلم، وكسوفا هيسمعك ويرد عليك صوتيًا" : "Speak naturally. XOVA will listen and reply aloud."}</p>
           </div>
         </div>
         <div className="flex w-full max-w-5xl items-center justify-center gap-4 pb-2">
-          <button type="button" aria-label={voiceMuted ? (lang === "ar" ? "تشغيل المايك" : "Unmute microphone") : (lang === "ar" ? "كتم المايك" : "Mute microphone")} onClick={() => { const next = !voiceMutedRef.current; voiceMutedRef.current = next; setVoiceMuted(next); if (next) stopRecognition(); else startRecognition(true); }} className="xv-voice-close grid h-12 w-12 place-items-center rounded-full">{voiceMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</button>
+          <button type="button" aria-label={voiceMuted ? (lang === "ar" ? "تشغيل المايك" : "Unmute microphone") : (lang === "ar" ? "كتم المايك" : "Mute microphone")} onClick={() => { const next = !voiceMutedRef.current; voiceMutedRef.current = next; setVoiceMuted(next); if (next) stopRecognition(); else startRecognition(true); }} className={cn("xv-voice-close grid h-12 w-12 place-items-center rounded-full", voiceMuted && "text-rose-300")}>{voiceMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</button>
           <button type="button" onClick={toggleVoiceConversation} className="xv-voice-end inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"><X className="h-4 w-4" />{t("composer.voiceChatStop")}</button>
         </div>
       </section>
