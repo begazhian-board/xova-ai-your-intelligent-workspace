@@ -226,11 +226,15 @@ export const Route = createFileRoute("/api/image")({
 
         // Rate limit per user, rolling hour.
         const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-        const { count } = await supabaseAdmin
+        const { count, error: rateLimitError } = await supabaseAdmin
           .from("generated_images")
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id)
           .gte("created_at", since);
+        if (rateLimitError) {
+          console.error("XOVA image rate-limit check failed", rateLimitError.message);
+          return Response.json({ error: "err.unavailable" }, { status: 503 });
+        }
         if ((count ?? 0) >= RATE_LIMIT) {
           return Response.json({ error: "err.imageRate" }, { status: 429 });
         }
