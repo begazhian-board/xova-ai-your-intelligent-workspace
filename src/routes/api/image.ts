@@ -88,13 +88,14 @@ export const Route = createFileRoute("/api/image")({
           const imageId = body.imageId?.trim();
           const dataUrl = body.compositeDataUrl ?? "";
           const match = dataUrl.match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
-          if (!imageId || !match || dataUrl.length > 12_000_000) {
+          const encodedImage = match?.[1];
+          if (!imageId || !encodedImage || dataUrl.length > 12_000_000) {
             return Response.json({ error: "err.imageOverlaySave" }, { status: 400 });
           }
 
           let compositeBytes: Uint8Array;
           try {
-            compositeBytes = base64ToBytes(match[1]);
+            compositeBytes = base64ToBytes(encodedImage);
           } catch {
             return Response.json({ error: "err.imageOverlaySave" }, { status: 400 });
           }
@@ -215,7 +216,7 @@ export const Route = createFileRoute("/api/image")({
           return Response.json({ error: "err.unavailable" }, { status: 503 });
         }
         const usedNeurons = usageBuckets.reduce(
-          (total, bucket, index) => total + (usageResults[index].count ?? 0) * bucket.neurons,
+          (total, bucket, index) => total + (usageResults[index]?.count ?? 0) * bucket.neurons,
           0,
         );
         const requestedNeurons = quality === "premium" ? PREMIUM_NEURONS : STANDARD_NEURONS[aspect];
