@@ -260,10 +260,7 @@ function ImageStudio() {
 
   const remove = useCallback(
     async (row: ImageRow) => {
-      const { error: dbError } = await supabase
-        .from("generated_images")
-        .delete()
-        .eq("id", row.id);
+      const { error: dbError } = await supabase.from("generated_images").delete().eq("id", row.id);
       if (dbError) {
         console.error("XOVA image record delete failed", dbError.message);
         toast.error(t("err.generic"));
