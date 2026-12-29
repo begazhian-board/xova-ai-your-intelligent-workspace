@@ -120,9 +120,9 @@ function WelcomePage() {
             </p>
           </div>
 
-          <div className="xv-welcome-feature-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="xv-welcome-feature-grid flex flex-col gap-0">
             {features.map(({ Icon, title, body, points }) => (
-              <article key={title} className="xv-welcome-feature-card rounded-2xl border border-border p-5 sm:p-6">
+              <article key={title} className="xv-welcome-feature-card border-b border-border/50 py-7 first:pt-0 last:border-0">
                 <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                   <Icon className="h-6 w-6" strokeWidth={1.8}/>
                 </div>
