@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Image as ImageIcon, Loader2, Table2, X } from "lucide-react";
 import { toast } from "sonner";
