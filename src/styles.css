@@ -7898,3 +7898,29 @@ html, body, button, input, textarea, select, optgroup, option {
     background-attachment: scroll !important;
   }
 }
+
+
+/* Let the real photo show through the workspace instead of a white wash. */
+.xv-shell,
+.dark .xv-shell {
+  background-image: url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+.xv-main-panel,
+.xv-topbar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.dark .xv-main-panel,
+.dark .xv-topbar {
+  background: transparent !important;
+}
+@media (max-width: 767px) {
+  .xv-shell,
+  .dark .xv-shell {
+    background-attachment: scroll !important;
+  }
+}
