@@ -7799,32 +7799,46 @@ button:disabled,
 }
 
 
-/* Welcome page visual treatment only. Keep the signed-in workspace on its original theme. */
+/* Welcome page: visible workspace photography and centered feature presentation. */
 .xv-welcome-page {
+  width: 100%;
+  overflow-x: clip;
   color: #111827;
   font-family: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 1rem;
 }
-.dark .xv-welcome-page {
-  color: #f8fafc;
-}
+.dark .xv-welcome-page { color: #f8fafc; }
 .xv-welcome-page .xv-welcome-hero {
   position: relative;
-  background: transparent !important;
-  border-color: transparent !important;
+  isolation: isolate;
+  min-height: 480px;
+  background: #111827 !important;
+  border: 1px solid rgb(255 255 255 / 18%) !important;
   box-shadow: none !important;
 }
 .xv-welcome-page .xv-welcome-photo {
-  background-image:
-    linear-gradient(90deg, var(--background) 0%, transparent 42%),
-    url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1500&q=85");
-  background-position: center;
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  min-width: 0;
+  min-height: 100%;
+  background-image: url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=2000&q=90");
+  background-position: center 48%;
   background-size: cover;
+  opacity: 1;
 }
-.dark .xv-welcome-page .xv-welcome-photo {
-  background-image:
-    linear-gradient(90deg, var(--background) 0%, transparent 42%),
-    url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1500&q=85");
+.xv-welcome-page .xv-welcome-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 10 20 / 82%) 0%, rgb(5 10 20 / 58%) 58%, rgb(5 10 20 / 30%) 100%);
+}
+.xv-welcome-page .xv-welcome-hero-content { color: #fff; }
+.xv-welcome-page .xv-welcome-hero h1,
+.xv-welcome-page .xv-welcome-hero h2,
+.xv-welcome-page .xv-welcome-hero p,
+.xv-welcome-page .xv-welcome-hero .text-muted-foreground {
+  color: #fff !important;
 }
 .xv-welcome-page h1,
 .xv-welcome-page h2,
@@ -7832,26 +7846,40 @@ button:disabled,
   color: #080d18 !important;
   font-weight: 800;
 }
-.xv-welcome-page h1 {
-  font-size: clamp(2rem, 3.2vw, 3rem) !important;
-  line-height: 1.2;
-}
-.xv-welcome-page h2 {
-  font-size: clamp(1.5rem, 2.3vw, 2rem) !important;
-}
-.xv-welcome-page h3 {
-  font-size: 1.15rem !important;
-}
+.xv-welcome-page h1 { font-size: clamp(2rem, 3.2vw, 3rem) !important; line-height: 1.2; }
+.xv-welcome-page h2 { font-size: clamp(1.5rem, 2.3vw, 2rem) !important; }
+.xv-welcome-page h3 { font-size: 1.2rem !important; }
 .xv-welcome-page p,
 .xv-welcome-page .text-muted-foreground {
   color: #273449 !important;
   font-size: 1rem;
   line-height: 1.8;
 }
-.xv-welcome-page article {
+.xv-welcome-page .xv-welcome-features { width: 100%; }
+.xv-welcome-page .xv-welcome-feature-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+}
+.xv-welcome-page .xv-welcome-feature-card {
+  width: 100%;
+  max-width: 52rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: transparent !important;
-  border-color: color-mix(in srgb, #111827 18%, transparent) !important;
+  border-color: rgb(17 24 39 / 18%) !important;
   box-shadow: none !important;
+}
+.xv-welcome-page .xv-welcome-feature-card > div:first-child {
+  margin-inline: auto;
+}
+.xv-welcome-page .xv-welcome-feature-card h3 { text-align: center; }
+.xv-welcome-page .xv-welcome-feature-card > p { max-width: 42rem; }
+.xv-welcome-page .xv-welcome-feature-card ul { margin-inline: auto; }
+.xv-welcome-page .xv-welcome-closing {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
 }
 .dark .xv-welcome-page h1,
 .dark .xv-welcome-page h2,
@@ -7860,78 +7888,17 @@ button:disabled,
 .dark .xv-welcome-page .text-muted-foreground {
   color: #f8fafc !important;
 }
-.dark .xv-welcome-page article {
+.dark .xv-welcome-page .xv-welcome-feature-card {
   border-color: rgb(255 255 255 / 22%) !important;
 }
-@media (max-width: 1023px) {
-  .xv-welcome-page .xv-welcome-photo {
-    background-image:
-      linear-gradient(180deg, var(--background) 0%, transparent 30%),
-      url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85");
-  }
-}
-
-
-/* Responsive layout for the bilingual XOVA welcome page only. */
-.xv-welcome-page {
-  width: 100%;
-  overflow-x: clip;
-}
-.xv-welcome-page .xv-welcome-container {
-  min-width: 0;
-}
-.xv-welcome-page .xv-welcome-hero,
-.xv-welcome-page .xv-welcome-features,
-.xv-welcome-page .xv-welcome-closing {
-  min-width: 0;
-}
-.xv-welcome-page .xv-welcome-feature-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-.xv-welcome-page .xv-welcome-feature-card {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.xv-welcome-page .xv-welcome-photo {
-  min-width: 0;
-}
-@media (min-width: 640px) {
-  .xv-welcome-page .xv-welcome-feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .xv-welcome-page .xv-welcome-feature-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (max-width: 639px) {
-  .xv-welcome-page .xv-welcome-container {
-    padding-inline: 1rem;
+  .xv-welcome-page .xv-welcome-container { padding-inline: 1rem; }
+  .xv-welcome-page .xv-welcome-hero { min-height: 420px; margin-top: 1.25rem; border-radius: 1.25rem; }
+  .xv-welcome-page .xv-welcome-hero::after {
+    background: linear-gradient(180deg, rgb(5 10 20 / 76%), rgb(5 10 20 / 58%));
   }
-  .xv-welcome-page .xv-welcome-hero {
-    margin-top: 1.25rem;
-    border-radius: 1.25rem;
-  }
-  .xv-welcome-page .xv-welcome-photo {
-    min-height: 220px;
-  }
-  .xv-welcome-page .xv-welcome-features {
-    padding-block: 2.75rem;
-  }
-  .xv-welcome-page .xv-welcome-feature-card {
-    padding: 1.15rem;
-  }
-  .xv-welcome-page .xv-welcome-closing {
-    margin-bottom: 1.5rem;
-    padding: 2rem 1.15rem;
-  }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  .xv-welcome-page .xv-welcome-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-  }
-  .xv-welcome-page .xv-welcome-photo {
-    min-height: 360px;
-  }
+  .xv-welcome-page .xv-welcome-photo { background-position: 58% center; }
+  .xv-welcome-page .xv-welcome-features { padding-block: 2.75rem; }
+  .xv-welcome-page .xv-welcome-feature-card { padding: 1.7rem 1rem; }
+  .xv-welcome-page .xv-welcome-closing { margin-bottom: 1.5rem; padding: 2rem 1.15rem; }
 }
