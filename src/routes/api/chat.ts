@@ -406,8 +406,9 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const bodySchema = z.object({
-          messages: z.array(
-            z.object({
+          messages: z
+            .array(
+              z.object({
               role: z.enum(["user", "assistant"]),
               content: z.string().max(120_000),
               attachments: z
@@ -419,11 +420,8 @@ export const Route = createFileRoute("/api/chat")({
                     dataUrl: z.string().max(11_500_000).optional(),
                     text: z.string().max(120_000).optional(),
                   }),
-                )
-                .max(8)
-                .optional(),
-            }),
-          )
+                ),
+            )
             .min(1)
             .max(100),
           mode: z
