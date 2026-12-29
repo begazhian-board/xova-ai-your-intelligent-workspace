@@ -9,7 +9,6 @@ import { SettingsDialog } from "@/components/xova/SettingsDialog";
 import { Topbar } from "@/components/xova/Topbar";
 import { Welcome } from "@/components/xova/Welcome";
 import { QuickTools } from "@/components/xova/QuickTools";
-import { AmbientWaves } from "@/components/xova/AmbientWaves";
 import { Mascot, useMascotState } from "@/components/xova/Mascot";
 import {
   AlertDialog,
@@ -220,7 +219,7 @@ function Workspace() {
   };
 
   useEffect(() => {
-    if (!authLoading && !user) void navigate({ to: "/auth", replace: true });
+    if (!authLoading && !user) void navigate({ to: "/welcome", replace: true });
   }, [authLoading, user, navigate]);
 
   useEffect(() => {
@@ -406,7 +405,6 @@ function Workspace() {
       data-device-layout={deviceLayout}
       className="xv-shell relative isolate flex h-dvh overflow-hidden text-foreground"
     >
-      <AmbientWaves />
       <div
         className={`xv-left-rail relative z-10 ${deviceLayout === "mobile" ? "hidden" : "hidden md:flex"} ${collapsed ? "is-collapsed" : ""}`}
       >
