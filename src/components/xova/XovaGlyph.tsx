@@ -37,6 +37,7 @@ export type XovaGlyphName =
   | "trash"
   | "file"
   | "table"
+  | "chart"
   | "laptop"
   | "mobile"
   | "tablet"
@@ -306,6 +307,16 @@ export function XovaGlyph({
         <>
           <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
           <path d="M3.5 10h17M9 4.5v15M15 4.5v15" />
+        </>
+      )}
+      {name === "chart" && (
+        <>
+          <path d="M4 19.5h16M5.5 17V11M11 17V5M16.5 17V8" />
+          <path d="m4.5 8 5-3 5 2 5-4" />
+          <circle cx="4.5" cy="8" r="1" fill="currentColor" />
+          <circle cx="9.5" cy="5" r="1" fill="currentColor" />
+          <circle cx="14.5" cy="7" r="1" fill="currentColor" />
+          <circle cx="19.5" cy="3" r="1" fill="currentColor" />
         </>
       )}
       {name === "laptop" && (
