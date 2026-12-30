@@ -180,17 +180,15 @@ export const Route = createFileRoute("/api/researcher")({
             console.warn("Researcher AI timed out; returning all Tavily results");
             return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
           }
-          console.error("Researcher AI request failed", error);
-          return Response.json({ error: "err.researchFailed" }, { status: 502 });
+          console.error("Researcher AI request failed; returning all Tavily results", error);
+          return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
         }
 
         if (!aiResponse.ok) {
           const detail = (await aiResponse.text()).slice(0, 800);
           console.error("Researcher AI error", aiResponse.status, detail);
-          return Response.json(
-            { error: aiProviderErrorCode(aiResponse.status, detail) },
-            { status: 502 },
-          );
+          console.warn("Researcher AI unavailable; returning all Tavily results", aiResponse.status, detail);
+          return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
         }
 
         const result = (await aiResponse.json()) as {
