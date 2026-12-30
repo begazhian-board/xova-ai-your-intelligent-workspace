@@ -138,10 +138,10 @@ export const Route = createFileRoute("/api/researcher")({
             : "## All search results",
           ...sources.map((source, index) =>
             parsed.data.language === "ar"
-              ? `### ${index + 1}. ${source.title}\\n\\n${source.snippet}\\n\\nالمصدر: ${source.url}`
-              : `### ${index + 1}. ${source.title}\\n\\n${source.snippet}\\n\\nSource: ${source.url}`,
+              ? `### ${index + 1}. ${source.title}\n\n${source.snippet}\n\nالمصدر: ${source.url}`
+              : `### ${index + 1}. ${source.title}\n\n${source.snippet}\n\nSource: ${source.url}`,
           ),
-        ].join("\\n\\n");
+        ].join("\n\n");
 
         let aiResponse: Response;
         try {
