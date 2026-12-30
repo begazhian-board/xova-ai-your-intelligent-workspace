@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as CoderRouteImport } from './routes/coder'
 import { Route as ImagesRouteImport } from './routes/images'
+import { Route as ResearcherRouteImport } from './routes/researcher'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiCoderRouteImport } from './routes/api/coder'
 import { Route as ApiDiagnosticsRouteImport } from './routes/api/diagnostics'
@@ -38,6 +39,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const CoderRoute = CoderRouteImport.update({
   id: '/coder',
   path: '/coder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearcherRoute = ResearcherRouteImport.update({
+  id: '/researcher',
+  path: '/researcher',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImagesRoute = ImagesRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
+  '/researcher': typeof ResearcherRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
@@ -116,6 +123,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/coder'
     | '/images'
+    | '/researcher'
     | '/api/chat'
     | '/api/coder'
     | '/api/diagnostics'
@@ -153,6 +161,7 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   CoderRoute: typeof CoderRoute
   ImagesRoute: typeof ImagesRoute
+  ResearcherRoute: typeof ResearcherRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiCoderRoute: typeof ApiCoderRoute
   ApiDiagnosticsRoute: typeof ApiDiagnosticsRoute
@@ -188,6 +197,13 @@ declare module '@tanstack/react-router' {
       path: '/coder'
       fullPath: '/coder'
       preLoaderRoute: typeof CoderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/researcher': {
+      id: '/researcher'
+      path: '/researcher'
+      fullPath: '/researcher'
+      preLoaderRoute: typeof ResearcherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/images': {
@@ -241,6 +257,7 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeRoute: WelcomeRoute,
   CoderRoute: CoderRoute,
   ImagesRoute: ImagesRoute,
+  ResearcherRoute: ResearcherRoute,
   ApiChatRoute: ApiChatRoute,
   ApiCoderRoute: ApiCoderRoute,
   ApiDiagnosticsRoute: ApiDiagnosticsRoute,
