@@ -20,6 +20,7 @@ import { Route as ApiCoderRouteImport } from './routes/api/coder'
 import { Route as ApiDiagnosticsRouteImport } from './routes/api/diagnostics'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiTitleRouteImport } from './routes/api/title'
+import { Route as ApiResearcherRouteImport } from './routes/api/researcher'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const ApiTitleRoute = ApiTitleRouteImport.update({
   path: '/api/title',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiResearcherRoute = ApiResearcherRouteImport.update({
+  id: '/api/researcher',
+  path: '/api/researcher',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -84,12 +90,12 @@ export interface FileRoutesByFullPath {
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/researcher': typeof ResearcherRoute
-  '/researcher': typeof ResearcherRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
   '/api/image': typeof ApiImageRoute
   '/api/title': typeof ApiTitleRoute
+  '/api/researcher': typeof ApiResearcherRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +108,7 @@ export interface FileRoutesByTo {
   '/api/diagnostics': typeof ApiDiagnosticsRoute
   '/api/image': typeof ApiImageRoute
   '/api/title': typeof ApiTitleRoute
+  '/api/researcher': typeof ApiResearcherRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,6 +122,7 @@ export interface FileRoutesById {
   '/api/diagnostics': typeof ApiDiagnosticsRoute
   '/api/image': typeof ApiImageRoute
   '/api/title': typeof ApiTitleRoute
+  '/api/researcher': typeof ApiResearcherRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,6 +138,7 @@ export interface FileRouteTypes {
     | '/api/diagnostics'
     | '/api/image'
     | '/api/title'
+    | '/api/researcher'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/welcome'
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/api/diagnostics'
     | '/api/image'
     | '/api/title'
+    | '/api/researcher'
   id:
     | '/welcome'
     | '__root__'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/diagnostics'
     | '/api/image'
     | '/api/title'
+    | '/api/researcher'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -257,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTitleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/researcher': {
+      id: '/api/researcher'
+      path: '/api/researcher'
+      fullPath: '/api/researcher'
+      preLoaderRoute: typeof ApiResearcherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -272,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDiagnosticsRoute: ApiDiagnosticsRoute,
   ApiImageRoute: ApiImageRoute,
   ApiTitleRoute: ApiTitleRoute,
+  ApiResearcherRoute: ApiResearcherRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
