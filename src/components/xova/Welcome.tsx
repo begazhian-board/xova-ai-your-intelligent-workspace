@@ -57,6 +57,16 @@ export function Welcome({
       tone: "search",
     },
     {
+      glyph: "web",
+      title: lang === "ar" ? "وكيل البحث Researcher" : "Researcher agent",
+      description:
+        lang === "ar"
+          ? "ابحث في الويب واجمع المصادر وأنشئ تقريرًا موثقًا"
+          : "Search the web, gather sources, and create cited reports",
+      action: "link-researcher",
+      tone: "search",
+    },
+    {
       glyph: "workspace",
       title: lang === "ar" ? "صمّم موقع ويب" : "Build a website",
       description: lang === "ar" ? "ابدأ مشروعك مع XOVA Coder" : "Start a project with XOVA Coder",
@@ -170,6 +180,18 @@ export function Welcome({
                 <Link
                   key={action}
                   to="/images"
+                  className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}
+                >
+                  {content}
+                </Link>
+              );
+            }
+
+            if (action === "link-researcher") {
+              return (
+                <Link
+                  key={action}
+                  to="/researcher"
                   className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}
                 >
                   {content}
