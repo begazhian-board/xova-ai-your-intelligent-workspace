@@ -487,9 +487,67 @@ export function SettingsDialog({
             )}
 
             {section === "privacy" && (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {t("settings.privacy.desc")}
-              </p>
+              <div className="flex flex-col gap-4">
+                <div className="rounded-2xl border border-border/70 bg-subtle/50 p-4">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    {lang === "ar" ? "بياناتك في XOVA" : "Your data in XOVA"}
+                  </h3>
+                  <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                    {lang === "ar"
+                      ? "بيانات الحساب وتفضيلاتك ومحادثاتك بتتحفظ في حسابك على Supabase عشان تقدر ترجع لها بعد تسجيل الدخول."
+                      : "Your account details, preferences and conversations are stored in your Supabase account so you can access them after signing in."}
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-border/70 p-4">
+                    <h4 className="text-xs font-semibold text-foreground">
+                      {lang === "ar" ? "المعلومات المحفوظة" : "Stored information"}
+                    </h4>
+                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                      {lang === "ar"
+                        ? "بيانات الملف الشخصي، إعداداتك، المحادثات، وسجلات الصور التي تنشئها."
+                        : "Profile details, settings, conversations and records of images you create."}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-border/70 p-4">
+                    <h4 className="text-xs font-semibold text-foreground">
+                      {lang === "ar" ? "معالجة الطلبات" : "Request processing"}
+                    </h4>
+                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                      {lang === "ar"
+                        ? "الرسائل وأوصاف الصور المطلوبة تُرسل إلى مزود الذكاء الاصطناعي اللازم لتنفيذ الطلب. البحث يستخدم Tavily عند تفعيله."
+                        : "Messages and image prompts are sent to the AI provider needed to fulfil the request. Web search uses Tavily when enabled."}
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-border/70 p-4">
+                  <h4 className="text-xs font-semibold text-foreground">
+                    {lang === "ar" ? "التحكم في بياناتك" : "Your controls"}
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-2 ps-5 text-xs leading-6 text-muted-foreground">
+                    <li>
+                      {lang === "ar"
+                        ? "تقدر تحذف المحادثة الحالية من قسم المحادثة، أو تحذف الصور من مكتبتك."
+                        : "You can delete the current conversation from Chat settings, or delete images from your library."}
+                    </li>
+                    <li>
+                      {lang === "ar"
+                        ? "تقدر تعدّل بيانات ملفك الشخصي من قسم الحساب."
+                        : "You can update your profile details in Account settings."}
+                    </li>
+                    <li>
+                      {lang === "ar"
+                        ? "حذف الحساب بالكامل مش متاح من الإعدادات حاليًا؛ متستخدمش حذف المحادثة باعتباره حذفًا للحساب."
+                        : "Full account deletion is not currently available in Settings; deleting a conversation does not delete your account."}
+                    </li>
+                  </ul>
+                </div>
+                <p className="text-[11px] leading-5 text-muted-foreground">
+                  {lang === "ar"
+                    ? "ماتدخلش كلمات مرور أو مفاتيح API أو بيانات سرية في المحادثات."
+                    : "Do not enter passwords, API keys or other secrets in conversations."}
+                </p>
+              </div>
             )}
 
             {section === "contact" && (
