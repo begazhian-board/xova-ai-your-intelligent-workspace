@@ -208,7 +208,7 @@ export const Route = createFileRoute("/api/researcher")({
         }
 
         return Response.json({
-          report,
+          report: report.trim() + "\n\n" + completeSourcesReport,
           sources,
           query: parsed.data.query,
           researchedAt: new Date().toISOString(),
