@@ -5,7 +5,7 @@ import { getAIProviderConfig, aiProviderErrorCode } from "@/lib/ai-provider.serv
 import { z } from "zod";
 
 async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
@@ -64,9 +64,9 @@ export const Route = createFileRoute("/api/writer")({
           (arabic ? "نوع العمل: " : "Content type: ") + typeLabels[language][type],
           (arabic ? "الأسلوب: " : "Tone: ") + toneLabel[language][tone],
           (arabic ? "المطلوب: " : "Task: ") + task,
-          content.trim() ? (arabic ? "النص أو المعلومات المرفقة:\\n" : "Source text or notes:\\n") + content.trim() : "",
+          content.trim() ? (arabic ? "النص أو المعلومات المرفقة:\n" : "Source text or notes:\n") + content.trim() : "",
           arabic ? "اكتب النسخة النهائية كاملة وجاهزة للاستخدام." : "Write the complete final version, ready to use.",
-        ].filter(Boolean).join("\\n\\n");
+        ].filter(Boolean).join("\n\n");
 
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 60000);
