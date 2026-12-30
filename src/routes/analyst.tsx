@@ -104,7 +104,6 @@ function XovaAnalyst() {
     const parsed = lines.map((line) => splitCsvLine(line, delimiter));
     const width = Math.max(...parsed.map((row) => row.length));
     if (width < 2) return [];
-    const header = parsed[0];
     const numericColumn = Array.from({ length: width }, (_, index) => index).find((index) => parsed.slice(1).some((row) => toNumber(row[index] ?? "") !== null));
     if (numericColumn === undefined) return [];
     const nameColumn = Array.from({ length: width }, (_, index) => index).find((index) => index !== numericColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));
