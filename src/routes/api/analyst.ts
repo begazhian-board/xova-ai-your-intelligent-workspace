@@ -44,10 +44,10 @@ export const Route = createFileRoute("/api/analyst")({
           arabic ? "البيانات (قد تكون مقتطفًا من ملف أكبر):" : "Data (may be an excerpt from a larger file):",
           dataText,
           arabic ? "حلل ما هو موجود فقط، وإذا كانت البيانات غير كافية فقل ذلك بوضوح." : "Analyze only what is present; if the data is insufficient, say so clearly.",
-        ].filter(Boolean).join("\\n\\n");
+        ].filter(Boolean).join("\n\n");
 
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
+        const timeout = setTimeout(() => controller.abort(), 110000);
         try {
           const response = await fetch(config.endpoint, {
             method: "POST",
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/analyst")({
             body: JSON.stringify({
               model: config.model,
               temperature: 0.2,
-              max_tokens: 3000,
+              max_tokens: 1800,
               ...(config.endpoint.includes("api.cloudflare.com") ? { reasoning_effort: "low", options: { rejectIfBusy: true } } : {}),
               messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
             }),
