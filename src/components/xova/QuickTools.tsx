@@ -76,23 +76,23 @@ export function QuickTools({ onPick }: QuickToolsProps) {
         <span className="h-px flex-1" />
       </div>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <Link
           to="/images"
-          className="xv-quicktool-card xv-quicktool-featured xv-focus group flex items-center gap-3 rounded-2xl p-3.5 text-start transition-all"
+          className="xv-quicktool-card xv-quicktool-featured xv-focus group flex min-h-[76px] items-center gap-3 rounded-2xl p-3 text-start transition-all"
         >
-          <span className="xv-quicktool-icon xv-quicktool-icon-image grid h-11 w-11 shrink-0 place-items-center rounded-xl">
+          <span className="xv-quicktool-icon xv-quicktool-icon-image grid h-10 w-10 shrink-0 place-items-center rounded-xl">
             <XovaGlyph name="image" className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-bold">
+            <span className="block text-xs font-semibold">
               {lang === "ar" ? "استوديو الصور" : "Image studio"}
             </span>
-            <span className="mt-1 block text-[11px] leading-relaxed text-muted-foreground">
+            <span className="mt-1 block text-[10px] leading-4 text-muted-foreground">
               {lang === "ar" ? "ابتكر صورة جديدة" : "Create something visual"}
             </span>
           </span>
-          <XovaGlyph name="arrow" className="xv-quicktool-arrow h-4 w-4 shrink-0" />
+          <span className="xv-quicktool-number text-[10px] font-semibold">01</span>
         </Link>
 
         {tools.map(({ glyph, title, description, prompt, tone }, index) => (
@@ -100,7 +100,7 @@ export function QuickTools({ onPick }: QuickToolsProps) {
             key={title}
             type="button"
             onClick={() => onPick(prompt)}
-            className={`xv-quicktool-card xv-focus group flex w-full items-center gap-3 rounded-2xl p-3 text-start transition-all xv-quicktool-${tone}`}
+            className={`xv-quicktool-card xv-focus group flex min-h-[76px] w-full items-center gap-3 rounded-2xl p-3 text-start transition-all xv-quicktool-${tone}`}
           >
             <span className="xv-quicktool-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
               <XovaGlyph name={glyph as XovaGlyphName} className="h-[18px] w-[18px]" />
