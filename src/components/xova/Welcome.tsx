@@ -76,7 +76,7 @@ export function Welcome({
     {
       glyph: "brain",
       title: lang === "ar" ? "وكيل تحليل البيانات Analyst" : "Analyst agent",
-      description: lang === "ar" ? "حلل البيانات واعرض مقارنة الإيرادات والمصاريف وصافي الربح برسوم قابلة للتنزيل" : "Analyze data with revenue, expense and net-profit charts",
+      description: lang === "ar" ? "حلل البيانات واعرض مقارنة المخزون والمبيعات أو الإيرادات والمصاريف حسب الأعمدة المتاحة، مع رسوم قابلة للتنزيل" : "Analyze data with inventory and sales or revenue and expense charts based on available columns, with downloadable charts",
       action: "link-analyst",
       tone: "explain",
     },
