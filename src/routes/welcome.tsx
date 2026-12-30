@@ -2,7 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, BrainCircuit, Code2, FileText, Globe2,
-  Image as ImageIcon, MessageSquareText, Search, Settings2,
+  Image as ImageIcon, MessageSquareText, Search, Settings2, Palette,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -59,6 +59,14 @@ function WelcomePage() {
       points: ar
         ? ["تحليل جداول CSV والبيانات النصية", "مقارنة المخزون والمبيعات أو الإيرادات والمصروفات", "رسوم بيانية قابلة للتنزيل"]
         : ["Analyze CSV tables and text data", "Compare inventory and sales or revenue and expenses", "Downloadable charts"],
+    },
+    {
+      Icon: Palette,
+      title: "XOVA Designer",
+      body: ar ? "وكيل تصميم متخصص يجهز تصورات الهوية البصرية وواجهات المواقع والتطبيقات والحملات." : "A design agent for brand identities, website and app interfaces, and campaigns.",
+      points: ar
+        ? ["اقتراح لوحات ألوان وخطوط", "تخطيط العناصر والتكوين البصري", "إعداد وصف جاهز لتوليد صورة مرجعية"]
+        : ["Suggest color palettes and typography", "Plan layout and visual composition", "Prepare prompts for visual references"],
     },
     {
       Icon: Code2,
