@@ -74,6 +74,13 @@ export function Welcome({
       tone: "ideas",
     },
     {
+      glyph: "brain",
+      title: lang === "ar" ? "وكيل تحليل البيانات Analyst" : "Analyst agent",
+      description: lang === "ar" ? "حلل ملفات CSV والبيانات واستخرج النتائج والتوصيات" : "Analyze CSV files and data to find insights and recommendations",
+      action: "link-analyst",
+      tone: "explain",
+    },
+    {
       glyph: "workspace",
       title: lang === "ar" ? "صمّم موقع ويب" : "Build a website",
       description: lang === "ar" ? "ابدأ مشروعك مع XOVA Coder" : "Start a project with XOVA Coder",
@@ -209,6 +216,14 @@ export function Welcome({
             if (action === "link-writer") {
               return (
                 <Link key={action} to="/writer" className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}>
+                  {content}
+                </Link>
+              );
+            }
+
+            if (action === "link-analyst") {
+              return (
+                <Link key={action} to="/analyst" className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}>
                   {content}
                 </Link>
               );
