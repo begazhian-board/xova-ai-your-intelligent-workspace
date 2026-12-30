@@ -61,8 +61,8 @@ export function Welcome({
       title: lang === "ar" ? "وكيل البحث Researcher" : "Researcher agent",
       description:
         lang === "ar"
-          ? "اجمع مصادر أكثر وأنشئ تقارير أوضح بعناصر مرتبة"
-          : "Gather more sources and create clearer, structured reports",
+          ? "اعرض كل نتائج البحث وروابطها حتى لو تعذّر إنشاء التقرير الذكي"
+          : "Show every search result and source link even if AI report generation is unavailable",
       action: "link-researcher",
       tone: "search",
     },
