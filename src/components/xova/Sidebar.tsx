@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Bot, ChevronDown, Code2, Folder, Image as ImageIcon, LogOut, Palette, Pencil, PenLine, Search, Trash2, User, X } from "lucide-react";
