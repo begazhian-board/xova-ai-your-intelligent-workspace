@@ -4,7 +4,7 @@ import { getAIProviderConfig, aiProviderErrorCode } from "@/lib/ai-provider.serv
 import { z } from "zod";
 
 async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
 
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
@@ -127,9 +127,9 @@ export const Route = createFileRoute("/api/researcher")({
         const sourceText = sources
           .map(
             (source, index) =>
-              `[${index + 1}] ${source.title}\\n${source.url}\\n${source.snippet}`,
+              `[${index + 1}] ${source.title}\n${source.url}\n${source.snippet}`,
           )
-          .join("\\n\\n");
+          .join("\n\n");
 
         let aiResponse: Response;
         try {
@@ -152,7 +152,7 @@ export const Route = createFileRoute("/api/researcher")({
                     content:
                       "Research question: " +
                       parsed.data.query +
-                      "\\n\\nSources:\\n" +
+                      "\n\nSources:\n" +
                       sourceText,
                   },
                 ],
