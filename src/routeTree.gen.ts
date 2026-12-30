@@ -16,6 +16,7 @@ import { Route as CoderRouteImport } from './routes/coder'
 import { Route as ImagesRouteImport } from './routes/images'
 import { Route as ResearcherRouteImport } from './routes/researcher'
 import { Route as WriterRouteImport } from './routes/writer'
+import { Route as AnalystRouteImport } from './routes/analyst'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiCoderRouteImport } from './routes/api/coder'
 import { Route as ApiDiagnosticsRouteImport } from './routes/api/diagnostics'
@@ -23,6 +24,7 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiTitleRouteImport } from './routes/api/title'
 import { Route as ApiResearcherRouteImport } from './routes/api/researcher'
 import { Route as ApiWriterRouteImport } from './routes/api/writer'
+import { Route as ApiAnalystRouteImport } from './routes/api/analyst'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +54,11 @@ const ResearcherRoute = ResearcherRouteImport.update({
 const WriterRoute = WriterRouteImport.update({
   id: '/writer',
   path: '/writer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalystRoute = AnalystRouteImport.update({
+  id: '/analyst',
+  path: '/analyst',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImagesRoute = ImagesRouteImport.update({
@@ -89,6 +96,11 @@ const ApiWriterRoute = ApiWriterRouteImport.update({
   path: '/api/writer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAnalystRoute = ApiAnalystRouteImport.update({
+  id: '/api/analyst',
+  path: '/api/analyst',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiResearcherRoute = ApiResearcherRouteImport.update({
   id: '/api/researcher',
   path: '/api/researcher',
@@ -103,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/images': typeof ImagesRoute
   '/researcher': typeof ResearcherRoute
   '/writer': typeof WriterRoute
+  '/analyst': typeof AnalystRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
@@ -110,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/api/title': typeof ApiTitleRoute
   '/api/researcher': typeof ApiResearcherRoute
   '/api/writer': typeof ApiWriterRoute
+  '/api/analyst': typeof ApiAnalystRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,6 +162,7 @@ export interface FileRouteTypes {
     | '/images'
     | '/researcher'
     | '/writer'
+    | '/analyst'
     | '/api/chat'
     | '/api/coder'
     | '/api/diagnostics'
@@ -155,6 +170,7 @@ export interface FileRouteTypes {
     | '/api/title'
     | '/api/researcher'
     | '/api/writer'
+    | '/api/analyst'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/welcome'
@@ -194,6 +210,7 @@ export interface RootRouteChildren {
   ImagesRoute: typeof ImagesRoute
   ResearcherRoute: typeof ResearcherRoute
   WriterRoute: typeof WriterRoute
+  AnalystRoute: typeof AnalystRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiCoderRoute: typeof ApiCoderRoute
   ApiDiagnosticsRoute: typeof ApiDiagnosticsRoute
@@ -252,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WriterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analyst': {
+      id: '/analyst'
+      path: '/analyst'
+      fullPath: '/analyst'
+      preLoaderRoute: typeof AnalystRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/images': {
       id: '/images'
       path: '/images'
@@ -301,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWriterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/analyst': {
+      id: '/api/analyst'
+      path: '/api/analyst'
+      fullPath: '/api/analyst'
+      preLoaderRoute: typeof ApiAnalystRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/researcher': {
       id: '/api/researcher'
       path: '/api/researcher'
@@ -319,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImagesRoute: ImagesRoute,
   ResearcherRoute: ResearcherRoute,
   WriterRoute: WriterRoute,
+  AnalystRoute: AnalystRoute,
   ApiChatRoute: ApiChatRoute,
   ApiCoderRoute: ApiCoderRoute,
   ApiDiagnosticsRoute: ApiDiagnosticsRoute,
@@ -326,6 +358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTitleRoute: ApiTitleRoute,
   ApiResearcherRoute: ApiResearcherRoute,
   ApiWriterRoute: ApiWriterRoute,
+  ApiAnalystRoute: ApiAnalystRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
