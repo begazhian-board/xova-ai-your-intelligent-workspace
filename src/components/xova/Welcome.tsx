@@ -67,6 +67,13 @@ export function Welcome({
       tone: "search",
     },
     {
+      glyph: "idea",
+      title: lang === "ar" ? "وكيل الكتابة Writer" : "Writer agent",
+      description: lang === "ar" ? "اكتب المقالات والرسائل والمحتوى التسويقي" : "Create articles, emails and marketing content",
+      action: "link-writer",
+      tone: "ideas",
+    },
+    {
       glyph: "workspace",
       title: lang === "ar" ? "صمّم موقع ويب" : "Build a website",
       description: lang === "ar" ? "ابدأ مشروعك مع XOVA Coder" : "Start a project with XOVA Coder",
@@ -194,6 +201,14 @@ export function Welcome({
                   to="/researcher"
                   className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}
                 >
+                  {content}
+                </Link>
+              );
+            }
+
+            if (action === "link-writer") {
+              return (
+                <Link key={action} to="/writer" className={`xv-home-tool-card xv-home-tool-${tone} xv-focus group flex min-h-[126px] items-center gap-3 rounded-2xl border p-4 text-start transition-all`}>
                   {content}
                 </Link>
               );
