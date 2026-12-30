@@ -334,10 +334,11 @@ export function Sidebar({
                   </span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><BarChart3 className="h-[18px] w-[18px]" /></span>
-                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Analyst</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تحليل البيانات والملفات" : "Analyze data and files"}</span></span>
-                <span className="text-[9px] text-muted-foreground">{lang === "ar" ? "قريبًا" : "Soon"}</span>
+              <DropdownMenuItem asChild>
+                <Link to="/analyst" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><BarChart3 className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Analyst</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تحليل البيانات والملفات" : "Analyze data and files"}</span></span>
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-pink-500/10 text-pink-500"><Palette className="h-[18px] w-[18px]" /></span>
