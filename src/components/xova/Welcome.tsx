@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageSquare, Image as ImageIcon, Code2, Search, BarChart3, PenLine, ArrowUpLeft } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Code2, Search, BarChart3, PenLine } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export function Welcome({ onPick, displayName }: { onPick: (text: string) => void; displayName?: string | null }) {
@@ -46,7 +46,6 @@ export function Welcome({ onPick, displayName }: { onPick: (text: string) => voi
                 <span className="block text-sm font-bold">{title}</span>
                 <span className="mt-1 block text-xs leading-5 text-muted-foreground">{body}</span>
               </span>
-              <ArrowUpLeft className="absolute hidden"/>
             </Link>
           ))}
         </div>
