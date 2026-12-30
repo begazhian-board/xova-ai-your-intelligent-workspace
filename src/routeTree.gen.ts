@@ -16,7 +16,6 @@ import { Route as CoderRouteImport } from './routes/coder'
 import { Route as ImagesRouteImport } from './routes/images'
 import { Route as ResearcherRouteImport } from './routes/researcher'
 import { Route as WriterRouteImport } from './routes/writer'
-import { Route as AnalystRouteImport } from './routes/analyst'\nimport { Route as DesignerRouteImport } from './routes/designer'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiCoderRouteImport } from './routes/api/coder'
 import { Route as ApiDiagnosticsRouteImport } from './routes/api/diagnostics'
@@ -24,7 +23,6 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiTitleRouteImport } from './routes/api/title'
 import { Route as ApiResearcherRouteImport } from './routes/api/researcher'
 import { Route as ApiWriterRouteImport } from './routes/api/writer'
-import { Route as ApiAnalystRouteImport } from './routes/api/analyst'\nimport { Route as ApiDesignerRouteImport } from './routes/api/designer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,7 +113,6 @@ export interface FileRoutesByFullPath {
   '/images': typeof ImagesRoute
   '/researcher': typeof ResearcherRoute
   '/writer': typeof WriterRoute
-  '/analyst': typeof AnalystRoute\n  '/designer': typeof DesignerRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
@@ -123,7 +120,6 @@ export interface FileRoutesByFullPath {
   '/api/title': typeof ApiTitleRoute
   '/api/researcher': typeof ApiResearcherRoute
   '/api/writer': typeof ApiWriterRoute
-  '/api/analyst': typeof ApiAnalystRoute\n  '/api/designer': typeof ApiDesignerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -222,7 +218,6 @@ export interface RootRouteChildren {
   ImagesRoute: typeof ImagesRoute
   ResearcherRoute: typeof ResearcherRoute
   WriterRoute: typeof WriterRoute
-  AnalystRoute: typeof AnalystRoute\n  DesignerRoute: typeof DesignerRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiCoderRoute: typeof ApiCoderRoute
   ApiDiagnosticsRoute: typeof ApiDiagnosticsRoute
@@ -230,7 +225,6 @@ export interface RootRouteChildren {
   ApiTitleRoute: typeof ApiTitleRoute
   ApiResearcherRoute: typeof ApiResearcherRoute
   ApiWriterRoute: typeof ApiWriterRoute
-  ApiAnalystRoute: typeof ApiAnalystRoute\n  ApiDesignerRoute: typeof ApiDesignerRoute
 }
 
 declare module '@tanstack/react-router' {
