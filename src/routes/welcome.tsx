@@ -37,6 +37,30 @@ function WelcomePage() {
         : ["Find current information and sources", "Summarize search results", "Compare and organize findings"],
     },
     {
+      Icon: Search,
+      title: "XOVA Researcher",
+      body: ar ? "وكيل بحث متخصص يجمع نتائج الويب ومصادرها وينظمها في تقرير واضح." : "A dedicated research agent that gathers web results and sources into a clear report.",
+      points: ar
+        ? ["البحث المتقدم على الإنترنت", "عرض النتائج وروابط المصادر", "تلخيص المعلومات ومقارنتها"]
+        : ["Advanced web research", "Display results and source links", "Summarize and compare findings"],
+    },
+    {
+      Icon: FileText,
+      title: "XOVA Writer",
+      body: ar ? "وكيل كتابة يساعدك في إعداد المحتوى والمقالات والتقارير بصياغة منظمة." : "A writing agent for creating structured content, articles and reports.",
+      points: ar
+        ? ["كتابة المقالات والتقارير", "تنظيم الأفكار وصياغتها", "إعداد محتوى عربي وإنجليزي"]
+        : ["Write articles and reports", "Organize and refine ideas", "Create Arabic and English content"],
+    },
+    {
+      Icon: BrainCircuit,
+      title: "XOVA Analyst",
+      body: ar ? "وكيل لتحليل البيانات واستخراج المؤشرات والأنماط وعرض الرسوم البيانية المناسبة." : "A data analysis agent that finds metrics and patterns and displays relevant charts.",
+      points: ar
+        ? ["تحليل جداول CSV والبيانات النصية", "مقارنة المخزون والمبيعات أو الإيرادات والمصروفات", "رسوم بيانية قابلة للتنزيل"]
+        : ["Analyze CSV tables and text data", "Compare inventory and sales or revenue and expenses", "Downloadable charts"],
+    },
+    {
       Icon: Code2,
       title: "XOVA Coder",
       body: ar ? "حوّل وصف فكرتك إلى مشروع موقع ويب، وشاهد النتيجة قبل تصدير ملفات المشروع." : "Turn a written idea into a website project, preview the result and export its files.",
@@ -98,8 +122,8 @@ function WelcomePage() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
               {ar
-                ? "XOVA يجمع لك المحادثة الذكية والبحث على الإنترنت وإنشاء المواقع والصور وفهم الملفات في مساحة واحدة تساعدك على الانتقال من الفكرة إلى التنفيذ."
-                : "XOVA brings AI conversations, web research, website creation, image generation and file understanding into one workspace that helps you move from idea to execution."}
+                ? "XOVA يجمع لك المحادثة الذكية والبحث على الإنترنت ووكلاء متخصصين للبحث والكتابة وتحليل البيانات، مع إنشاء المواقع والصور وفهم الملفات في مساحة واحدة تساعدك على الانتقال من الفكرة إلى التنفيذ."
+                : "XOVA brings AI conversations, web search, specialized research, writing and data analysis agents, website creation, image generation and file understanding into one workspace that helps you move from idea to execution."}
             </p>
             <Link to="/auth" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-brand-foreground transition hover:opacity-90">
               {ar ? "ادخل إلى XOVA" : "Enter XOVA"} {ar ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
