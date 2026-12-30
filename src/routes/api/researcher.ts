@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/researcher")({
                 query: parsed.data.query,
                 topic: "general",
                 search_depth: parsed.data.depth,
-                max_results: parsed.data.depth === "advanced" ? 4 : 3,
+                max_results: parsed.data.depth === "advanced" ? 8 : 6,
                 include_answer: false,
                 include_raw_content: false,
               }),
@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/researcher")({
               {
                 title: source.title?.trim() || url.hostname,
                 url: url.toString(),
-                snippet: source.content.slice(0, 900),
+                snippet: source.content.slice(0, 1100),
               },
             ];
           } catch {
@@ -123,8 +123,8 @@ export const Route = createFileRoute("/api/researcher")({
 
         const system =
           parsed.data.language === "ar"
-            ? "أنت XOVA Researcher، وكيل بحث متخصص. استخدم المصادر المقدمة فقط ولا تخترع معلومات. اكتب تقريرًا عربيًا منظمًا بملخص ونتائج وتحليل وخلاصة، واستشهد بالمصادر بأرقام [1] حسب ترتيبها. وضح أي نقص أو تعارض."
-            : "You are XOVA Researcher, a careful research agent. Use only supplied sources and never invent claims. Write a structured report with summary, findings, analysis and conclusion. Cite sources as [1] in order and flag gaps or conflicts.";
+            ? "أنت XOVA Researcher، وكيل بحث متخصص. استخدم المصادر المقدمة فقط ولا تخترع معلومات. إذا طلب المستخدم عددًا محددًا من الأخبار أو العناصر، التزم بهذا العدد قدر الإمكان: أنشئ عنصرًا مستقلًا لكل خبر مختلف، ولا تكرر الخبر نفسه بصياغة أخرى. عند طلب خمسة أخبار، اكتب خمسة عناصر مرقمة من 1 إلى 5، ولكل عنصر عنوان وتاريخ وشرح موجز ورقم مصدر [n]. وزّع الاستشهادات على المصادر المتاحة ولا تعتمد على مصدر واحد إذا كانت هناك مصادر أخرى مناسبة. إذا لم تدعم المصادر خمسة أخبار مختلفة، اذكر ذلك بوضوح بدل اختلاق أخبار. اختم بملخص قصير."
+            : "You are XOVA Researcher, a careful research agent. Use only supplied sources and never invent claims. If the user requests a specific number of news items or entries, satisfy that count when the sources support it. For five news stories, provide five distinct numbered items (1–5), each with a title, date, brief explanation, and source citation [n]. Do not repeat the same story. Use multiple relevant sources where available. If fewer than five distinct stories are supported, say so clearly rather than inventing items. End with a brief summary.";
         const sourceText = sources
           .map(
             (source, index) =>
@@ -145,7 +145,7 @@ export const Route = createFileRoute("/api/researcher")({
               body: JSON.stringify({
                 model: config.model,
                 temperature: 0.2,
-                max_tokens: 1000,
+                max_tokens: 1800,
                 ...(config.endpoint.includes("api.cloudflare.com")
                   ? { reasoning_effort: "low", options: { rejectIfBusy: true } }
                   : {}),
