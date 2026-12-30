@@ -15,7 +15,7 @@ export const Route = createFileRoute("/analyst")({
 });
 
 type Result = { output: string; fileName?: string; createdAt: string };
-type ChartRow = { name: string; value: number };
+type ChartRow = { name: string; value: number; revenue?: number; expenses?: number; profit?: number };
 
 function toNumber(value: string) {
   const normalized = value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/٫/g, ".").replace(/٬/g, "").replace(/[,\s]/g, "");
@@ -101,17 +101,27 @@ function XovaAnalyst() {
   const chartData = useMemo<ChartRow[]>(() => {
     const lines = dataText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (lines.length < 2) return [];
-    const first = lines[0];
-    const delimiter = first.includes("\t") ? "\t" : first.includes(";") ? ";" : ",";
+    const delimiter = lines[0].includes("\\t") ? "\\t" : lines[0].includes(";") ? ";" : ",";
     const parsed = lines.map((line) => splitCsvLine(line, delimiter));
-    const width = Math.max(...parsed.map((row) => row.length));
-    if (width < 2) return [];
-    const numericColumn = Array.from({ length: width }, (_, index) => index).find((index) => parsed.slice(1).some((row) => toNumber(row[index] ?? "") !== null));
-    if (numericColumn === undefined) return [];
-    const nameColumn = Array.from({ length: width }, (_, index) => index).find((index) => index !== numericColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));
-    if (nameColumn === undefined) return [];
-    return parsed.slice(1).map((row, index) => ({ name: (row[nameColumn] ?? "").trim() || `${ar ? "صف" : "Row"} ${index + 1}`, value: toNumber(row[numericColumn] ?? "") ?? 0 })).filter((row) => row.name && Number.isFinite(row.value));
+    const headers = parsed[0].map((value) => value.trim().toLowerCase());
+    const findColumn = (patterns: RegExp[]) => headers.findIndex((header) => patterns.some((pattern) => pattern.test(header)));
+    const dateColumn = findColumn([/date|day|التاريخ|اليوم/]);
+    const revenueColumn = findColumn([/revenue|income|sales|الإيراد|الايراد|الإيرادات|الايرادات|الدخل|المبيعات/]);
+    const expensesColumn = findColumn([/expense|cost|المصروف|المصاريف|التكلفة|التكاليف/]);
+    const profitColumn = findColumn([/profit|net|الربح|صافي/]);
+    const nameColumn = dateColumn >= 0 ? dateColumn : headers.findIndex((header, index) => index !== revenueColumn && index !== expensesColumn && index !== profitColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));
+    if (nameColumn < 0) return [];
+    return parsed.slice(1).map((row, index) => {
+      const revenue = revenueColumn >= 0 ? toNumber(row[revenueColumn] ?? "") : null;
+      const expenses = expensesColumn >= 0 ? toNumber(row[expensesColumn] ?? "") : null;
+      const suppliedProfit = profitColumn >= 0 ? toNumber(row[profitColumn] ?? "") : null;
+      const profit = suppliedProfit ?? (revenue !== null && expenses !== null ? revenue - expenses : undefined);
+      const fallbackColumn = headers.findIndex((_, column) => column !== nameColumn && toNumber(row[column] ?? "") !== null);
+      return { name: (row[nameColumn] ?? "").trim() || `${ar ? "صف" : "Row"} ${index + 1}`, value: revenue ?? profit ?? (fallbackColumn >= 0 ? toNumber(row[fallbackColumn] ?? "") : 0) ?? 0, ...(revenue !== null ? { revenue } : {}), ...(expenses !== null ? { expenses } : {}), ...(profit !== undefined && profit !== null ? { profit } : {}) };
+    }).filter((row) => row.name && Number.isFinite(row.value));
   }, [dataText, ar]);
+  const hasFinancialColumns = chartData.some((row) => row.revenue !== undefined || row.expenses !== undefined || row.profit !== undefined);
+  const pieData = chartData.filter((row) => (row.revenue ?? row.profit ?? row.value) > 0).map((row) => ({ name: row.name, value: row.revenue ?? row.profit ?? row.value }));
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -218,12 +228,16 @@ function XovaAnalyst() {
         {busy && <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin" />{ar ? "بنراجع البيانات ونجهز التقرير..." : "Reviewing the data and preparing your report..."}</div>}
         {result && chartData.length > 0 && <section className="mb-8 grid gap-4 lg:grid-cols-2">
           <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "مقارنة المبيعات" : "Sales comparison"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "القيم محسوبة مباشرة من البيانات المدخلة" : "Values calculated directly from your input data"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-bar-chart", "xova-sales-bar-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
-            <div id="analyst-bar-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 36 }}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.14}/><XAxis dataKey="name" angle={-24} textAnchor="end" interval={0} height={58} tick={{ fill: "currentColor", fontSize: 11 }}/><YAxis tick={{ fill: "currentColor", fontSize: 11 }}/><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/><Bar dataKey="value" name={ar ? "المبيعات" : "Sales"} fill="#3984ed" radius={[6, 6, 0, 0]}/></BarChart></ResponsiveContainer></div>
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? (hasFinancialColumns ? "مقارنة الإيرادات والمصاريف" : "مقارنة البيانات") : (hasFinancialColumns ? "Revenue vs expenses" : "Data comparison")}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "مقارنة مباشرة من أعمدة البيانات الأصلية" : "Compared directly from the source columns"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-bar-chart", "xova-revenue-expenses.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
+            <div id="analyst-bar-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 36 }}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.14}/><XAxis dataKey="name" angle={-24} textAnchor="end" interval={0} height={58} tick={{ fill: "currentColor", fontSize: 11 }}/><YAxis tick={{ fill: "currentColor", fontSize: 11 }}/><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/>{hasFinancialColumns && chartData.some((row) => row.revenue !== undefined) && <Bar dataKey="revenue" name={ar ? "الإيرادات" : "Revenue"} fill="#3984ed" radius={[5, 5, 0, 0]}/ >}{hasFinancialColumns && chartData.some((row) => row.expenses !== undefined) && <Bar dataKey="expenses" name={ar ? "المصاريف" : "Expenses"} fill="#e5a33d" radius={[5, 5, 0, 0]}/ >}{!hasFinancialColumns && <Bar dataKey="value" name={ar ? "القيمة" : "Value"} fill="#3984ed" radius={[6, 6, 0, 0]}/>}</BarChart></ResponsiveContainer></div>
           </div>
+          {hasFinancialColumns && chartData.some((row) => row.profit !== undefined) && <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "صافي الربح اليومي" : "Daily net profit"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "الإيرادات ناقص المصاريف" : "Revenue minus expenses"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-profit-chart", "xova-net-profit.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
+            <div id="analyst-profit-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 36 }}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.14}/><XAxis dataKey="name" angle={-24} textAnchor="end" interval={0} height={58} tick={{ fill: "currentColor", fontSize: 11 }}/><YAxis tick={{ fill: "currentColor", fontSize: 11 }}/><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/><Bar dataKey="profit" name={ar ? "صافي الربح" : "Net profit"} fill="#22a06b" radius={[6, 6, 0, 0]}/></BarChart></ResponsiveContainer></div>
+          </div>}
           <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "نسبة كل منتج" : "Share by product"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "توزيع القيم من إجمالي البيانات" : "Distribution of values across the total"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-pie-chart", "xova-sales-pie-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
-            <div id="analyst-pie-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="48%" outerRadius={92} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}>{chartData.map((entry, index) => <Cell key={entry.name + index} fill={["#3984ed", "#22a06b", "#e5a33d", "#9866dc", "#dc6b75", "#4aa6b5"][index % 6]}/>)}</Pie><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/></PieChart></ResponsiveContainer></div>
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? (hasFinancialColumns ? "توزيع الإيرادات" : "نسبة كل عنصر") : (hasFinancialColumns ? "Revenue distribution" : "Share by item")}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "توزيع القيم الموجبة من البيانات المدخلة" : "Distribution of positive values from the input data"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-pie-chart", "xova-revenue-distribution.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
+            <div id="analyst-pie-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="48%" outerRadius={92} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}>{pieData.map((entry, index) => <Cell key={entry.name + index} fill={["#3984ed", "#22a06b", "#e5a33d", "#9866dc", "#dc6b75", "#4aa6b5"][index % 6]}/>)}</Pie><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/></PieChart></ResponsiveContainer></div>
           </div>
           {chartError && <p role="alert" className="text-sm text-destructive">{ar ? "تعذر تنزيل الرسم. جرّب مرة تانية." : "Could not export the chart. Please try again."}</p>}
         </section>}
