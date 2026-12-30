@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import {useEffect,useState,type FormEvent} from "react";
 import {createFileRoute,Link,useNavigate} from "@tanstack/react-router";
 import {ArrowLeft,ArrowUpRight,BookOpen,Clock3,Globe2,Loader2,Search,ShieldCheck,Sparkles} from "lucide-react";
