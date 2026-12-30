@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Palette, Sparkles, Loader2, Copy, ImagePlus } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -25,7 +25,7 @@ function XovaDesigner() {
   const [result, setResult] = useState("");
   const [imagePrompt, setImagePrompt] = useState("");
 
-  if (!loading && !user) void navigate({ to: "/auth", replace: true });
+  useEffect(() => { if (!loading && !user) void navigate({ to: "/auth", replace: true }); }, [loading, user, navigate]);
 
   const run = async (event: FormEvent) => {
     event.preventDefault();
