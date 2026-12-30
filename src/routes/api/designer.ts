@@ -5,7 +5,7 @@ import { getAIProviderConfig, aiProviderErrorCode } from "@/lib/ai-provider.serv
 import { z } from "zod";
 
 async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/api/designer")({
           const raw = result.choices?.[0]?.message?.content;
           const output = typeof raw === "string" ? raw : Array.isArray(raw) ? raw.map(part => part.text ?? "").join("") : "";
           if (!output.trim()) return Response.json({ error: "err.designerEmpty" }, { status: 502 });
-          const marker = /(?:^|\\n)\\s*IMAGE_PROMPT\\s*:?\\s*/i;
+          const marker = /(?:^|\n)\s*IMAGE_PROMPT\s*:?\s*/i;
           const match = marker.exec(output);
           const imagePrompt = match ? output.slice(match.index + match[0].length).trim() : "";
           const cleanOutput = match ? output.slice(0, match.index).trim() : output.trim();
