@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { getAIProviderConfig, aiProviderErrorCode } from "@/lib/ai-provider.server";
