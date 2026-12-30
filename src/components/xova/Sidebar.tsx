@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Folder, Image as ImageIcon, LogOut, Pencil, Trash2, User, X } from "lucide-react";
+import { BarChart3, Bot, ChevronDown, Code2, Folder, Image as ImageIcon, LogOut, Palette, Pencil, PenLine, Search, Trash2, User, X } from "lucide-react";
 import { XovaMark } from "./Logo";
 import { XovaGlyph } from "./XovaGlyph";
 import {
@@ -286,14 +286,61 @@ export function Sidebar({
             <XovaGlyph name="image" className="h-[17px] w-[17px]" />
             <span>{t("nav.imageStudio")}</span>
           </Link>
-          <Link
-            to="/coder"
-            onClick={() => onCloseDrawer?.()}
-            className="xv-sidebar-v3-nav-link xv-focus"
-          >
-            <XovaGlyph name="code" className="h-[17px] w-[17px]" />
-            <span>{t("nav.coder")}</span>
-          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="xv-sidebar-v3-nav-link xv-focus w-full"
+                aria-label={lang === "ar" ? "فتح الوكلاء" : "Open agents"}
+              >
+                <Bot className="h-[17px] w-[17px]" />
+                <span className="flex-1 text-start">{lang === "ar" ? "الوكلاء" : "Agents"}</span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              side="right"
+              sideOffset={8}
+              className="w-64 rounded-xl border border-border bg-popover p-1.5 shadow-xl"
+            >
+              <div className="px-2.5 pb-2 pt-1">
+                <p className="text-xs font-semibold">{lang === "ar" ? "وكلاء XOVA" : "XOVA Agents"}</p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  {lang === "ar" ? "اختار الوكيل المناسب لمهمتك" : "Choose the right agent for your task"}
+                </p>
+              </div>
+              <DropdownMenuItem asChild>
+                <Link to="/coder" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-500/10 text-blue-500"><Code2 className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold">{lang === "ar" ? "XOVA Coder" : "XOVA Coder"}</span>
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "برمجة وبناء المواقع" : "Code and build websites"}</span>
+                  </span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-500/10 text-violet-500"><Search className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Researcher</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "بحث وجمع المعلومات" : "Research and information"}</span></span>
+                <span className="text-[9px] text-muted-foreground">{lang === "ar" ? "قريبًا" : "Soon"}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/10 text-emerald-500"><PenLine className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Writer</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "كتابة وصناعة المحتوى" : "Writing and content"}</span></span>
+                <span className="text-[9px] text-muted-foreground">{lang === "ar" ? "قريبًا" : "Soon"}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><BarChart3 className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Analyst</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تحليل البيانات والملفات" : "Analyze data and files"}</span></span>
+                <span className="text-[9px] text-muted-foreground">{lang === "ar" ? "قريبًا" : "Soon"}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 opacity-70">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-pink-500/10 text-pink-500"><Palette className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Designer</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تصميم الواجهات والأفكار" : "Design interfaces and visuals"}</span></span>
+                <span className="text-[9px] text-muted-foreground">{lang === "ar" ? "قريبًا" : "Soon"}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
