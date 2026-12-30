@@ -131,12 +131,17 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
+  '/researcher': typeof ResearcherRoute
+  '/writer': typeof WriterRoute
+  '/analyst': typeof AnalystRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
   '/api/image': typeof ApiImageRoute
   '/api/title': typeof ApiTitleRoute
   '/api/researcher': typeof ApiResearcherRoute
+  '/api/writer': typeof ApiWriterRoute
+  '/api/analyst': typeof ApiAnalystRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -145,12 +150,17 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
+  '/researcher': typeof ResearcherRoute
+  '/writer': typeof WriterRoute
+  '/analyst': typeof AnalystRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
   '/api/image': typeof ApiImageRoute
   '/api/title': typeof ApiTitleRoute
   '/api/researcher': typeof ApiResearcherRoute
+  '/api/writer': typeof ApiWriterRoute
+  '/api/analyst': typeof ApiAnalystRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +189,8 @@ export interface FileRouteTypes {
     | '/coder'
     | '/images'
     | '/researcher'
+    | '/writer'
+    | '/analyst'
     | '/api/chat'
     | '/api/coder'
     | '/api/diagnostics'
@@ -216,6 +228,9 @@ export interface RootRouteChildren {
   ApiDiagnosticsRoute: typeof ApiDiagnosticsRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiTitleRoute: typeof ApiTitleRoute
+  ApiResearcherRoute: typeof ApiResearcherRoute
+  ApiWriterRoute: typeof ApiWriterRoute
+  ApiAnalystRoute: typeof ApiAnalystRoute
 }
 
 declare module '@tanstack/react-router' {
