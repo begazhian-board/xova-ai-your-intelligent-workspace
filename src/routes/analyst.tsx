@@ -18,11 +18,13 @@ type Result = { output: string; fileName?: string; createdAt: string };
 type ChartRow = { name: string; value: number };
 
 function toNumber(value: string) {
-  const normalized = value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/٫/g, ".").replace(/٬/g, "").replace(/[,\\s]/g, "");
-  if (!normalized || !/^-?\\d+(?:\\.\\d+)?$/.test(normalized)) return null;
+  const normalized = value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/٫/g, ".").replace(/٬/g, "").replace(/[,\s]/g, "");
+  if (!normalized || !/^-?\d+(?:\.\d+)?$/.test(normalized)) return null;
   const number = Number(normalized);
   return Number.isFinite(number) ? number : null;
-}\n\nasync function downloadChartPng(id: string, filename: string) {
+}
+
+async function downloadChartPng(id: string, filename: string) {
   const svg = document.querySelector(`#${id} svg`);
   if (!(svg instanceof SVGSVGElement)) return;
   const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -90,17 +92,17 @@ function XovaAnalyst() {
   }, [loading, user, navigate]);
 
   const rows = useMemo(() => {
-    const lines = dataText.split(/\\r?\\n/).filter((line) => line.trim()).slice(0, 8);
+    const lines = dataText.split(/\r?\n/).filter((line) => line.trim()).slice(0, 8);
     if (!lines.length) return [];
-    const delimiter = lines[0].includes("\\t") ? "\\t" : lines[0].includes(";") ? ";" : ",";
+    const delimiter = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
     return lines.map((line) => splitCsvLine(line, delimiter));
   }, [dataText]);
 
   const chartData = useMemo<ChartRow[]>(() => {
-    const lines = dataText.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+    const lines = dataText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (lines.length < 2) return [];
     const first = lines[0];
-    const delimiter = first.includes("\\t") ? "\\t" : first.includes(";") ? ";" : ",";
+    const delimiter = first.includes("\t") ? "\t" : first.includes(";") ? ";" : ",";
     const parsed = lines.map((line) => splitCsvLine(line, delimiter));
     const width = Math.max(...parsed.map((row) => row.length));
     if (width < 2) return [];
@@ -109,7 +111,8 @@ function XovaAnalyst() {
     const nameColumn = Array.from({ length: width }, (_, index) => index).find((index) => index !== numericColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));
     if (nameColumn === undefined) return [];
     return parsed.slice(1).map((row, index) => ({ name: (row[nameColumn] ?? "").trim() || `${ar ? "صف" : "Row"} ${index + 1}`, value: toNumber(row[numericColumn] ?? "") ?? 0 })).filter((row) => row.name && Number.isFinite(row.value));
-  }, [dataText, ar]);\n
+  }, [dataText, ar]);
+
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -223,7 +226,8 @@ function XovaAnalyst() {
             <div id="analyst-pie-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="48%" outerRadius={92} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}>{chartData.map((entry, index) => <Cell key={entry.name + index} fill={["#3984ed", "#22a06b", "#e5a33d", "#9866dc", "#dc6b75", "#4aa6b5"][index % 6]}/>)}</Pie><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/></PieChart></ResponsiveContainer></div>
           </div>
           {chartError && <p role="alert" className="text-sm text-destructive">{ar ? "تعذر تنزيل الرسم. جرّب مرة تانية." : "Could not export the chart. Please try again."}</p>}
-        </section>}\n
+        </section>}
+
         {result && <section className="rounded-3xl border border-border bg-card p-5 sm:p-8"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">{ar ? "تقرير التحليل" : "Analysis report"}</h2><button type="button" onClick={() => {void navigator.clipboard.writeText(result.output).then(() => setCopied(true));}} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Copy className="h-4 w-4" />{copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ التقرير" : "Copy report")}</button></div><article className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-p:leading-8 prose-li:leading-7"><ReactMarkdown remarkPlugins={[remarkGfm]}>{result.output}</ReactMarkdown></article></section>}
         {!result && !busy && <section className="grid gap-3 sm:grid-cols-3">{[{icon:FileSpreadsheet,title:ar?"تحليل الجداول":"Table analysis",desc:ar?"استيراد CSV ومعاينة البيانات قبل التحليل.":"Import CSV and preview data before analysis."},{icon:BarChart3,title:ar?"اكتشاف الأنماط":"Find patterns",desc:ar?"استخراج الاتجاهات والملاحظات من البيانات.":"Identify trends and useful observations."},{icon:FileText,title:ar?"تقرير واضح":"Clear reports",desc:ar?"ملخص ونتائج وتوصيات مع توضيح حدود البيانات.":"Summaries, findings and recommendations with limitations."}].map((item)=><div key={item.title} className="rounded-2xl border border-border bg-card p-4"><item.icon className="mb-3 h-5 w-5 text-muted-foreground"/><h2 className="mb-1 text-sm font-semibold">{item.title}</h2><p className="text-xs leading-6 text-muted-foreground">{item.desc}</p></div>)}</section>}
       </div>
