@@ -84,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/coder': typeof CoderRoute
   '/images': typeof ImagesRoute
   '/researcher': typeof ResearcherRoute
+  '/researcher': typeof ResearcherRoute
   '/api/chat': typeof ApiChatRoute
   '/api/coder': typeof ApiCoderRoute
   '/api/diagnostics': typeof ApiDiagnosticsRoute
@@ -136,6 +137,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/coder'
     | '/images'
+    | '/researcher'
     | '/api/chat'
     | '/api/coder'
     | '/api/diagnostics'
@@ -197,6 +199,13 @@ declare module '@tanstack/react-router' {
       path: '/coder'
       fullPath: '/coder'
       preLoaderRoute: typeof CoderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/researcher': {
+      id: '/researcher'
+      path: '/researcher'
+      fullPath: '/researcher'
+      preLoaderRoute: typeof ResearcherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/researcher': {
