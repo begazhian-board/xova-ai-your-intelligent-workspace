@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/researcher")({
                 query: parsed.data.query,
                 topic: "general",
                 search_depth: parsed.data.depth,
-                max_results: parsed.data.depth === "advanced" ? 8 : 6,
+                max_results: parsed.data.depth === "advanced" ? 10 : 8,
                 include_answer: false,
                 include_raw_content: false,
               }),
@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/researcher")({
               {
                 title: source.title?.trim() || url.hostname,
                 url: url.toString(),
-                snippet: source.content.slice(0, 1100),
+                snippet: source.content.slice(0, 700),
               },
             ];
           } catch {
@@ -132,6 +132,17 @@ export const Route = createFileRoute("/api/researcher")({
           )
           .join("\n\n");
 
+        const completeSourcesReport = [
+          parsed.data.language === "ar"
+            ? "## كل نتائج البحث"
+            : "## All search results",
+          ...sources.map((source, index) =>
+            parsed.data.language === "ar"
+              ? `### ${index + 1}. ${source.title}\\n\\n${source.snippet}\\n\\nالمصدر: ${source.url}`
+              : `### ${index + 1}. ${source.title}\\n\\n${source.snippet}\\n\\nSource: ${source.url}`,
+          ),
+        ].join("\\n\\n");
+
         let aiResponse: Response;
         try {
           aiResponse = await fetchWithTimeout(
@@ -145,7 +156,7 @@ export const Route = createFileRoute("/api/researcher")({
               body: JSON.stringify({
                 model: config.model,
                 temperature: 0.2,
-                max_tokens: 1800,
+                max_tokens: 1200,
                 ...(config.endpoint.includes("api.cloudflare.com")
                   ? { reasoning_effort: "low", options: { rejectIfBusy: true } }
                   : {}),
@@ -166,7 +177,8 @@ export const Route = createFileRoute("/api/researcher")({
           );
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") {
-            return Response.json({ error: "err.aiTimeout" }, { status: 504 });
+            console.warn("Researcher AI timed out; returning all Tavily results");
+            return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
           }
           console.error("Researcher AI request failed", error);
           return Response.json({ error: "err.researchFailed" }, { status: 502 });
@@ -194,7 +206,7 @@ export const Route = createFileRoute("/api/researcher")({
               ? raw.map((part) => part.text ?? "").join("")
               : "";
         if (!report.trim()) {
-          return Response.json({ error: "err.researchEmpty" }, { status: 502 });
+          return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
         }
 
         return Response.json({
