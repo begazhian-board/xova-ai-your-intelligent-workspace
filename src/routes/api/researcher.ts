@@ -15,7 +15,7 @@ const schema=z.object({query:z.string().trim().min(3).max(6000),language:z.enum(
 export const Route=createFileRoute("/api/researcher")({server:{handlers:{POST:async({request})=>{
  const user=await authenticate(request);if(!user)return Response.json({error:"err.auth"},{status:401});
  const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return Response.json({error:"err.researchRequest"},{status:400});
- const key=process.env["TAVILY_API_KEY"];if(!key)return Response.json({error:"err.researchConfig"},{status:503});
+ const key=process.env["TAVILY_API_KEY_2"];if(!key)return Response.json({error:"err.researchConfig"},{status:503});
  const config=getAIProviderConfig("chat");if(!config)return Response.json({error:"err.aiConfig"},{status:503});
  const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),90000);
  try{
