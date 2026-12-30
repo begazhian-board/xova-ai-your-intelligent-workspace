@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getAIProviderConfig, aiProviderErrorCode } from "@/lib/ai-provider.server";
 import { z } from "zod";
 async function authenticate(request: Request) {
- const token=request.headers.get("authorization")?.replace(/^Bearer\\s+/i,""); if(!token)return null;
+ const token=request.headers.get("authorization")?.replace(/^Bearer\s+/i,""); if(!token)return null;
  const url=process.env["SUPABASE_URL"]??process.env["VITE_SUPABASE_URL"];
  const key=process.env["SUPABASE_PUBLISHABLE_KEY"]??process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
  if(!url||!key)return null;
@@ -24,7 +24,7 @@ export const Route=createFileRoute("/api/researcher")({server:{handlers:{POST:as
   const sources=(data.results??[]).flatMap(s=>{if(!s.url||!s.content)return[];try{const u=new URL(s.url);if(!["http:","https:"].includes(u.protocol))return[];return[{title:s.title?.trim()||u.hostname,url:u.toString(),snippet:s.content.slice(0,2200)}]}catch{return[]}});
   if(!sources.length)return Response.json({error:"err.researchEmpty"},{status:404});
   const system=parsed.data.language==="ar"?"أنت XOVA Researcher، وكيل بحث متخصص. استخدم المصادر المقدمة فقط ولا تخترع معلومات. اكتب تقريرًا عربيًا منظمًا بملخص ونتائج وتحليل وخلاصة، واستشهد بالمصادر بأرقام [1] حسب ترتيبها. وضح أي نقص أو تعارض.":"You are XOVA Researcher, a careful research agent. Use only supplied sources and never invent claims. Write a structured report with summary, findings, analysis and conclusion. Cite sources as [1] in order and flag gaps or conflicts.";
-  const sourceText=sources.map((s,i)=>"["+(i+1)+"] "+s.title+"\\n"+s.url+"\\n"+s.snippet).join("\\n\\n");
+  const sourceText=sources.map((s,i)=>"["+(i+1)+"] "+s.title+"\n"+s.url+"\n"+s.snippet).join("\n\n");
   const ai=await fetch(config.endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+config.apiKey},body:JSON.stringify({model:config.model,temperature:0.2,max_tokens:5000,messages:[{role:"system",content:system},{role:"user",content:"Research question: "+parsed.data.query+"\\n\\nSources:\\n"+sourceText}]}),signal:abort.signal});
   if(!ai.ok){const detail=(await ai.text()).slice(0,800);console.error("Researcher AI error",ai.status,detail);return Response.json({error:aiProviderErrorCode(ai.status,detail)},{status:502});}
   const result=await ai.json() as {choices?:Array<{message?:{content?:string|Array<{text?:string}>}} >};
