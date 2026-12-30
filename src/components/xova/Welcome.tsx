@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageSquare, Image as ImageIcon, Code2, Search, BarChart3, PenLine, Palette, ArrowUpRight } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Code2, Search, BarChart3, PenLine, ArrowUpRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export function Welcome({ onPick, displayName }: { onPick: (text: string) => void; displayName?: string | null }) {
@@ -11,7 +11,6 @@ export function Welcome({ onPick, displayName }: { onPick: (text: string) => voi
     { to: "/coder", icon: Code2, title: "XOVA Coder", body: ar ? "حوّل فكرتك إلى موقع ويب مع معاينة مباشرة." : "Turn your idea into a website with a live preview.", tone: "text-blue-500 bg-blue-500/10" },
     { to: "/analyst", icon: BarChart3, title: ar ? "تحليل البيانات" : "Data Analysis", body: ar ? "حلّل بياناتك واكتشف المؤشرات والاتجاهات بالرسوم." : "Analyze data, discover trends, and visualize results.", tone: "text-amber-500 bg-amber-500/10" },
     { to: "/writer", icon: PenLine, title: ar ? "الكتابة الذكية" : "AI Writer", body: ar ? "اكتب المقالات والتقارير والمحتوى التسويقي." : "Create articles, reports, and marketing content.", tone: "text-emerald-500 bg-emerald-500/10" },
-    { to: "/designer", icon: Palette, title: "XOVA Designer", body: ar ? "جهّز أفكار الهوية البصرية وتصميم الواجهات." : "Develop visual identities and interface concepts.", tone: "text-fuchsia-500 bg-fuchsia-500/10" },
     { to: "/images", icon: ImageIcon, title: ar ? "استوديو الصور" : "Image Studio", body: ar ? "حوّل وصفك إلى صور إبداعية." : "Turn your descriptions into creative images.", tone: "text-violet-500 bg-violet-500/10" },
   ];
   return (
