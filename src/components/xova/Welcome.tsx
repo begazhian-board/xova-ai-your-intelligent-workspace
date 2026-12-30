@@ -76,7 +76,7 @@ export function Welcome({
     {
       glyph: "brain",
       title: lang === "ar" ? "وكيل تحليل البيانات Analyst" : "Analyst agent",
-      description: lang === "ar" ? "حلل ملفات CSV والبيانات واستخرج النتائج والتوصيات" : "Analyze CSV files and data to find insights and recommendations",
+      description: lang === "ar" ? "حلل البيانات واعرض تقارير ورسومًا بيانية قابلة للتنزيل" : "Analyze data with reports and downloadable charts",
       action: "link-analyst",
       tone: "explain",
     },
