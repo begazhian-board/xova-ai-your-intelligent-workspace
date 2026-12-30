@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/researcher")({
                 query: parsed.data.query,
                 topic: "general",
                 search_depth: parsed.data.depth,
-                max_results: parsed.data.depth === "advanced" ? 6 : 4,
+                max_results: parsed.data.depth === "advanced" ? 4 : 3,
                 include_answer: false,
                 include_raw_content: false,
               }),
@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/researcher")({
               {
                 title: source.title?.trim() || url.hostname,
                 url: url.toString(),
-                snippet: source.content.slice(0, 1800),
+                snippet: source.content.slice(0, 900),
               },
             ];
           } catch {
@@ -145,7 +145,10 @@ export const Route = createFileRoute("/api/researcher")({
               body: JSON.stringify({
                 model: config.model,
                 temperature: 0.2,
-                max_tokens: 3200,
+                max_tokens: 1000,
+                ...(config.endpoint.includes("api.cloudflare.com")
+                  ? { reasoning_effort: "low", options: { rejectIfBusy: true } }
+                  : {}),
                 messages: [
                   { role: "system", content: system },
                   {
