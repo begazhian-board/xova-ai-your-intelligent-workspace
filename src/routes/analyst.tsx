@@ -15,7 +15,44 @@ export const Route = createFileRoute("/analyst")({
 });
 
 type Result = { output: string; fileName?: string; createdAt: string };
-type ChartRow = { name: string; value: number };\n\nfunction toNumber(value: string) {\n  const normalized = value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/٫/g, ".").replace(/٬/g, "").replace(/[,\\s]/g, "");\n  if (!normalized || !/^-?\\d+(?:\\.\\d+)?$/.test(normalized)) return null;\n  const number = Number(normalized);\n  return Number.isFinite(number) ? number : null;\n}\n\nasync function downloadChartPng(id: string, filename: string) {\n  const svg = document.querySelector(`#${id} svg`);\n  if (!(svg instanceof SVGSVGElement)) return;\n  const clone = svg.cloneNode(true) as SVGSVGElement;\n  const bounds = svg.getBoundingClientRect();\n  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");\n  clone.setAttribute("width", String(Math.max(1, Math.round(bounds.width * 2))));\n  clone.setAttribute("height", String(Math.max(1, Math.round(bounds.height * 2))));\n  const serialized = new XMLSerializer().serializeToString(clone);\n  const blob = new Blob([serialized], { type: "image/svg+xml;charset=utf-8" });\n  const url = URL.createObjectURL(blob);\n  try {\n    const image = new Image();\n    image.src = url;\n    await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("chart-export")); });\n    const canvas = document.createElement("canvas");\n    canvas.width = Math.max(1, Math.round(bounds.width * 2));\n    canvas.height = Math.max(1, Math.round(bounds.height * 2));\n    const context = canvas.getContext("2d");\n    if (!context) throw new Error("canvas-unavailable");\n    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";\n    context.fillRect(0, 0, canvas.width, canvas.height);\n    context.drawImage(image, 0, 0, canvas.width, canvas.height);\n    const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("png-export")), "image/png"));\n    const link = document.createElement("a");\n    link.href = URL.createObjectURL(png);\n    link.download = filename;\n    link.click();\n    URL.revokeObjectURL(link.href);\n  } finally { URL.revokeObjectURL(url); }\n}
+type ChartRow = { name: string; value: number };
+
+function toNumber(value: string) {
+  const normalized = value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/٫/g, ".").replace(/٬/g, "").replace(/[,\\s]/g, "");
+  if (!normalized || !/^-?\\d+(?:\\.\\d+)?$/.test(normalized)) return null;
+  const number = Number(normalized);
+  return Number.isFinite(number) ? number : null;
+}\n\nasync function downloadChartPng(id: string, filename: string) {
+  const svg = document.querySelector(`#${id} svg`);
+  if (!(svg instanceof SVGSVGElement)) return;
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const bounds = svg.getBoundingClientRect();
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(Math.max(1, Math.round(bounds.width * 2))));
+  clone.setAttribute("height", String(Math.max(1, Math.round(bounds.height * 2))));
+  const serialized = new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([serialized], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    image.src = url;
+    await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("chart-export")); });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bounds.width * 2));
+    canvas.height = Math.max(1, Math.round(bounds.height * 2));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("canvas-unavailable");
+    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--background").trim() || "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("png-export")), "image/png"));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(png);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } finally { URL.revokeObjectURL(url); }
+}
 
 function splitCsvLine(line: string, delimiter: string) {
   const cells: string[] = [];
@@ -45,7 +82,8 @@ function XovaAnalyst() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-  const [copied, setCopied] = useState(false);\n  const [chartError, setChartError] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [chartError, setChartError] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/auth", replace: true });
@@ -58,7 +96,22 @@ function XovaAnalyst() {
     return lines.map((line) => splitCsvLine(line, delimiter));
   }, [dataText]);
 
-  const chartData = useMemo<ChartRow[]>(() => {\n    const lines = dataText.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);\n    if (lines.length < 2) return [];\n    const first = lines[0];\n    const delimiter = first.includes("\\t") ? "\\t" : first.includes(";") ? ";" : ",";\n    const parsed = lines.map((line) => splitCsvLine(line, delimiter));\n    const width = Math.max(...parsed.map((row) => row.length));\n    if (width < 2) return [];\n    const header = parsed[0];\n    const numericColumn = Array.from({ length: width }, (_, index) => index).find((index) => parsed.slice(1).some((row) => toNumber(row[index] ?? "") !== null));\n    if (numericColumn === undefined) return [];\n    const nameColumn = Array.from({ length: width }, (_, index) => index).find((index) => index !== numericColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));\n    if (nameColumn === undefined) return [];\n    return parsed.slice(1).map((row, index) => ({ name: (row[nameColumn] ?? "").trim() || `${ar ? "صف" : "Row"} ${index + 1}`, value: toNumber(row[numericColumn] ?? "") ?? 0 })).filter((row) => row.name && Number.isFinite(row.value));\n  }, [dataText, ar]);\n\n  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
+  const chartData = useMemo<ChartRow[]>(() => {
+    const lines = dataText.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+    if (lines.length < 2) return [];
+    const first = lines[0];
+    const delimiter = first.includes("\\t") ? "\\t" : first.includes(";") ? ";" : ",";
+    const parsed = lines.map((line) => splitCsvLine(line, delimiter));
+    const width = Math.max(...parsed.map((row) => row.length));
+    if (width < 2) return [];
+    const header = parsed[0];
+    const numericColumn = Array.from({ length: width }, (_, index) => index).find((index) => parsed.slice(1).some((row) => toNumber(row[index] ?? "") !== null));
+    if (numericColumn === undefined) return [];
+    const nameColumn = Array.from({ length: width }, (_, index) => index).find((index) => index !== numericColumn && parsed.slice(1).some((row) => (row[index] ?? "").trim() && toNumber(row[index] ?? "") === null));
+    if (nameColumn === undefined) return [];
+    return parsed.slice(1).map((row, index) => ({ name: (row[nameColumn] ?? "").trim() || `${ar ? "صف" : "Row"} ${index + 1}`, value: toNumber(row[numericColumn] ?? "") ?? 0 })).filter((row) => row.name && Number.isFinite(row.value));
+  }, [dataText, ar]);\n
+  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const ext = file.name.split(".").pop()?.toLowerCase();
@@ -161,7 +214,18 @@ function XovaAnalyst() {
         </section>
 
         {busy && <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin" />{ar ? "بنراجع البيانات ونجهز التقرير..." : "Reviewing the data and preparing your report..."}</div>}
-        {result && chartData.length > 0 && <section className="mb-8 grid gap-4 lg:grid-cols-2">\n          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">\n            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "مقارنة المبيعات" : "Sales comparison"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "القيم محسوبة مباشرة من البيانات المدخلة" : "Values calculated directly from your input data"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-bar-chart", "xova-sales-bar-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>\n            <div id="analyst-bar-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 36 }}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.14}/><XAxis dataKey="name" angle={-24} textAnchor="end" interval={0} height={58} tick={{ fill: "currentColor", fontSize: 11 }}/><YAxis tick={{ fill: "currentColor", fontSize: 11 }}/><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/><Bar dataKey="value" name={ar ? "المبيعات" : "Sales"} fill="#3984ed" radius={[6, 6, 0, 0]}/></BarChart></ResponsiveContainer></div>\n          </div>\n          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">\n            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "نسبة كل منتج" : "Share by product"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "توزيع القيم من إجمالي البيانات" : "Distribution of values across the total"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-pie-chart", "xova-sales-pie-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>\n            <div id="analyst-pie-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="48%" outerRadius={92} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}>{chartData.map((entry, index) => <Cell key={entry.name + index} fill={["#3984ed", "#22a06b", "#e5a33d", "#9866dc", "#dc6b75", "#4aa6b5"][index % 6]}/>)}</Pie><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/></PieChart></ResponsiveContainer></div>\n          </div>\n          {chartError && <p role="alert" className="text-sm text-destructive">{ar ? "تعذر تنزيل الرسم. جرّب مرة تانية." : "Could not export the chart. Please try again."}</p>}\n        </section>}\n\n        {result && <section className="rounded-3xl border border-border bg-card p-5 sm:p-8"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">{ar ? "تقرير التحليل" : "Analysis report"}</h2><button type="button" onClick={() => {void navigator.clipboard.writeText(result.output).then(() => setCopied(true));}} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Copy className="h-4 w-4" />{copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ التقرير" : "Copy report")}</button></div><article className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-p:leading-8 prose-li:leading-7"><ReactMarkdown remarkPlugins={[remarkGfm]}>{result.output}</ReactMarkdown></article></section>}
+        {result && chartData.length > 0 && <section className="mb-8 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "مقارنة المبيعات" : "Sales comparison"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "القيم محسوبة مباشرة من البيانات المدخلة" : "Values calculated directly from your input data"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-bar-chart", "xova-sales-bar-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
+            <div id="analyst-bar-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 36 }}><CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.14}/><XAxis dataKey="name" angle={-24} textAnchor="end" interval={0} height={58} tick={{ fill: "currentColor", fontSize: 11 }}/><YAxis tick={{ fill: "currentColor", fontSize: 11 }}/><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/><Bar dataKey="value" name={ar ? "المبيعات" : "Sales"} fill="#3984ed" radius={[6, 6, 0, 0]}/></BarChart></ResponsiveContainer></div>
+          </div>
+          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-bold">{ar ? "نسبة كل منتج" : "Share by product"}</h2><p className="mt-1 text-xs text-muted-foreground">{ar ? "توزيع القيم من إجمالي البيانات" : "Distribution of values across the total"}</p></div><button type="button" onClick={() => void downloadChartPng("analyst-pie-chart", "xova-sales-pie-chart.png").catch(() => setChartError(true))} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Download className="h-4 w-4"/>{ar ? "تنزيل PNG" : "Download PNG"}</button></div>
+            <div id="analyst-pie-chart" className="h-72 w-full" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="48%" outerRadius={92} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}>{chartData.map((entry, index) => <Cell key={entry.name + index} fill={["#3984ed", "#22a06b", "#e5a33d", "#9866dc", "#dc6b75", "#4aa6b5"][index % 6]}/>)}</Pie><Tooltip formatter={(value) => Number(value).toLocaleString(lang)} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }}/></PieChart></ResponsiveContainer></div>
+          </div>
+          {chartError && <p role="alert" className="text-sm text-destructive">{ar ? "تعذر تنزيل الرسم. جرّب مرة تانية." : "Could not export the chart. Please try again."}</p>}
+        </section>}\n
+        {result && <section className="rounded-3xl border border-border bg-card p-5 sm:p-8"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">{ar ? "تقرير التحليل" : "Analysis report"}</h2><button type="button" onClick={() => {void navigator.clipboard.writeText(result.output).then(() => setCopied(true));}} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs hover:bg-hover"><Copy className="h-4 w-4" />{copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ التقرير" : "Copy report")}</button></div><article className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-bold prose-p:leading-8 prose-li:leading-7"><ReactMarkdown remarkPlugins={[remarkGfm]}>{result.output}</ReactMarkdown></article></section>}
         {!result && !busy && <section className="grid gap-3 sm:grid-cols-3">{[{icon:FileSpreadsheet,title:ar?"تحليل الجداول":"Table analysis",desc:ar?"استيراد CSV ومعاينة البيانات قبل التحليل.":"Import CSV and preview data before analysis."},{icon:BarChart3,title:ar?"اكتشاف الأنماط":"Find patterns",desc:ar?"استخراج الاتجاهات والملاحظات من البيانات.":"Identify trends and useful observations."},{icon:FileText,title:ar?"تقرير واضح":"Clear reports",desc:ar?"ملخص ونتائج وتوصيات مع توضيح حدود البيانات.":"Summaries, findings and recommendations with limitations."}].map((item)=><div key={item.title} className="rounded-2xl border border-border bg-card p-4"><item.icon className="mb-3 h-5 w-5 text-muted-foreground"/><h2 className="mb-1 text-sm font-semibold">{item.title}</h2><p className="text-xs leading-6 text-muted-foreground">{item.desc}</p></div>)}</section>}
       </div>
     </main>
