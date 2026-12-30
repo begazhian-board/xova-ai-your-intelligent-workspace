@@ -76,7 +76,7 @@ export function Welcome({
     {
       glyph: "brain",
       title: lang === "ar" ? "وكيل تحليل البيانات Analyst" : "Analyst agent",
-      description: lang === "ar" ? "حلل البيانات واعرض تقارير ورسومًا بيانية قابلة للتنزيل" : "Analyze data with reports and downloadable charts",
+      description: lang === "ar" ? "حلل البيانات واعرض مقارنة الإيرادات والمصاريف وصافي الربح برسوم قابلة للتنزيل" : "Analyze data with revenue, expense and net-profit charts",
       action: "link-analyst",
       tone: "explain",
     },
