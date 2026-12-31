@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { XovaGlyph } from "./XovaGlyph";
+import { DeveloperSignature } from "./DeveloperSignature";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -20,7 +21,14 @@ import {
 export type DeviceLayoutPreference = "auto" | "mobile" | "tablet" | "desktop";
 
 type SectionId =
-  "general" | "ai" | "chat" | "appearance" | "account" | "privacy" | "contact" | "about";
+  | "general"
+  | "ai"
+  | "chat"
+  | "appearance"
+  | "account"
+  | "privacy"
+  | "contact"
+  | "about";
 
 const SECTIONS: SectionId[] = [
   "general",
@@ -614,13 +622,14 @@ export function SettingsDialog({
             )}
 
             {section === "about" && (
-              <div className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold">
-                  {t("app.name")} · {t("app.by")}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {t("settings.about.desc")}
-                </p>
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-sm font-semibold">{t("app.name")}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {t("settings.about.desc")}
+                  </p>
+                </div>
+                <DeveloperSignature variant="about" />
               </div>
             )}
           </div>

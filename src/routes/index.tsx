@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowDown, Info, X } from "lucide-react";
 import { toast } from "sonner";
 import { Composer } from "@/components/xova/Composer";
+import { DeveloperSignature } from "@/components/xova/DeveloperSignature";
 import { Message } from "@/components/xova/Message";
 import { Sidebar } from "@/components/xova/Sidebar";
 import { SettingsDialog } from "@/components/xova/SettingsDialog";
@@ -562,6 +563,9 @@ function Workspace() {
             onSeedConsumed={() => setDraft(null)}
           />
         </div>
+        <footer className="xv-developer-footer">
+          <DeveloperSignature variant="compact" />
+        </footer>
       </main>
 
       {workspacePreferences.showQuickTools && messages.length > 0 && (

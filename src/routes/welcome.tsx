@@ -5,6 +5,7 @@ import {
   Image as ImageIcon, MessageSquareText, Search, Settings2 ,
 } from "lucide-react";
 import { BrandPrint, XovaWordmark } from "@/components/xova/Logo";
+import { DeveloperSignature } from "@/components/xova/DeveloperSignature";
 import { LanguageSwitch } from "@/components/xova/LanguageSwitch";
 import { useI18n } from "@/lib/i18n";
 
@@ -124,7 +125,7 @@ function WelcomePage() {
          <p>{body}</p><ul>{points.map(point=><li key={point}>{point}</li>)}</ul>
        </details>)}</div>
       </section>
-      <footer><XovaWordmark/><span>by Begad</span><Link to="/auth">{ar?"ابدأ الآن":"Get started"}</Link></footer>
+      <footer className="xv-landing-footer"><XovaWordmark/><DeveloperSignature/><Link to="/auth">{ar?"ابدأ الآن":"Get started"}</Link></footer>
     </main>
   );
 }
