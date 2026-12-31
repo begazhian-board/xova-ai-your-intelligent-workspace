@@ -26,6 +26,7 @@ import { useI18n } from "@/lib/i18n";
 import { newId } from "@/lib/xova";
 import { createProjectZip } from "@/lib/coder-zip";
 import { createCoderStarter } from "@/lib/coder-starter";
+import { inlinePreviewImages, normalizeCoderWebsite } from "@/lib/coder-quality";
 
 export const Route = createFileRoute("/coder")({
   head: () => ({
@@ -103,6 +104,7 @@ function cleanAssetPath(value: string) {
 }
 
 function buildPreviewHtml(files: ProjectFile[]) {
+  files = normalizeCoderWebsite(files);
   const index = files.find((file) => file.path.toLowerCase() === "index.html");
   if (!index) return "";
 
@@ -169,7 +171,7 @@ function buildPreviewHtml(files: ProjectFile[]) {
       ? html.replace(/<head\b[^>]*>/i, (tag) => tag + viewport)
       : viewport + html;
   }
-  return html;
+  return inlinePreviewImages(html, files);
 }
 
 function friendlyError(code: string | undefined, lang: string) {

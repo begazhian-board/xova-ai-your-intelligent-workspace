@@ -37,7 +37,8 @@ test("dedicated instruction model switches only Coder's direct Cloudflare reques
     },
   );
   expect(calls).toBe(1);
-  expect(result.files[0].content).toBe(html);
+  expect(result.files[0].content).toContain("data-xova-quality");
+  expect(result.files[0].content).toContain("<h1>قائمة .</h1>");
 });
 
 test("the user's actual Arabic restaurant prompt has a useful responsive local starter", () => {

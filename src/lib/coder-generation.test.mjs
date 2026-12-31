@@ -38,7 +38,9 @@ test("one bounded Cloudflare-compatible request produces a working standalone in
   );
   expect(requests).toBe(1);
   expect(result.name).toBe("مقهى");
-  expect(result.files).toEqual([{ path: "index.html", content: html }]);
+  expect(result.files[0].path).toBe("index.html");
+  expect(result.files[0].content).toContain("data-xova-quality");
+  expect(result.files[0].content).toContain("<h1>قائمة</h1>");
 });
 
 test("stream split across chunks, terminal event and output length preserve complete HTML", async () => {
@@ -62,7 +64,8 @@ test("stream split across chunks, terminal event and output length preserve comp
         { headers: { "content-type": "text/event-stream" } },
       ),
   );
-  expect(result.files[0].content).toBe(html);
+  expect(result.files[0].content).toContain("data-xova-quality");
+  expect(result.files[0].content).toContain("<h1>قائمة</h1>");
 });
 
 test("incomplete truncated HTML is not a successful build", async () => {
@@ -96,10 +99,9 @@ test("legacy multi-file JSON edits retain untouched files", async () => {
     signal(),
     async () => completion("Here are the changes:\n```json\n" + update + "\n```"),
   );
-  expect(result.files).toEqual([
-    { path: "index.html", content: index },
-    { path: "style.css", content: "body{color:blue}" },
-  ]);
+  expect(result.files[0].content).toContain('<link rel="stylesheet" href="style.css">');
+  expect(result.files[0].content).toContain("<h1>قائمة</h1>");
+  expect(result.files[1]).toEqual({ path: "style.css", content: "body{color:blue}" });
 });
 
 test("reject unsafe paths, duplicates and do not retry rate limits", async () => {
