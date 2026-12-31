@@ -29,10 +29,8 @@ function findCategory(prompt: string): Category | null {
     )
   )
     return "restaurant";
-  if (
-    /متجر|تسوق|تسوّق|ملابس|سلة|منتجات|e-commerce|ecommerce|store|shop|shopping cart/i.test(prompt)
-  )
-    return "store";
+  if (/متجر|تسوق|تسوّق|ملابس|سلة|منتجات/i.test(prompt)) return "store";
+  if (/e-commerce|ecommerce|store|shop|shopping cart/i.test(prompt)) return "store";
   if (
     /بورتفوليو|معرض أعمال|معرض اعمال|موقع شخصي|سيرة ذاتية|portfolio|personal website/i.test(prompt)
   )
