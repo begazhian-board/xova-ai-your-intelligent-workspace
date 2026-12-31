@@ -16,8 +16,9 @@ export interface ProjectFile {
   content: string;
 }
 
-/** Use the dedicated code instruction model only on the existing direct Workers AI endpoint.
- * Cloudflare docs: https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
+/** Use the multilingual instruction model for Coder's structured plans and code edits.
+ * The older Coder model reproduced corrupted/duplicated text in live Playground tests.
+ * https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/
  */
 export function selectCoderProvider(provider: AIProviderConfig): AIProviderConfig {
   const endpoint = new URL(provider.endpoint);
@@ -25,7 +26,7 @@ export function selectCoderProvider(provider: AIProviderConfig): AIProviderConfi
     endpoint.hostname === "api.cloudflare.com" &&
     /^\/client\/v4\/accounts\/[^/]+\/ai\/v1\/chat\/completions$/.test(endpoint.pathname)
   ) {
-    return { ...provider, model: "@cf/qwen/qwen2.5-coder-32b-instruct" };
+    return { ...provider, model: "@cf/qwen/qwen3.8-27b" };
   }
   return provider;
 }
@@ -220,7 +221,9 @@ export function parseCoderProject(
 
 function extractText(value: unknown) {
   if (typeof value === "string") return value;
-  if (!Array.isArray(value)) return "";
+  if (!Array.isArray(value)) {
+    return value !== null && typeof value === "object" ? JSON.stringify(value) : "";
+  }
   return value
     .map((part) =>
       part && typeof part === "object" && typeof part.text === "string" ? part.text : "",
@@ -286,7 +289,8 @@ async function readCompletion(
       throw new CoderProviderError(502, "Invalid provider stream event");
     }
     providerError(chunk);
-    for (const choice of chunk.choices ?? []) {
+    // Completions request one choice; ignore alternative choices rather than joining them.
+    for (const choice of (chunk.choices ?? []).slice(0, 1)) {
       const delta = extractText(choice.delta?.content);
       bytes += encoder.encode(delta).byteLength;
       if (bytes > MAX_RESPONSE_BYTES) throw new CoderProviderError(413, "Response too large");
@@ -386,7 +390,8 @@ export async function generateCoderProject(
       max_tokens: maxTokens,
       ...(structured ? { temperature: 0.2 } : {}),
       ...(provider.model === "@cf/qwen/qwen3.8-27b" ? { reasoning_effort: "low" } : {}),
-      stream: true,
+      // Plans are consumed only when complete. Avoid duplicated stream deltas.
+      stream: !structured,
     }),
     signal,
   };
@@ -411,9 +416,17 @@ export async function generateCoderProject(
   if (completion.finishReason === "content_filter")
     throw new CoderProviderError(400, "Filtered completion");
   if (structured) {
+    const planText = (raw: string) => {
+      const cleaned = cleanResponse(raw);
+      const blocks = [...raw.matchAll(/```json\s*([\s\S]*?)```/gi)];
+      // Do not discard a credential-like payload present outside a fence.
+      if (/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-|sb_secret_)[a-zA-Z0-9_-]{16,}/.test(raw))
+        return raw;
+      return blocks.length === 1 ? blocks[0]![1]!.trim() : cleaned;
+    };
     let spec: SiteSpec;
     try {
-      spec = parsePlan(cleanResponse(completion.text), prompt, previous);
+      spec = parsePlan(planText(completion.text), prompt, previous);
     } catch (error) {
       const issue = planIssue(error);
       console.warn("XOVA Coder site plan rejected", { issue });
@@ -455,7 +468,7 @@ export async function generateCoderProject(
       if (corrected.finishReason === "content_filter")
         throw new CoderProviderError(400, "Filtered completion");
       try {
-        spec = parsePlan(cleanResponse(corrected.text), prompt, previous);
+        spec = parsePlan(planText(corrected.text), prompt, previous);
       } catch (repairError) {
         console.warn("XOVA Coder corrected plan rejected", { issue: planIssue(repairError) });
         if (corrected.finishReason === "length")

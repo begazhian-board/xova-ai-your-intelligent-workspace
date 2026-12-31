@@ -15,8 +15,8 @@ const direct = {
 const html =
   '<!DOCTYPE html><html lang="ar"><head><title>مطعم</title></head><body><h1>قائمة .</h1></body></html>';
 
-test("dedicated instruction model switches only Coder's direct Cloudflare request", async () => {
-  expect(selectCoderProvider(direct).model).toBe("@cf/qwen/qwen2.5-coder-32b-instruct");
+test("multilingual instruction model is selected only for direct Cloudflare", async () => {
+  expect(selectCoderProvider(direct).model).toBe("@cf/qwen/qwen3.8-27b");
   expect(direct.model).toBe("@cf/qwen/qwen3.8-27b");
   expect(
     selectCoderProvider({ ...direct, endpoint: "https://example.invalid/chat/completions" }).model,
@@ -31,8 +31,8 @@ test("dedicated instruction model switches only Coder's direct Cloudflare reques
     async (_url, init) => {
       calls++;
       const request = JSON.parse(init.body);
-      expect(request.model).toBe("@cf/qwen/qwen2.5-coder-32b-instruct");
-      expect(request.reasoning_effort).toBeUndefined();
+      expect(request.model).toBe("@cf/qwen/qwen3.8-27b");
+      expect(request.reasoning_effort).toBe("low");
       return Response.json({ choices: [{ message: { content: html }, finish_reason: "stop" }] });
     },
   );
