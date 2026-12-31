@@ -21,14 +21,7 @@ import {
 export type DeviceLayoutPreference = "auto" | "mobile" | "tablet" | "desktop";
 
 type SectionId =
-  | "general"
-  | "ai"
-  | "chat"
-  | "appearance"
-  | "account"
-  | "privacy"
-  | "contact"
-  | "about";
+  "general" | "ai" | "chat" | "appearance" | "account" | "privacy" | "contact" | "about";
 
 const SECTIONS: SectionId[] = [
   "general",
