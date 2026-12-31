@@ -1,6 +1,7 @@
 import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { createCoderStarter } from "@/lib/coder-starter";
 import { aiProviderErrorCode, getAIProviderConfig } from "@/lib/ai-provider.server";
 
 import {
@@ -14,10 +15,11 @@ interface WireBody {
   prompt?: string;
   projectName?: string;
   files?: ProjectFile[];
+  language?: "ar" | "en";
 }
 
 const MAX_PROMPT_LENGTH = 6_000;
-const PROVIDER_TIMEOUT_MS = 80_000;
+const PROVIDER_TIMEOUT_MS = 75_000;
 const requestBuckets = new Map<string, number[]>();
 
 async function authenticate(request: Request) {
@@ -55,10 +57,6 @@ export const Route = createFileRoute("/api/coder")({
           return Response.json({ error: "err.coderRate" }, { status: 429 });
         }
 
-        // Use the exact same configured model as chat: chat success confirms this provider/model pair works.
-        const provider = getAIProviderConfig("chat");
-        if (!provider) return Response.json({ error: "err.aiConfig" }, { status: 503 });
-
         let body: WireBody;
         try {
           body = (await readJsonObject(request, 1_200_000)) as WireBody;
@@ -79,6 +77,17 @@ export const Route = createFileRoute("/api/coder")({
             ? body.projectName.trim().slice(0, 80)
             : "New website";
 
+        const starter =
+          files.length === 0
+            ? createCoderStarter(prompt, projectName, body.language === "ar" ? "ar" : "en")
+            : null;
+        const provider = getAIProviderConfig("coder");
+        if (!provider) {
+          return starter
+            ? Response.json(starter)
+            : Response.json({ error: "err.aiConfig" }, { status: 503 });
+        }
+
         const timeoutController = new AbortController();
         const timeoutId = setTimeout(() => timeoutController.abort(), PROVIDER_TIMEOUT_MS);
         const providerSignal = AbortSignal.any([request.signal, timeoutController.signal]);
@@ -94,6 +103,12 @@ export const Route = createFileRoute("/api/coder")({
           return Response.json(generated);
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
+          // The starter is a real local website, not a fabricated AI result. Never substitute it
+          // for an existing site on a failed edit, and never turn a provider content filter into success.
+          if (starter && (!(error instanceof CoderProviderError) || error.statusCode !== 400)) {
+            console.warn("XOVA Coder returned a local starter after generation failure");
+            return Response.json(starter);
+          }
           if (timeoutController.signal.aborted) {
             return Response.json({ error: "err.coderTimeout" }, { status: 504 });
           }

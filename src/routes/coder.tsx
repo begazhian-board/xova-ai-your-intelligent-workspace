@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { newId } from "@/lib/xova";
 import { createProjectZip } from "@/lib/coder-zip";
+import { createCoderStarter } from "@/lib/coder-starter";
 
 export const Route = createFileRoute("/coder")({
   head: () => ({
@@ -52,6 +53,7 @@ interface CoderProject {
   updatedAt: string;
 }
 interface CoderResponse {
+  source?: "starter" | "ai";
   error?: string;
   name?: string;
   description?: string;
@@ -373,10 +375,37 @@ function XovaCoder() {
     setBusy(true);
     setMobileTab("preview");
 
+    const localStarter =
+      project.files.length === 0
+        ? createCoderStarter(text, project.name, isArabic ? "ar" : "en")
+        : null;
+    let previewedStarter = false;
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("err.auth");
+
+      if (localStarter) {
+        previewedStarter = true;
+        updateProject(projectId, (current) => ({
+          ...current,
+          name: localStarter.name,
+          description: localStarter.description,
+          files: localStarter.files,
+          messages: [
+            ...current.messages,
+            {
+              id: newId(),
+              role: "assistant",
+              content: isArabic
+                ? "المعاينة الحالية قالب مبدئي محلي؛ جاري توليد النسخة المخصصة بالذكاء الاصطناعي."
+                : "The preview is a local starter while AI builds your custom version.",
+            },
+          ],
+          updatedAt: new Date().toISOString(),
+        }));
+        setPreviewRefresh((value) => value + 1);
+      }
 
       const response = await fetch("/api/coder", {
         signal: AbortSignal.timeout(90_000),
@@ -389,6 +418,7 @@ function XovaCoder() {
           prompt: text,
           projectName: project.name,
           files: project.files,
+          language: isArabic ? "ar" : "en",
         }),
       });
       const responseText = await response.text();
@@ -416,7 +446,11 @@ function XovaCoder() {
         id: newId(),
         role: "assistant",
         content:
-          payload.description ||
+          (payload.source === "starter"
+            ? isArabic
+              ? "تعذر توليد النسخة المخصصة بالذكاء الاصطناعي. يمكنك تجربة القالب المحلي وتنزيله أو طلب التعديل عليه."
+              : "AI generation could not finish. You can try, download, or edit the local starter."
+            : payload.description) ||
           (isArabic
             ? "تم تحديث الموقع. راجع المعاينة، وتقدر تطلب أي تعديل."
             : "The website has been updated. Check the preview and ask for any changes."),
@@ -442,7 +476,11 @@ function XovaCoder() {
       const assistantLine: ChatLine = {
         id: newId(),
         role: "assistant",
-        content: friendlyError(code, lang),
+        content: previewedStarter
+          ? isArabic
+            ? "تعذر توليد النسخة المخصصة بالذكاء الاصطناعي. القالب المحلي ما زال موجودًا ويمكنك تجربته وتنزيله."
+            : "AI generation did not finish. Your local starter remains available to try and download."
+          : friendlyError(code, lang),
       };
       updateProject(projectId, (current) => ({
         ...current,
@@ -451,7 +489,7 @@ function XovaCoder() {
       }));
       // Keep the request available for a retry while preserving the last successful files.
       setPrompt((current) => current || text);
-      setMobileTab("chat");
+      if (!previewedStarter) setMobileTab("chat");
     } finally {
       setBusy(false);
     }
