@@ -42,7 +42,7 @@ export function renderSite(spec: SiteSpec) {
   }
   function controls() {
     return `<form id="filters"><label>${t("بحث", "Search")}<input type="search" id="query"></label>
- <label>${t("النوع", "Category")}<select id="category"><option value="">${t("الكل", "All")}</option>${[...new Set(catalog.map((i) => i.tag!))].map(option).join("")}</select></label>
+ <label>${t("النوع", "Category")}<select id="category"><option value="">${t("الكل", "All")}</option>${[...new Set(catalog.map((i) => i.tag ?? t("عام", "General")))].map(option).join("")}</select></label>
  <label>${t("أقصى سعر", "Maximum price")} (${currency})<input id="price" min="0" step="any" type="number"></label>
  <button type="reset">${t("إعادة ضبط", "Reset")}</button><output id="resultCount" aria-live="polite"></output></form>`;
   }
@@ -54,7 +54,7 @@ export function renderSite(spec: SiteSpec) {
         const title = escape(i.title),
           detail = escape(i.detail);
         if (faq) return `<details><summary>${title}</summary><p>${detail}</p></details>`;
-        return `<article ${product ? `data-product data-price="${i.price}" data-tag="${escape(i.tag!)}"` : ""}>
+        return `<article ${product ? `data-product data-price="${i.price ?? ""}" data-tag="${escape(i.tag ?? t("عام", "General"))}"` : ""}>
  ${product || s.kind === "work" ? illustration(1 + (index % 6)) : ""}
  <small>${i.tag ? escape(i.tag) : String(index + 1).padStart(2, "0")}</small>
  <h3>${title}</h3><p>${detail}</p>

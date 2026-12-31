@@ -55,6 +55,7 @@ interface CoderProject {
   updatedAt: string;
 }
 interface CoderResponse {
+  diagnostic?: string;
   error?: string;
   name?: string;
   description?: string;
@@ -380,6 +381,7 @@ function XovaCoder() {
     setBusy(true);
     setMobileTab("preview");
 
+    let diagnostic: string | undefined;
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
@@ -417,6 +419,8 @@ function XovaCoder() {
             file.content.trim(),
         )
       ) {
+        if (typeof payload.diagnostic === "string" && payload.diagnostic.length <= 250)
+          diagnostic = payload.diagnostic;
         throw new Error(payload?.error ?? "err.coderGeneration");
       }
 
@@ -450,7 +454,7 @@ function XovaCoder() {
       const assistantLine: ChatLine = {
         id: newId(),
         role: "assistant",
-        content: friendlyError(code, lang),
+        content: friendlyError(code, lang) + (diagnostic ? " [" + diagnostic + "]" : ""),
       };
       updateProject(projectId, (current) => ({
         ...current,

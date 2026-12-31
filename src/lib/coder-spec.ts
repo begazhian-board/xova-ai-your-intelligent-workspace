@@ -106,6 +106,8 @@ const sectionAliases: Record<string, string> = {
   المنتجات: "catalog",
   الدورات: "catalog",
   الملابس: "catalog",
+  "قائمة الطعام": "catalog",
+  "قائمة طعام": "catalog",
   "من نحن": "about",
   "اتصل بنا": "contact",
   "تواصل معنا": "contact",
@@ -209,7 +211,10 @@ function requirements(prompt: string) {
   const brief = prompt
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
     .replace(/\bsix\b|ستة|ست\s+(?=دورات|كورسات)/gi, "6");
-  const needed = kind.options.filter((k) => rules[k]?.test(brief));
+  const affirmative = brief
+    .replace(/\b(?:no|without|remove|delete|exclude)\s+(?:the\s+)?[^,;.!،؛]+/gi, "")
+    .replace(/(?:بدون|بلا|احذف|حذف|شيل|من غير)\s+[^,;.!،؛]+/g, "");
+  const needed = kind.options.filter((k) => rules[k]?.test(affirmative));
   const minimum: Partial<Record<SiteSection["kind"], number>> = {};
   for (const k of needed) {
     const words = counts[k];
@@ -220,9 +225,12 @@ function requirements(prompt: string) {
   return {
     needed,
     minimum,
-    filter: /filter|\bsearch\b|فلتر|تصفية|بحث/i.test(brief),
-    cart: /\bcart\b|basket|سلة|سله/i.test(brief),
-    prices: /prices?|pricing|[اأ]سعار|سعر/i.test(brief),
+    filter:
+      /\bfilters?\b|\bfiltering\b|\bsearch (?:bar|box|field|products|catalog|items)\b|فلتر|تصفية|(?:شريط|خانة|مربع|خاصية)\s*(?:ال)?بحث/i.test(
+        affirmative,
+      ),
+    cart: /\b(?:shopping cart|cart|basket)\b|سلة|سله/i.test(affirmative),
+    prices: /prices?|pricing|[اأ]سعار|سعر/i.test(affirmative),
   };
 }
 
@@ -289,8 +297,10 @@ export function parsePlan(raw: string, prompt: string, old?: SiteSpec): SiteSpec
       continue;
     }
     if (
-      !["hours", "location", "faq", "pricing"].includes(s.kind) &&
-      items.some((i) => i.detail.length < 14)
+      !["hours", "location", "faq", "pricing", "catalog"].includes(s.kind) &&
+      items.length > 0 &&
+      items.every((i) => i.detail.length < 14) &&
+      !s.text
     )
       throw Error("short item detail");
     const listRequired = ["catalog", "faq", "pricing"].includes(s.kind) || count > 0 || prior > 0;
@@ -299,9 +309,14 @@ export function parsePlan(raw: string, prompt: string, old?: SiteSpec): SiteSpec
     if (s.kind === "pricing" && items.some((i) => i.price === undefined))
       throw Error("missing pricing");
     if (s.kind === "catalog") {
-      if (items.length < Math.max(3, count) || items.some((i) => !i.tag || i.price === undefined))
+      // A catalog is also used for menus, galleries, listings and courses without commercial details.
+      // Price is mandatory for a cart, or when prices were explicitly requested, not for every catalog.
+      if (
+        items.length < Math.max(1, count) ||
+        ((spec.features.includes("cart") || req.prices) && items.some((i) => i.price === undefined))
+      )
         throw Error("missing catalog details");
-      if (spec.features.includes("filter") && new Set(items.map((i) => i.tag)).size < 2)
+      if (spec.features.includes("filter") && items.some((i) => !i.tag))
         throw Error("filter has no choices");
       if (new Set(items.map((i) => i.detail)).size !== items.length)
         throw Error("repeated details");

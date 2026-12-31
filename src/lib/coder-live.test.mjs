@@ -34,3 +34,95 @@ for (const [name, { prompt, plan }] of Object.entries(liveSites)) {
     if (name === "portfolio") expect(index).toContain("مختارات من أعمالي");
   });
 }
+
+const genericPlan = {
+  name: "Open Horizons",
+  headline: "Understanding the world with thoughtful research",
+  intro:
+    "An independent demonstration website for a research organization and its public projects.",
+  sections: [
+    {
+      kind: "about",
+      title: "About the center",
+      text: "We present research themes and show how interdisciplinary teams investigate important questions.",
+    },
+    { kind: "contact", title: "Contact us" },
+  ],
+};
+test("a research topic is not a mandatory search widget, and wrapper response is supported", async () => {
+  let calls = 0;
+  const result = await generateCoderProject(
+    { endpoint: "https://example.invalid/chat/completions", model: "mock", apiKey: "mock" },
+    "Build a search-and-rescue group website with an about us section and contact us, no testimonials",
+    "New",
+    [],
+    new AbortController().signal,
+    async () => {
+      calls++;
+      return Response.json({ result: { response: genericPlan } });
+    },
+  );
+  expect(calls).toBe(1);
+  expect(result.files[0].content).toContain("Open Horizons");
+  expect(result.files[0].content).not.toContain('id="filters"');
+});
+test("a food menu without prices is valid and keeps the actual model content", async () => {
+  const plan = {
+    ...genericPlan,
+    name: "مطعم رواق",
+    lang: "ar",
+    headline: "قائمة أكلات موسمية",
+    intro: "مجموعة أطباق متنوعة بنكهات مميزة ومكونات طازجة.",
+    sections: [
+      {
+        kind: "menu",
+        title: "قائمة الطعام",
+        items: [
+          { title: "شوربة", detail: "شوربة خضار" },
+          { title: "سلطة", detail: "سلطة طازجة" },
+        ],
+      },
+      { kind: "contact", title: "اتصل بنا" },
+    ],
+  };
+  let calls = 0;
+  const result = await generateCoderProject(
+    { endpoint: "https://example.invalid/chat/completions", model: "mock", apiKey: "mock" },
+    "موقع مطعم مع قائمة طعام",
+    "New",
+    [],
+    new AbortController().signal,
+    async () => {
+      calls++;
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify(plan) }, finish_reason: "stop" }],
+      });
+    },
+  );
+  expect(calls).toBe(1);
+  expect(result.files[0].content).toContain("شوربة خضار");
+  expect(result.files[0].content).not.toContain('data-price="undefined"');
+});
+test("failed response reports safe diagnostics without exposing raw completion", async () => {
+  let count = 0;
+  try {
+    await generateCoderProject(
+      { endpoint: "https://example.invalid/chat/completions", model: "mock", apiKey: "mock" },
+      "site",
+      "New",
+      [],
+      new AbortController().signal,
+      async () => {
+        count++;
+        return Response.json({
+          choices: [{ message: { content: "not-json-private-message" }, finish_reason: "stop" }],
+        });
+      },
+    );
+    throw Error("expected rejection");
+  } catch (error) {
+    expect(count).toBe(2);
+    expect(error.diagnostic).toContain("invalid JSON");
+    expect(error.diagnostic).not.toContain("private-message");
+  }
+});

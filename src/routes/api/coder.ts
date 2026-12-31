@@ -104,6 +104,7 @@ export const Route = createFileRoute("/api/coder")({
             });
             return Response.json(
               {
+                ...(error.diagnostic ? { diagnostic: error.diagnostic } : {}),
                 error:
                   error.code ??
                   (error.statusCode === 413

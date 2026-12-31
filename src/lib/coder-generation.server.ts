@@ -42,6 +42,7 @@ export class CoderProviderError extends Error {
     readonly statusCode: number,
     readonly detail: string,
     readonly code?: string,
+    readonly diagnostic?: string,
   ) {
     super("Coder provider request failed");
   }
@@ -237,6 +238,9 @@ interface CompletionPayload {
     delta?: { content?: unknown };
     finish_reason?: string | null;
   }>;
+  // Some Workers AI-compatible gateways return the native response wrapper.
+  response?: unknown;
+  result?: { response?: unknown; choices?: CompletionPayload["choices"] };
   error?: { message?: string; type?: string; code?: string | number };
 }
 
@@ -261,8 +265,10 @@ async function readCompletion(
       throw new CoderProviderError(502, "Invalid provider response");
     }
     providerError(payload);
-    const choice = payload.choices?.[0];
-    const text = extractText(choice?.message?.content);
+    const choice = payload.choices?.[0] ?? payload.result?.choices?.[0];
+    const text = extractText(
+      choice?.message?.content ?? payload.result?.response ?? payload.response,
+    );
     if (encoder.encode(text).byteLength > MAX_RESPONSE_BYTES)
       throw new CoderProviderError(413, "Response too large");
     return { text, finishReason: choice?.finish_reason ?? null };
@@ -422,8 +428,29 @@ export async function generateCoderProject(
       // Do not discard a credential-like payload present outside a fence.
       if (/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-|sb_secret_)[a-zA-Z0-9_-]{16,}/.test(raw))
         return raw;
-      return blocks.length === 1 ? blocks[0]![1]!.trim() : cleaned;
+      if (blocks.length === 1) return blocks[0]![1]!.trim();
+      // A provider may prefix or follow the JSON with commentary. Only recover a complete
+      // balanced object, never partial JSON or HTML or any raw credentials.
+      if (!cleaned.startsWith("{")) {
+        const extracted = parseJsonProject(cleaned);
+        if (extracted) return JSON.stringify(extracted);
+      }
+      return cleaned;
     };
+    const failure = (issue: string, text: string, phase: string) =>
+      new CoderProviderError(
+        422,
+        "Invalid or incomplete site plan",
+        "err.coderSpec",
+        (provider.model === "@cf/qwen/qwen3.8-27b" ? "Q38" : "custom") +
+          "/" +
+          phase +
+          "/" +
+          (text.trim().length ? issue : "empty completion") +
+          "/" +
+          text.length +
+          " chars",
+      );
     let spec: SiteSpec;
     try {
       spec = parsePlan(planText(completion.text), prompt, previous);
@@ -440,7 +467,7 @@ export async function generateCoderProject(
         Date.now() - started > 30_000 ||
         issue === "credential-like content"
       )
-        throw new CoderProviderError(422, "Invalid or incomplete site plan", "err.coderSpec");
+        throw failure(issue, completion.text, "initial");
       const repair = await fetcher(provider.endpoint, {
         ...init,
         body: JSON.stringify({
@@ -473,7 +500,7 @@ export async function generateCoderProject(
         console.warn("XOVA Coder corrected plan rejected", { issue: planIssue(repairError) });
         if (corrected.finishReason === "length")
           throw new CoderProviderError(413, "Incomplete plan");
-        throw new CoderProviderError(422, "Invalid or incomplete site plan", "err.coderSpec");
+        throw failure(planIssue(repairError), corrected.text, "repair");
       }
     }
     const rendered = renderSite(spec);
