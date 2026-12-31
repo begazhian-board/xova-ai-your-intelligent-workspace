@@ -205,3 +205,16 @@ test("credential-like, output-limit, and quota errors do not trigger another req
     expect(requests).toBe(1);
   }
 });
+
+test("editing a priced catalog preserves its currency and filter/cart settings", async () => {
+  const original = await generate(sites.shop.prompt, { ...sites.shop.spec, currency: "EGP" });
+  const edited = await generate(
+    "change headline",
+    { headline: "A fresh collection for every day" },
+    original.files,
+  );
+  const before = JSON.parse(original.files.find((file) => file.path === "xova-site.json").content);
+  const after = JSON.parse(edited.files.find((file) => file.path === "xova-site.json").content);
+  expect(after.currency).toBe(before.currency);
+  expect(after.features).toEqual(before.features);
+});

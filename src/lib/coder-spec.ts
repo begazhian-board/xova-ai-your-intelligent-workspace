@@ -388,6 +388,13 @@ export function parsePlan(raw: string, prompt: string, old?: SiteSpec): SiteSpec
     const patch = fields
       .partial()
       .extend({
+        // Zod 4 applies nested defaults in optional properties. Patches must
+        // retain the old currency and interactive features unless explicitly set.
+        currency: z.string().trim().min(1).max(12).optional(),
+        features: z
+          .array(z.enum(["filter", "cart"]))
+          .max(2)
+          .optional(),
         sections: z.array(section).min(1).max(15).optional(),
         version: z.literal(1).optional(),
       })
@@ -485,7 +492,11 @@ export function planIssue(error: unknown): string {
         (issue) =>
           (issue.path
             .map((key) =>
-              typeof key === "number" ? String(key) : safeKeys.has(key) ? key : "field",
+              typeof key === "number"
+                ? String(key)
+                : typeof key === "string" && safeKeys.has(key)
+                  ? key
+                  : "field",
             )
             .join(".") || "object") +
           ": " +
