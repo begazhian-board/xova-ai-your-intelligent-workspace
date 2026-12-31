@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Attachment, ChatMessage, ModeId, SourceRef } from "@/lib/xova";
 import { newId } from "@/lib/xova";
+import { selectChatContext } from "@/lib/chat-contract";
 
 const SOURCES_PREFIX = "\u241E SOURCES ";
 const TRAILER_PREFIX = "\u241F";
@@ -302,7 +303,7 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
             responseStyle: configRef.current.responseStyle,
             language: configRef.current.language,
             preferredName: configRef.current.displayName ?? null,
-            messages: history.map((message) => ({
+            messages: selectChatContext(history).map((message) => ({
               role: message.role,
               content: message.content,
               attachments: message.attachments,
@@ -449,8 +450,10 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
         setError("err.generic");
         return;
       }
-      await persist(userMessage, conversationId);
-      await runCompletion(history, mode, conversationId);
+      await Promise.all([
+        persist(userMessage, conversationId),
+        runCompletion(history, mode, conversationId),
+      ]);
     },
     [messages, persist, runCompletion, userId, ensureConversation],
   );
