@@ -17,7 +17,6 @@ export function QuickTools({ onPick }: QuickToolsProps) {
         lang === "ar"
           ? "ساعدني في كتابة أو مراجعة الكود التالي: "
           : "Help me write or review this code: ",
-      tone: "blue",
     },
     {
       glyph: "idea",
@@ -27,7 +26,6 @@ export function QuickTools({ onPick }: QuickToolsProps) {
         lang === "ar"
           ? "اشرح لي الموضوع ده ببساطة وبأمثلة: "
           : "Explain this simply with examples: ",
-      tone: "violet",
     },
     {
       glyph: "file-search",
@@ -37,7 +35,6 @@ export function QuickTools({ onPick }: QuickToolsProps) {
         lang === "ar"
           ? "هرفق ملف، حلّله واستخرج أهم المعلومات والنقاط: "
           : "I'll attach a file. Analyze it and extract the key information: ",
-      tone: "indigo",
     },
     {
       glyph: "chart",
@@ -47,7 +44,6 @@ export function QuickTools({ onPick }: QuickToolsProps) {
         lang === "ar"
           ? "حوّل البيانات التالية إلى رسم بياني مناسب، واعرض الرسم داخل المحادثة باستخدام مخطط chart بصيغة JSON صحيحة. اشرح النتيجة باختصار، ولا تخترع بيانات غير موجودة: "
           : "Turn the following data into the most suitable chart and render it in the conversation using a valid JSON chart block. Briefly explain the result and never invent missing data: ",
-      tone: "blue",
     },
   ];
 
@@ -95,12 +91,12 @@ export function QuickTools({ onPick }: QuickToolsProps) {
           <span className="xv-quicktool-number text-[10px] font-semibold">01</span>
         </Link>
 
-        {tools.map(({ glyph, title, description, prompt, tone }, index) => (
+        {tools.map(({ glyph, title, description, prompt }, index) => (
           <button
             key={title}
             type="button"
             onClick={() => onPick(prompt)}
-            className={`xv-quicktool-card xv-focus group flex min-h-[76px] w-full items-center gap-3 rounded-2xl p-3 text-start transition-all xv-quicktool-${tone}`}
+            className="xv-quicktool-card xv-focus group flex min-h-[76px] w-full items-center gap-3 rounded-2xl p-3 text-start transition-all"
           >
             <span className="xv-quicktool-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
               <XovaGlyph name={glyph as XovaGlyphName} className="h-[18px] w-[18px]" />

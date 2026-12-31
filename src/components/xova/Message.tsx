@@ -3,7 +3,7 @@ import {} from "lucide-react";
 import { XovaGlyph } from "./XovaGlyph";
 import { toast } from "sonner";
 import { Markdown } from "./Markdown";
-import { XovaMark } from "./Logo";
+import { ReplyRobot, type MascotState } from "./Mascot";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +17,7 @@ import type { ChatMessage } from "@/lib/xova";
 
 interface MessageProps {
   message: ChatMessage;
+  robotState: MascotState;
   onRegenerate: () => void;
   onEdit: (content: string) => void;
 }
@@ -50,8 +51,8 @@ function IconButton({
   );
 }
 
-export function Message({ message, onRegenerate, onEdit }: MessageProps) {
-  const { t } = useI18n();
+export function Message({ message, robotState, onRegenerate, onEdit }: MessageProps) {
+  const { t, lang, dir } = useI18n();
   const [copied, setCopied] = useState(false);
   const [vote, setVote] = useState<"up" | "down" | null>(null);
   const [speaking, setSpeaking] = useState(false);
@@ -96,9 +97,9 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
 
   if (message.role === "user") {
     return (
-      <article className="xv-user-message flex flex-col items-end gap-2">
+      <article dir="ltr" className="xv-user-message flex flex-col items-end gap-2">
         {message.attachments.length > 0 && (
-          <ul className="flex max-w-[85%] flex-wrap justify-end gap-2">
+          <ul dir={dir} className="flex max-w-[85%] flex-wrap justify-end gap-2">
             {message.attachments.map((attachment) => (
               <li
                 key={attachment.id}
@@ -120,7 +121,7 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
           </ul>
         )}
         {message.content && (
-          <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-elevated px-3.5 py-2.5 text-[0.95rem] leading-relaxed text-foreground">
+          <div dir="auto" className="xv-user-bubble">
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           </div>
         )}
@@ -129,15 +130,9 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
   }
 
   return (
-    <article className="xv-assistant-message group/msg flex gap-3">
-      <span
-        className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"
-        aria-hidden="true"
-      >
-        <XovaMark className="h-4 w-4" />
-      </span>
-
-      <div className="min-w-0 flex-1">
+    <article dir="ltr" className="xv-assistant-message group/msg flex gap-3">
+      <ReplyRobot state={robotState} ar={lang === "ar"} />
+      <div dir={dir} className="min-w-0 flex-1">
         {message.imageUrl && (
           <figure className="mb-3 max-w-md overflow-hidden rounded-xl border border-border">
             <span className="relative block">
@@ -206,7 +201,11 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
             </span>
           </div>
         ) : (
-          message.content && <Markdown content={message.content} />
+          message.content && (
+            <div dir="auto" className="xv-reply-copy">
+              <Markdown content={message.content} />
+            </div>
+          )
         )}
 
         {message.streaming && !message.content && (

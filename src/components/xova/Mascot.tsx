@@ -84,6 +84,51 @@ export function Mascot({
   );
 }
 
+/** Small in-flow avatar for assistant replies. Only the latest reply reports activity. */
+export function ReplyRobot({ state, ar }: { state: MascotState; ar: boolean }) {
+  const waiting = state === "thinking";
+  const label = waiting
+    ? ar
+      ? "المساعد يفكر"
+      : "Assistant thinking"
+    : state === "lit"
+      ? ar
+        ? "المساعد يرد"
+        : "Assistant responding"
+      : ar
+        ? "المساعد"
+        : "Assistant";
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      data-state={state}
+      viewBox="0 0 36 36"
+      className="xv-reply-robot"
+    >
+      <title>{label}</title>
+      <path d="M18 8V4" stroke="currentColor" strokeWidth="2" />
+      <circle cx="18" cy="4" r="2.4" fill="currentColor" />
+      <rect x="1" y="15" width="34" height="9" rx="4" fill="currentColor" />
+      <path
+        d="M4 16Q4 8 13 8H23Q32 8 32 16V22Q32 30 23 30H15L9 33V29Q4 27 4 22Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        fill="var(--active)"
+      />
+      <rect x="7" y="12" width="22" height="14" rx="6" fill="#17483d" />
+      {waiting ? (
+        [13, 18, 23].map((x) => <circle key={x} cx={x} cy="19" r="1.4" fill="#bcf2d6" />)
+      ) : (
+        <g stroke="#d4fae4" strokeWidth="2.2" strokeLinecap="round">
+          <path d={state === "lit" ? "M11 19l2-2 2 2m6 0 2-2 2 2" : "M13 17v3m10-3v3"} />
+          <path d="M16 22q2 1.7 4 0" strokeWidth="1.3" fill="none" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /** Thinking begins on submit; the idea light switches on when the answer arrives. */
 export function useMascotState(status: string): MascotState {
   const waiting = status === "submitted" || status === "generating";

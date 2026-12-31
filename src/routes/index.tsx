@@ -9,7 +9,7 @@ import { SettingsDialog } from "@/components/xova/SettingsDialog";
 import { Topbar } from "@/components/xova/Topbar";
 import { Welcome, AgentLinks } from "@/components/xova/Welcome";
 import { QuickTools } from "@/components/xova/QuickTools";
-import { Mascot, useMascotState } from "@/components/xova/Mascot";
+import { ReplyRobot, useMascotState } from "@/components/xova/Mascot";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -484,10 +484,11 @@ function Workspace() {
               </div>
             ) : (
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-                {messages.map((message) => (
+                {messages.map((message, index) => (
                   <div key={message.id} id={`msg-${message.id}`}>
                     <Message
                       message={message}
+                      robotState={index === messages.length - 1 ? mascotState : "idle"}
                       onRegenerate={() => {
                         pinnedRef.current = true;
                         void regenerate(message.id, message.mode ?? mode);
@@ -496,6 +497,16 @@ function Workspace() {
                     />
                   </div>
                 ))}
+                {status === "generating" && messages.at(-1)?.role === "user" && (
+                  <div
+                    role="status"
+                    dir="ltr"
+                    className="flex items-center gap-3 text-sm text-muted-foreground"
+                  >
+                    <ReplyRobot state={mascotState} ar={dir === "rtl"} />
+                    <span dir={dir}>{t("state.generating")}</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -535,12 +546,6 @@ function Workspace() {
 
         {!messagesLoading && messages.length === 0 && <AgentLinks />}
         <div className="xv-composer-dock mx-auto flex w-full max-w-6xl items-end gap-2 px-4 sm:gap-3 sm:px-6">
-          {messages.length > 0 && (
-            <Mascot
-              state={mascotState}
-              className="h-14 w-14 shrink-0 sm:h-24 sm:w-24 lg:h-28 lg:w-28"
-            />
-          )}
           <Composer
             mode={mode}
             onModeChange={setMode}

@@ -1590,32 +1590,46 @@
   background: linear-gradient(175deg, oklch(1 0 0 / 80%), oklch(0.95 0.03 255 / 70%));
 }
 
-.xv-user-message > div {
-  border: 1px solid color-mix(in oklab, var(--brand) 14%, var(--border));
-  border-radius: 20px 20px 7px 20px;
-  background: color-mix(in oklab, var(--brand-soft) 70%, var(--elevated));
-  box-shadow: 0 7px 20px oklch(0.1 0.02 255 / 5%);
-  padding: 13px 16px;
+.xv-user-message .xv-user-bubble {
+  width: fit-content;
+  max-width: min(82%, 38rem);
+  padding: 9px 15px;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--brand);
+  color: var(--brand-foreground);
+  overflow-wrap: anywhere;
+  font-size: 0.97rem;
+  line-height: 1.65;
 }
-
-.dark .xv-user-message > div {
-  border-color: oklch(0.72 0.15 255 / 19%);
-  background: linear-gradient(145deg, oklch(0.29 0.055 255 / 82%), oklch(0.24 0.03 255 / 92%));
-  color: var(--foreground);
+.xv-user-bubble > p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
-
-.xv-assistant-message > span:first-child {
-  width: 34px;
-  height: 34px;
-  margin-top: 2px;
-  border: 1px solid color-mix(in oklab, var(--brand) 25%, var(--border));
-  border-radius: 12px;
-  background: linear-gradient(
-    145deg,
-    color-mix(in oklab, var(--brand-soft) 90%, var(--surface)),
-    color-mix(in oklab, var(--brand) 14%, var(--surface))
-  );
-  box-shadow: 0 5px 14px color-mix(in oklab, var(--brand) 10%, transparent);
+.xv-reply-copy {
+  margin-right: auto;
+  margin-left: 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.xv-reply-robot {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--xova-mark);
+}
+.xv-reply-robot[data-state="lit"] {
+  color: var(--brand);
+}
+@media (max-width: 640px) {
+  .xv-reply-robot {
+    width: 27px;
+    height: 27px;
+  }
+  .xv-user-message .xv-user-bubble {
+    max-width: 88%;
+    padding: 8px 13px;
+  }
 }
 
 .xv-assistant-message .xv-prose {
@@ -6135,11 +6149,6 @@ body {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent) !important;
 }
 
-.xv-user-message > div:not(ul) {
-  background: var(--brand) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--brand) !important;
-}
 
 .xv-assistant-message .xv-prose {
   color: var(--foreground);
@@ -7145,11 +7154,6 @@ button {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 13%, transparent);
 }
 
-.xv-user-message {
-  border-radius: 1.15rem 1.15rem 0.35rem 1.15rem;
-  padding: 0.8rem 1rem;
-  line-height: 1.75;
-}
 
 .xv-assistant-message {
   line-height: 1.78;
@@ -7218,9 +7222,6 @@ button {
     border-radius: 1.1rem;
   }
 
-  .xv-user-message {
-    max-width: 94%;
-  }
 
   .xv-tools-rail-v2 {
     max-height: min(42vh, 360px);
@@ -7452,13 +7453,6 @@ button {
   height: auto;
   border-radius: 0.9rem;
 }
-.xv-user-message {
-  max-width: min(88%, 46rem);
-  background: var(--brand) !important;
-  color: #fff !important;
-  border: 1px solid color-mix(in srgb, var(--brand) 82%, #000) !important;
-  overflow-wrap: anywhere;
-}
 .xv-assistant-message {
   min-width: 0;
   max-width: 100%;
@@ -7674,9 +7668,6 @@ button:disabled,
   .xv-composer textarea {
     min-height: 2.8rem;
     font-size: 16px;
-  }
-  .xv-user-message {
-    max-width: 94%;
   }
   .xv-prose {
     font-size: 0.93rem;
@@ -8863,3 +8854,68 @@ body .xv-auth-page .xv-mascot {
 
 html:root:not(.dark) { --xova-mark: #365f56; }
 html:root.dark { --xova-mark: #8ac2ae; }
+/* Keep tool shortcuts and chat creation controls on the workspace palette. */
+html body .xv-shell .xv-tools-rail-v2 {
+  background: var(--rail) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+html body .xv-tools-rail-v2 :is(.xv-quicktool-card, .xv-tools-footer) {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+html
+  body
+  .xv-tools-rail-v2
+  :is(
+    .xv-quicktool-featured,
+    .xv-tools-footer,
+    .xv-quicktool-card:hover,
+    .xv-quicktool-card:focus-visible
+  ) {
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--border)) !important;
+}
+html
+  body
+  .xv-tools-rail-v2
+  :is(.xv-quicktool-icon, .xv-tools-heading-icon, .xv-tools-footer-mark) {
+  background: var(--active) !important;
+  color: var(--brand) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .xv-tools-rail-v2 .xv-quicktool-featured .xv-quicktool-icon,
+html body .xv-shell .xv-sidebar-mini-primary {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+  box-shadow: none !important;
+}
+html
+  body
+  .xv-shell
+  :is(
+    .xv-tools-rail-v2,
+    .xv-toolbar-primary,
+    .xv-sidebar-v3-new-icon,
+    .xv-sidebar-mini-primary
+  )
+  svg {
+  color: inherit !important;
+  filter: none !important;
+}
+html body .xv-shell .xv-topbar .xv-toolbar-primary svg,
+html
+  body
+  .xv-shell
+  .xv-tools-rail-v2
+  :is(.xv-quicktool-number, .xv-tools-kicker) {
+  color: var(--brand) !important;
+}
+html body .xv-shell .xv-sidebar-v3-new-chat .xv-sidebar-v3-new-icon {
+  color: var(--brand-foreground) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
