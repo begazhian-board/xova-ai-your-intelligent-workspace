@@ -1,5 +1,6 @@
 import {
   parsePlan,
+  planIssue,
   planRequest,
   readStoredSpec,
   siteInstructions,
@@ -372,6 +373,7 @@ export async function generateCoderProject(
     : Number.isFinite(configured)
       ? Math.max(3072, Math.min(standalone ? 6144 : 8192, Math.floor(configured)))
       : 6144;
+  const started = Date.now();
   const init: RequestInit = {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + provider.apiKey },
@@ -382,12 +384,14 @@ export async function generateCoderProject(
         { role: "user", content: user },
       ],
       max_tokens: maxTokens,
+      ...(structured ? { temperature: 0.2 } : {}),
       ...(provider.model === "@cf/qwen/qwen3.8-27b" ? { reasoning_effort: "low" } : {}),
       stream: true,
     }),
     signal,
   };
   let response = await fetcher(provider.endpoint, init);
+  let retried = false;
   // Retry once only on transient rejected requests, never repeat a slow generation, quota error, or invalid result.
   if (
     !response.ok &&
@@ -396,6 +400,7 @@ export async function generateCoderProject(
     !response.headers.get("retry-after")
   ) {
     await response.body?.cancel().catch(() => undefined);
+    retried = true;
     response = await fetcher(provider.endpoint, init);
   }
   if (!response.ok) {
@@ -409,10 +414,54 @@ export async function generateCoderProject(
     let spec: SiteSpec;
     try {
       spec = parsePlan(cleanResponse(completion.text), prompt, previous);
-    } catch {
+    } catch (error) {
+      const issue = planIssue(error);
+      console.warn("XOVA Coder site plan rejected", { issue });
       if (completion.finishReason === "length")
         throw new CoderProviderError(413, "Incomplete plan");
-      throw new CoderProviderError(422, "Invalid or incomplete site plan", "err.coderSpec");
+      // A single bounded corrective request, only for fast, non-sensitive failures.
+      // Never retry quota, network, timeout, truncated or credential-like responses.
+      if (
+        retried ||
+        signal.aborted ||
+        Date.now() - started > 30_000 ||
+        issue === "credential-like content"
+      )
+        throw new CoderProviderError(422, "Invalid or incomplete site plan", "err.coderSpec");
+      const repair = await fetcher(provider.endpoint, {
+        ...init,
+        body: JSON.stringify({
+          ...JSON.parse(String(init.body)),
+          messages: [
+            { role: "system", content: system },
+            {
+              role: "user",
+              content: JSON.stringify({
+                ...JSON.parse(user),
+                repair:
+                  "Previous plan failed validation (" +
+                  issue +
+                  "). Generate a complete corrected JSON object from the original request. No prose, no markdown, no extra keys. Verify every required section and item before answering.",
+              }),
+            },
+          ],
+        }),
+      });
+      if (!repair.ok) {
+        const detail = (await repair.text().catch(() => "")).slice(0, 800);
+        throw new CoderProviderError(repair.status, detail);
+      }
+      const corrected = await readCompletion(repair);
+      if (corrected.finishReason === "content_filter")
+        throw new CoderProviderError(400, "Filtered completion");
+      try {
+        spec = parsePlan(cleanResponse(corrected.text), prompt, previous);
+      } catch (repairError) {
+        console.warn("XOVA Coder corrected plan rejected", { issue: planIssue(repairError) });
+        if (corrected.finishReason === "length")
+          throw new CoderProviderError(413, "Incomplete plan");
+        throw new CoderProviderError(422, "Invalid or incomplete site plan", "err.coderSpec");
+      }
     }
     const rendered = renderSite(spec);
     const merged = mergeFiles(files, rendered.files);

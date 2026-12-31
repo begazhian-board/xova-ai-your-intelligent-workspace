@@ -102,3 +102,106 @@ test("length is accepted only after complete JSON and brief validation", async (
     run(JSON.stringify({ ...spec, sections: spec.sections.slice(0, 2) })),
   ).rejects.toHaveProperty("statusCode", 413);
 });
+
+test("Arabic clothing store handles common model field aliases without another request", async () => {
+  const answer = {
+    brand: "دار القطن",
+    language: "Arabic",
+    headline: "ملابس يومية بخامات مختارة",
+    description: "مجموعة ملابس مريحة بتصميم عصري تناسب مختلف الأوقات والمناسبات.",
+    currency: "جنيه",
+    features: ["cart", "filter"],
+    sections: [
+      {
+        type: "products",
+        title: "تسوق المجموعة",
+        products: [
+          {
+            name: "قميص الكتان",
+            description: "نسيج خفيف ومريح مناسب للإطلالات اليومية.",
+            category: "قمصان",
+            price: "٤٩٩",
+          },
+          {
+            name: "بنطال قطني",
+            description: "قصة واسعة وخصر مريح مع جيوب جانبية.",
+            category: "بناطيل",
+            price: "٥٩٩",
+          },
+          {
+            name: "قميص أزرق",
+            description: "قصة كلاسيكية بقماش ناعم سهل العناية.",
+            category: "قمصان",
+            price: "٤٥٠",
+          },
+        ],
+      },
+      {
+        type: "about us",
+        title: "من نحن",
+        description: "نقدم مجموعة توضيحية من القطع الأساسية التي يسهل تنسيقها.",
+      },
+      { type: "contact us", title: "اتصل بنا", items: [], text: null },
+    ],
+  };
+  let requests = 0;
+  const generated = await generate("متجر إلكتروني للملابس", answer, [], () => requests++);
+  expect(requests).toBe(1);
+  const html = generated.files.find((f) => f.path === "index.html").content;
+  expect(html).toContain('lang="ar" dir="rtl"');
+  expect(html).toContain('data-price="499"');
+  expect(html).toContain("قميص الكتان");
+  expect(html).toContain('id="basket"');
+  expect(html).toContain('id="contact"');
+  expect(html).toContain('id="about"');
+});
+
+test("one bounded correction recovers a malformed live-style plan, without generic fallback", async () => {
+  let requests = 0;
+  const result = await generateCoderProject(
+    provider,
+    sites.shop.prompt,
+    "New",
+    [],
+    new AbortController().signal,
+    async (_, init) => {
+      requests++;
+      const body = JSON.parse(init.body);
+      if (requests === 1)
+        return Response.json({
+          choices: [
+            {
+              message: { content: JSON.stringify({ ...sites.shop.spec, sections: [] }) },
+              finish_reason: "stop",
+            },
+          ],
+        });
+      expect(body.messages.at(-1).content).toContain("failed validation");
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify(sites.shop.spec) }, finish_reason: "stop" }],
+      });
+    },
+  );
+  expect(requests).toBe(2);
+  expect(result.files[0].content).toContain("Plainform");
+});
+
+test("credential-like, output-limit, and quota errors do not trigger another request", async () => {
+  for (const [status, content, finish] of [
+    [200, '{"name":"sk-' + "x".repeat(30) + '"}', "stop"],
+    [200, "{", "length"],
+    [429, "", "stop"],
+  ]) {
+    let requests = 0;
+    await expect(
+      generateCoderProject(provider, "store", "New", [], new AbortController().signal, async () => {
+        requests++;
+        return Response.json(
+          { choices: [{ message: { content }, finish_reason: finish }] },
+          { status },
+        );
+      }),
+    ).rejects.toBeDefined();
+    expect(requests).toBe(1);
+  }
+});
