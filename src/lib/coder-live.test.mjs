@@ -126,3 +126,80 @@ test("failed response reports safe diagnostics without exposing raw completion",
     expect(error.diagnostic).not.toContain("private-message");
   }
 });
+
+test("general named sections and listing attributes preserve every requested entry", async () => {
+  const prompt =
+    "اعمل موقع عقارات باسم Elite Homes يعرض 6 عقارات بالأسعار والمساحات مع فلترة وحجز وتواصل";
+  const properties = Array.from({ length: 6 }, (_, i) => ({
+    name: "عقار " + (i + 1),
+    description: "نموذج عقار بتصميم يناسب الحي رقم " + (i + 1),
+    area: 100 + i * 15 + " م²",
+    category: i % 2 ? "فيلا" : "شقة",
+    price: 300000 + i * 10000,
+  }));
+  const plan = {
+    name: "Elite Homes",
+    headline: "اختر منزل أحلامك",
+    intro: "تصفح مجموعة من العقارات النموذجية المختلفة لاختيار المساحة المناسبة.",
+    sections: { properties: { title: "العقارات", properties } },
+    booking: { title: "احجز معاينة" },
+    contact: { title: "تواصل معنا" },
+  };
+  const run = async (value) =>
+    generateCoderProject(
+      {
+        endpoint: "https://api.cloudflare.com/client/v4/accounts/test/ai/v1/chat/completions",
+        model: "mock",
+        apiKey: "mock",
+      },
+      prompt,
+      "New",
+      [],
+      new AbortController().signal,
+      async (_, init) => {
+        const request = JSON.parse(init.body);
+        expect(request.response_format.json_schema.schema.required).toContain("sections");
+        expect(JSON.parse(request.messages[1].content).required.minimum.catalog).toBe(6);
+        return Response.json({
+          choices: [{ message: { content: JSON.stringify(value) }, finish_reason: "stop" }],
+        });
+      },
+    );
+  const result = await run(plan);
+  const saved = JSON.parse(result.files.find((file) => file.path === "xova-site.json").content);
+  expect(saved.sections[0].items).toHaveLength(6);
+  expect(saved.features).toContain("filter");
+  expect(result.files[0].content).toContain("175 م²");
+  const shortened = structuredClone(plan);
+  shortened.sections.properties.properties.pop();
+  await expect(run(shortened)).rejects.toHaveProperty("code", "err.coderSpec");
+});
+
+test("fall back once if the compatible gateway rejects the schema format", async () => {
+  let calls = 0;
+  const result = await generateCoderProject(
+    {
+      endpoint: "https://api.cloudflare.com/client/v4/accounts/test/ai/v1/chat/completions",
+      model: "mock",
+      apiKey: "mock",
+    },
+    "Build an about us and contact website",
+    "New",
+    [],
+    new AbortController().signal,
+    async (_, init) => {
+      calls++;
+      const request = JSON.parse(init.body);
+      if (calls === 1) {
+        expect(request.response_format.type).toBe("json_schema");
+        return new Response("Unsupported response_format", { status: 400 });
+      }
+      expect(request.response_format).toBeUndefined();
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify(genericPlan) }, finish_reason: "stop" }],
+      });
+    },
+  );
+  expect(calls).toBe(2);
+  expect(result.name).toBe(genericPlan.name);
+});

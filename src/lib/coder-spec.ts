@@ -92,6 +92,13 @@ const sectionAliases: Record<string, string> = {
   products: "catalog",
   courses: "catalog",
   collection: "catalog",
+  listings: "catalog",
+  properties: "catalog",
+  rentals: "catalog",
+  trips: "catalog",
+  tours: "catalog",
+  events: "catalog",
+  gallery: "catalog",
   menu: "catalog",
   "about us": "about",
   about_us: "about",
@@ -104,6 +111,9 @@ const sectionAliases: Record<string, string> = {
   faqs: "faq",
   منتجات: "catalog",
   المنتجات: "catalog",
+  العقارات: "catalog",
+  الرحلات: "catalog",
+  الفعاليات: "catalog",
   الدورات: "catalog",
   الملابس: "catalog",
   "قائمة الطعام": "catalog",
@@ -123,6 +133,36 @@ function normalizePlan(value: unknown, prompt: string, editing: boolean) {
   rename(obj, "language", "lang");
   rename(obj, "brand", "name");
   rename(obj, "description", "intro");
+  // A renderer plan is a flat list of sections, not independently named page objects.
+  // Canonicalize equivalent representations, keeping actual generated content intact.
+  rename(obj, "pages", "sections");
+  const namedSections = record(obj["sections"]);
+  if (namedSections) {
+    obj["sections"] = Object.entries(namedSections).map(([key, value]) => {
+      const content = record(value);
+      return content ? { kind: key, ...content } : { kind: key, items: value };
+    });
+  }
+  for (const key of Object.keys(obj)) {
+    if (key === "features") continue;
+    const canonical = sectionAliases[key] ?? key;
+    if (!kind.options.includes(canonical as SiteSection["kind"])) continue;
+    const alternate = obj[key];
+    if (!Array.isArray(alternate) && !record(alternate)) continue;
+    if (!Array.isArray(obj["sections"])) obj["sections"] = [];
+    const list = obj["sections"] as unknown[];
+    const duplicate = list.some((value) => {
+      const candidate = record(value);
+      const rawKind = String(candidate?.["kind"] ?? candidate?.["type"] ?? "").toLowerCase();
+      return (sectionAliases[rawKind] ?? rawKind) === canonical;
+    });
+    if (duplicate) continue;
+    const content = record(alternate);
+    list.push(
+      content ? { kind: canonical, ...content } : { kind: canonical, title: key, items: alternate },
+    );
+    delete obj[key];
+  }
   if (typeof obj["lang"] === "string") {
     const lang = obj["lang"].trim().toLowerCase();
     obj["lang"] = /^(ar(?:[-_]eg)?|arabic|العربية)$/.test(lang)
@@ -154,7 +194,21 @@ function normalizePlan(value: unknown, prompt: string, editing: boolean) {
         const kind = section["kind"].trim().toLowerCase();
         section["kind"] = Object.hasOwn(sectionAliases, kind) ? sectionAliases[kind] : kind;
       }
-      if (section["kind"] === "catalog") rename(section, "products", "items");
+      if (section["kind"] === "catalog") {
+        for (const alias of [
+          "products",
+          "listings",
+          "properties",
+          "courses",
+          "trips",
+          "tours",
+          "events",
+          "entries",
+        ])
+          rename(section, alias, "items");
+      }
+      rename(section, "heading", "title");
+      rename(section, "content", "text");
       if (Array.isArray(section["items"])) {
         for (const itemValue of section["items"]) {
           const item = record(itemValue);
@@ -162,6 +216,23 @@ function normalizePlan(value: unknown, prompt: string, editing: boolean) {
           rename(item, "name", "title");
           rename(item, "description", "detail");
           rename(item, "category", "tag");
+          rename(item, "type", "tag");
+          rename(item, "summary", "detail");
+          // Preserve useful descriptive attributes the renderer knows how to display.
+          for (const attribute of [
+            "area",
+            "size",
+            "location",
+            "duration",
+            "capacity",
+            "bedrooms",
+          ]) {
+            const val = item[attribute];
+            if (typeof val !== "number" && typeof val !== "string") continue;
+            if (typeof item["detail"] !== "string") continue;
+            item["detail"] = item["detail"] + " · " + String(val);
+            delete item[attribute];
+          }
           if (section["kind"] === "faq") {
             rename(item, "question", "title");
             rename(item, "answer", "detail");
@@ -185,7 +256,7 @@ export type SiteSpec = z.infer<typeof schema>;
 export type SiteSection = SiteSpec["sections"][number];
 const rules: Partial<Record<SiteSection["kind"], RegExp>> = {
   catalog:
-    /courses?|دورات|كورسات|منتجات|products?|سيارات|vehicles?|showroom|clothing store|متجر|menu\b|قائمة طعام/i,
+    /courses?|دورات|كورسات|منتجات|products?|سيارات|vehicles?|showroom|clothing store|متجر|menu\b|قائمة طعام|properties|property listings|real estate listings|عقارات|عقار(?:ات)?|رحلات|tour packages|listings/i,
   team: /teachers?|instructors?|our team|مدر[ّ]?س|مدرب|محاضر|فريق/i,
   faq: /faq|frequently asked|[اأ]سئلة\s*(?:ال)?شائعة/i,
   reviews: /testimonials?|reviews?|آراء|تقييمات/i,
@@ -201,7 +272,8 @@ const rules: Partial<Record<SiteSection["kind"], RegExp>> = {
   pricing: /pricing (?:section|plans|table)|باقات الأسعار/i,
 };
 const counts: Partial<Record<SiteSection["kind"], string>> = {
-  catalog: "courses?|products?|cars?|vehicles?|دورات|كورسات|منتجات|سيارات",
+  catalog:
+    "courses?|products?|cars?|vehicles?|properties|listings|trips|tours|events|دورات|كورسات|منتجات|سيارات|عقارات|رحلات|فعاليات",
   team: "teachers?|instructors?|مدرسين|مدربين|محاضرين",
   faq: "questions?|faqs?|أسئلة|اسئلة",
   work: "projects?|مشاريع",
@@ -215,6 +287,8 @@ function requirements(prompt: string) {
     .replace(/\b(?:no|without|remove|delete|exclude)\s+(?:the\s+)?[^,;.!،؛]+/gi, "")
     .replace(/(?:بدون|بلا|احذف|حذف|شيل|من غير)\s+[^,;.!،؛]+/g, "");
   const needed = kind.options.filter((k) => rules[k]?.test(affirmative));
+  if (/\bfilters?\b|\bfiltering\b|فلتر|تصفية/i.test(affirmative) && !needed.includes("catalog"))
+    needed.push("catalog");
   const minimum: Partial<Record<SiteSection["kind"], number>> = {};
   for (const k of needed) {
     const words = counts[k];
@@ -234,7 +308,59 @@ function requirements(prompt: string) {
   };
 }
 
-export const siteInstructions = `You create original, complete responsive website content for an offline website renderer. Return a single compact JSON object, without markdown or HTML. Use the requesting language for all visible copy. Required fields: name, headline, intro, sections. Optional fields lang (ar or en), palette (pine, indigo, clay, ocean, berry, graphite), layout (split, poster, editorial), art (code, car, fashion, architecture, food, abstract), currency, features (filter or cart only for catalogs). Sections: each has kind and title, plus either useful paragraph text or items (each title, detail; catalog items also numeric price and category tag). Allowed section kinds: catalog, team, about, faq, reviews, work, services, skills, pricing, features, hours, location, contact, register, booking. For a short brief create 3-5 relevant sections and 2-4 substantive entries per list. For detailed requests include all specified sections and counts. Keep the JSON compact. Include all requested kinds/counts and a contact section. Contact, register and booking only need a title. Use realistic but clearly illustrative content, not real claims or personal data. Avoid nulls, repeat sections, unsupported keys and placeholders. Return valid JSON only. Keep individual paragraphs concise. Do not invent actual customers, awards, testimonials or performance figures; label examples as fictional. FAQ needs two distinct question-answer pairs. Catalog entries need meaningful descriptions; price and tag only when needed for shopping or filtering. Respect explicit item counts even if greater. No real transactions.`;
+export const siteInstructions = `You create original, complete responsive website content for an offline website renderer. Return a single compact JSON object, without markdown or HTML. Use the requesting language for all visible copy. Required fields: name, headline, intro, sections. Optional fields lang (ar or en), palette (pine, indigo, clay, ocean, berry, graphite), layout (split, poster, editorial), art (code, car, fashion, architecture, food, abstract), currency, features (filter or cart only for catalogs). Sections: each has kind and title, plus either useful paragraph text or items (each title, detail; catalog items also numeric price and category tag). Allowed section kinds: catalog, team, about, faq, reviews, work, services, skills, pricing, features, hours, location, contact, register, booking. For a short brief create 3-5 relevant sections and 2-4 substantive entries per list. For detailed requests include all specified sections and counts. Keep the JSON compact. Include all requested kinds/counts and a contact section. Contact, register and booking only need a title. Use realistic but clearly illustrative content, not real claims or personal data. Avoid nulls, repeat sections, unsupported keys and placeholders. Return valid JSON only. Follow this exact structure (example keys, not literal content): {"name":"Brand","headline":"Main heading","intro":"A helpful introduction.","sections":[{"kind":"catalog","title":"Listings","items":[{"title":"Item name","detail":"Specific description and any requested attributes","tag":"Category","price":100}]},{"kind":"contact","title":"Contact us"}]}. All actual pages and lists belong INSIDE the sections array; do not emit separate root keys for pages, catalog, booking or contact. Put area, size, duration, address, qualifications and other requested attributes into detail; do not make extra keys or repeat the same text. When the request includes filtering, use kind catalog with numeric price (if price filtering is requested), distinct tags and the requested item count. Keep individual paragraphs concise. Do not invent actual customers, awards, testimonials or performance figures; label examples as fictional. FAQ needs two distinct question-answer pairs. Catalog entries need meaningful descriptions; price and tag only when needed for shopping or filtering. Respect explicit item counts even if greater. No real transactions.`;
+
+/** Native structured output constrains shape before the local semantic validator runs. */
+export function planResponseFormat(editing: boolean) {
+  const string = { type: "string" };
+  const entry = {
+    type: "object",
+    properties: { title: string, detail: string, tag: string, price: { type: "number" } },
+    required: ["title", "detail"],
+    additionalProperties: false,
+  };
+  const sectionSchema = {
+    type: "object",
+    properties: {
+      kind: { type: "string", enum: kind.options },
+      title: string,
+      text: string,
+      items: { type: "array", items: entry },
+    },
+    required: ["kind", "title"],
+    additionalProperties: false,
+  };
+  return {
+    type: "json_schema",
+    json_schema: {
+      name: "website_plan",
+      strict: false,
+      schema: {
+        type: "object",
+        properties: {
+          name: string,
+          headline: string,
+          intro: string,
+          lang: { type: "string", enum: ["ar", "en"] },
+          palette: {
+            type: "string",
+            enum: ["pine", "indigo", "clay", "ocean", "berry", "graphite"],
+          },
+          layout: { type: "string", enum: ["split", "poster", "editorial"] },
+          art: {
+            type: "string",
+            enum: ["code", "car", "fashion", "architecture", "food", "abstract"],
+          },
+          currency: string,
+          features: { type: "array", items: { type: "string", enum: ["filter", "cart"] } },
+          sections: { type: "array", items: sectionSchema, minItems: editing ? 1 : 2 },
+        },
+        required: editing ? [] : ["name", "headline", "intro", "sections"],
+        additionalProperties: false,
+      },
+    },
+  };
+}
 
 export function planRequest(prompt: string, old?: SiteSpec) {
   return JSON.stringify({
