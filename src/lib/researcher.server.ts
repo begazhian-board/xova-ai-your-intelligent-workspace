@@ -57,11 +57,8 @@ export function planResearchSearch(
     /\b(weather|forecast|exchange rate|stock price|live score|current price)\b|الطقس|درجه الحراره|سعر الصرف|سعر الدولار|سعر الذهب|نتيجه مباراه/i.test(
       normalized,
     );
-  const temporal =
-    news ||
-    (!continuouslyUpdated && /\b(latest|recent|new releases)\b|احدث|اخر|الجديد/i.test(normalized));
   let range: ResearchTimeRange | undefined;
-  if (!continuouslyUpdated && temporal) {
+  if (!continuouslyUpdated) {
     if (/\b(today|last 24 hours|past 24 hours)\b|اليوم|النهارده|اخر 24 ساعه/i.test(normalized))
       range = "day";
     else if (
@@ -132,6 +129,43 @@ export function researchEvidence(sources: ResearchSource[]) {
     published_or_updated_date: source.publishedDate ?? null,
     excerpt: source.snippet,
   }));
+}
+
+/** Keep custom providers unchanged; Cloudflare direct uses its fast, multilingual non-thinking model. */
+export function researchSynthesisOptions(endpoint: string, model: string, depth: ResearchDepth) {
+  const direct = new URL(endpoint);
+  const cloudflare =
+    direct.hostname === "api.cloudflare.com" &&
+    /^\/client\/v4\/accounts\/[^/]+\/ai\/v1\/chat\/completions$/.test(direct.pathname);
+  const chosen = cloudflare ? "@cf/google/gemma-4-26b-a4b-it" : model;
+  return {
+    model: chosen,
+    temperature: 0.2,
+    max_tokens: depth === "advanced" ? 1500 : 1100,
+    ...(cloudflare ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+  };
+}
+
+export function researchSynthesisText(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const data = payload as {
+    choices?: Array<{ message?: { content?: unknown } }>;
+    result?: { response?: unknown; choices?: Array<{ message?: { content?: unknown } }> };
+    response?: unknown;
+  };
+  const raw =
+    data.choices?.[0]?.message?.content ??
+    data.result?.choices?.[0]?.message?.content ??
+    data.result?.response ??
+    data.response;
+  if (typeof raw === "string") return raw;
+  if (Array.isArray(raw))
+    return raw
+      .map((entry) =>
+        entry && typeof entry === "object" && typeof entry.text === "string" ? entry.text : "",
+      )
+      .join("");
+  return "";
 }
 
 function words(text: string) {

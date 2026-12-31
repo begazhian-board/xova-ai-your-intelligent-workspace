@@ -6,6 +6,8 @@ import {
   researchLanguage,
   planResearchSearch,
   researchEvidence,
+  researchSynthesisOptions,
+  researchSynthesisText,
 } from "./researcher.server.ts";
 
 const fixtures = [
@@ -164,4 +166,39 @@ test("today's news does not promote yesterday's source into today's reports", ()
   );
   expect(sources).toHaveLength(1);
   expect(sources[0].publishedDate).toBe("2026-12-31");
+});
+
+test("explicit relative time phrases work without the word news in either language", () => {
+  expect(planResearchSearch("What changed at NASA this week?").time_range).toBe("week");
+  expect(
+    planResearchSearch("ما أهم قرارات البنك المركزي المصري خلال الأسبوع الماضي؟").time_range,
+  ).toBe("week");
+  expect(planResearchSearch("What was the exchange rate today?").time_range).toBeUndefined();
+  expect(planResearchSearch("Latest reports in 2024").time_range).toBeUndefined();
+});
+test("synthesis uses the fast non-thinking direct model, preserves custom config, handles native and OpenAI response forms", () => {
+  const direct = researchSynthesisOptions(
+    "https://api.cloudflare.com/client/v4/accounts/test/ai/v1/chat/completions",
+    "@cf/qwen/qwen3.8-27b",
+    "basic",
+  );
+  expect(direct.model).toBe("@cf/google/gemma-4-26b-a4b-it");
+  expect(direct.chat_template_kwargs.enable_thinking).toBe(false);
+  expect(direct.max_tokens).toBe(1100);
+  const custom = researchSynthesisOptions(
+    "https://example.invalid/v1/chat/completions",
+    "custom",
+    "advanced",
+  );
+  expect(custom.model).toBe("custom");
+  expect(custom.chat_template_kwargs).toBeUndefined();
+  expect(researchSynthesisText({ result: { response: "One report [1]." } })).toBe(
+    "One report [1].",
+  );
+  expect(
+    researchSynthesisText({
+      choices: [{ message: { content: [{ text: "One report " }, { text: "[1]." }] } }],
+    }),
+  ).toBe("One report [1].");
+  expect(researchSynthesisText({ response: "Plain text [1]." })).toBe("Plain text [1].");
 });
