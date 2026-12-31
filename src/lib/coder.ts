@@ -85,17 +85,20 @@ export function reviewProject(files: CoderFile[]): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
   const paths = new Set(files.map((f) => f.path));
   const html = files.filter((f) => f.path.endsWith(".html"));
-  if (!paths.has("index.html")) issues.push({ level: "error", key: "noIndex", detail: "index.html" });
+  if (!paths.has("index.html"))
+    issues.push({ level: "error", key: "noIndex", detail: "index.html" });
   for (const page of html) {
     const c = page.content;
     if (!/<meta[^>]+name=["']viewport["']/i.test(c))
       issues.push({ level: "warn", key: "noViewport", detail: page.path });
-    if (!/<title>[^<]+<\/title>/i.test(c)) issues.push({ level: "warn", key: "noTitle", detail: page.path });
+    if (!/<title>[^<]+<\/title>/i.test(c))
+      issues.push({ level: "warn", key: "noTitle", detail: page.path });
     const refs = [...c.matchAll(/(?:href|src)=["']([^"'#?]+)[^"']*["']/gi)].map((m) => m[1]!);
     for (const ref of refs) {
       if (/^(https?:|mailto:|tel:|data:|\/\/|javascript:)/i.test(ref)) continue;
       const clean = ref.replace(/^\.?\//, "");
-      if (clean && !paths.has(clean)) issues.push({ level: "error", key: "missingFile", detail: `${page.path} → ${ref}` });
+      if (clean && !paths.has(clean))
+        issues.push({ level: "error", key: "missingFile", detail: `${page.path} → ${ref}` });
     }
     const anchors = [...c.matchAll(/href=["']#([^"']+)["']/gi)].map((m) => m[1]!);
     for (const id of anchors) {
@@ -103,15 +106,22 @@ export function reviewProject(files: CoderFile[]): ReviewIssue[] {
         issues.push({ level: "warn", key: "brokenAnchor", detail: `${page.path} → #${id}` });
     }
     const imgsNoAlt = (c.match(/<img(?![^>]*\balt=)[^>]*>/gi) ?? []).length;
-    if (imgsNoAlt) issues.push({ level: "warn", key: "imgAlt", detail: `${page.path} (${imgsNoAlt})` });
+    if (imgsNoAlt)
+      issues.push({ level: "warn", key: "imgAlt", detail: `${page.path} (${imgsNoAlt})` });
   }
-  const js = files.filter((f) => f.path.endsWith(".js")).map((f) => f.content).join("\n");
+  const js = files
+    .filter((f) => f.path.endsWith(".js"))
+    .map((f) => f.content)
+    .join("\n");
   const allHtml = html.map((f) => f.content).join("\n");
   for (const m of js.matchAll(/getElementById\(\s*["']([^"']+)["']\s*\)/g)) {
     if (!new RegExp(`id=["']${m[1]}["']`).test(allHtml))
       issues.push({ level: "error", key: "jsMissingId", detail: `#${m[1]}` });
   }
-  const css = files.filter((f) => f.path.endsWith(".css")).map((f) => f.content).join("\n");
+  const css = files
+    .filter((f) => f.path.endsWith(".css"))
+    .map((f) => f.content)
+    .join("\n");
   if (css && !/@media/i.test(css) && !/<style[\s\S]*@media/i.test(allHtml))
     issues.push({ level: "warn", key: "noMedia", detail: "CSS" });
   return issues;
@@ -121,15 +131,20 @@ export function reviewProject(files: CoderFile[]): ReviewIssue[] {
 export function buildPreviewDoc(files: CoderFile[], page = "index.html") {
   const byPath = new Map(files.map((f) => [f.path, f.content]));
   let doc = byPath.get(page) ?? byPath.get("index.html") ?? "";
-  doc = doc.replace(/<link([^>]*?)href=["'](?!https?:|\/\/)\.?\/?([^"']+\.css)["']([^>]*)>/gi, (all, _a, href) => {
-    const css = byPath.get(href);
-    return css !== undefined ? `<style data-file="${href}">\n${css}\n</style>` : all;
-  });
+  doc = doc.replace(
+    /<link([^>]*?)href=["'](?!https?:|\/\/)\.?\/?([^"']+\.css)["']([^>]*)>/gi,
+    (all, _a, href) => {
+      const css = byPath.get(href);
+      return css !== undefined ? `<style data-file="${href}">\n${css}\n</style>` : all;
+    },
+  );
   doc = doc.replace(
     /<script([^>]*?)src=["'](?!https?:|\/\/)\.?\/?([^"']+\.js)["']([^>]*)><\/script>/gi,
     (all, _a, src) => {
       const js = byPath.get(src);
-      return js !== undefined ? `<script data-file="${src}">\n${js.replace(/<\/script/gi, "<\\/script")}\n</script>` : all;
+      return js !== undefined
+        ? `<script data-file="${src}">\n${js.replace(/<\/script/gi, "<\\/script")}\n</script>`
+        : all;
     },
   );
   return doc;

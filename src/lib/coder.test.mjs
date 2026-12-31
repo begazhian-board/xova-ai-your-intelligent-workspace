@@ -11,7 +11,9 @@ test("parses files, strips fences, tolerates missing END", () => {
 });
 
 test("summary after END is captured", () => {
-  const { summary } = parseCoderOutput(sample.replace("{}\n<<<SUMMARY>>>", "{}\n<<<END>>>\n<<<SUMMARY>>>"));
+  const { summary } = parseCoderOutput(
+    sample.replace("{}\n<<<SUMMARY>>>", "{}\n<<<END>>>\n<<<SUMMARY>>>"),
+  );
   expect(summary).toBe("Done");
 });
 
@@ -20,7 +22,13 @@ test("rejects path traversal", () => {
 });
 
 test("edits merge over existing files", () => {
-  const out = mergeFiles([{ path: "index.html", content: "a" }, { path: "s.css", content: "b" }], [{ path: "s.css", content: "c" }]);
+  const out = mergeFiles(
+    [
+      { path: "index.html", content: "a" },
+      { path: "s.css", content: "b" },
+    ],
+    [{ path: "s.css", content: "c" }],
+  );
   expect(out.find((f) => f.path === "s.css").content).toBe("c");
   expect(out.length).toBe(2);
 });

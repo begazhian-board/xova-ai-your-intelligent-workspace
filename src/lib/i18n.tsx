@@ -120,7 +120,8 @@ const en: Dict = {
   "settings.clearHistory": "Delete conversation",
   "settings.profile": "Profile",
   "settings.displayName": "Name XOVA should call you",
-  "settings.displayName.help": "Used in the welcome greeting and naturally in the first reply of each new chat.",
+  "settings.displayName.help":
+    "Used in the welcome greeting and naturally in the first reply of each new chat.",
   "settings.displayName.placeholder": "For example: Begad",
   "settings.username": "Username",
   "settings.email": "Email",
@@ -166,7 +167,8 @@ const en: Dict = {
   "studio.confirmDeleteBody": "The image is permanently removed from your account.",
 
   "dialog.newChat.title": "Start a new conversation?",
-  "dialog.newChat.body": "This clears the current conversation from your account. It can't be undone.",
+  "dialog.newChat.body":
+    "This clears the current conversation from your account. It can't be undone.",
   "dialog.delete.title": "Delete this conversation?",
   "dialog.delete.body": "Every message in it is permanently removed from your account.",
   "dialog.cancel": "Cancel",
@@ -191,7 +193,8 @@ const en: Dict = {
   "err.generic": "Something went wrong. Please try again.",
   "err.network": "Connection lost. Check your internet and retry.",
   "err.unavailable": "XOVA is temporarily unavailable. Please try again shortly.",
-  "err.geminiConfig": "Gemini could not be reached. Check that the Gemini API key in Cloudflare is valid.",
+  "err.geminiConfig":
+    "Gemini could not be reached. Check that the Gemini API key in Cloudflare is valid.",
   "err.rate": "Too many requests right now. Wait a moment and retry.",
   "err.auth": "Your session expired. Please sign in again.",
   "err.upload": "That file couldn't be attached.",
@@ -199,11 +202,14 @@ const en: Dict = {
   "err.tooLarge": "That file is too large (8 MB max).",
   "err.voiceUnsupported": "Voice input isn't supported in this browser.",
   "err.speechUnsupported": "Read aloud isn't supported in this browser.",
-  "err.imageFailed": "We couldn't create this image. Please try again, or rephrase your description.",
+  "err.imageFailed":
+    "We couldn't create this image. Please try again, or rephrase your description.",
   "err.imageConfig": "Image generation is unavailable right now.",
-  "err.imageTranslate": "We couldn't translate your description, so no image was made. Please try again.",
+  "err.imageTranslate":
+    "We couldn't translate your description, so no image was made. Please try again.",
   "err.imageRate": "You reached the image limit for this hour. Try again later.",
-  "err.imageBlocked": "This image couldn't be created right now. Try again, or reword the description a little.",
+  "err.imageBlocked":
+    "This image couldn't be created right now. Try again, or reword the description a little.",
   "err.searchOffline":
     "Live web search isn't connected, so XOVA answered from its own knowledge without citations.",
   "err.searchFallbackUnavailable":
@@ -212,8 +218,10 @@ const en: Dict = {
     "The answer is available, but the search service returned no verifiable sources for this request.",
   "err.gatewayCredits":
     "Gemini is unavailable and the backup AI service has no credits available. Restore Gemini access or add workspace AI credits.",
-  "err.gatewayConfig": "Gemini and the backup AI service could not be reached. Check the server configuration.",
-  "err.gatewayBlocked": "Gemini and the backup AI service are currently blocked for this workspace.",
+  "err.gatewayConfig":
+    "Gemini and the backup AI service could not be reached. Check the server configuration.",
+  "err.gatewayBlocked":
+    "Gemini and the backup AI service are currently blocked for this workspace.",
   "err.stopped": "Generation stopped.",
 
   "toast.saved": "Saved",
@@ -413,7 +421,8 @@ const ar: Dict = {
   "err.generic": "حدث خطأ ما. حاول مرة أخرى.",
   "err.network": "انقطع الاتصال. تحقق من الإنترنت وأعد المحاولة.",
   "err.unavailable": "XOVA غير متاح مؤقتًا. حاول بعد قليل.",
-  "err.geminiConfig": "تعذّر الوصول إلى Gemini. تأكد من صحة مفتاح Gemini API في إعدادات Cloudflare.",
+  "err.geminiConfig":
+    "تعذّر الوصول إلى Gemini. تأكد من صحة مفتاح Gemini API في إعدادات Cloudflare.",
   "err.rate": "طلبات كثيرة الآن. انتظر لحظة وأعد المحاولة.",
   "err.auth": "انتهت الجلسة. سجّل الدخول من جديد.",
   "err.upload": "تعذّر إرفاق هذا الملف.",
@@ -427,9 +436,12 @@ const ar: Dict = {
   "err.imageRate": "وصلت إلى حد الصور لهذه الساعة. حاول لاحقًا.",
   "err.imageBlocked": "مقدرناش نعمل الصورة دي دلوقتي. جرّب تاني أو غيّر الوصف شوية.",
   "err.searchOffline": "البحث المباشر على الويب غير موصول، لذلك أجاب XOVA من معرفته دون مصادر.",
-  "err.searchFallbackUnavailable": "تعذّر الوصول إلى خدمة البحث المباشر، لذلك لا تتضمن هذه الإجابة مصادر ويب موثقة.",
-  "err.searchNoSources": "الإجابة متاحة، لكن خدمة البحث لم تُرجع مصادر يمكن التحقق منها لهذا الطلب.",
-  "err.gatewayCredits": "Gemini غير متاح وخدمة الذكاء الاصطناعي الاحتياطية لا تملك رصيدًا متاحًا. أعد تفعيل Gemini أو أضف رصيد مساحة العمل.",
+  "err.searchFallbackUnavailable":
+    "تعذّر الوصول إلى خدمة البحث المباشر، لذلك لا تتضمن هذه الإجابة مصادر ويب موثقة.",
+  "err.searchNoSources":
+    "الإجابة متاحة، لكن خدمة البحث لم تُرجع مصادر يمكن التحقق منها لهذا الطلب.",
+  "err.gatewayCredits":
+    "Gemini غير متاح وخدمة الذكاء الاصطناعي الاحتياطية لا تملك رصيدًا متاحًا. أعد تفعيل Gemini أو أضف رصيد مساحة العمل.",
   "err.gatewayConfig": "تعذّر الوصول إلى Gemini والخدمة الاحتياطية. تحقق من إعدادات الخادم.",
   "err.gatewayBlocked": "Gemini والخدمة الاحتياطية محجوبان حاليًا عن مساحة العمل هذه.",
   "err.stopped": "تم إيقاف التوليد.",

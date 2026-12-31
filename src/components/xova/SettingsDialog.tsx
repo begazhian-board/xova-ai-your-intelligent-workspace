@@ -273,7 +273,11 @@ export function SettingsDialog({
                   />
                 </Field>
                 <Field label={t("settings.email")}>
-                  <input value={email} readOnly className={cn(inputClass, "text-muted-foreground")} />
+                  <input
+                    value={email}
+                    readOnly
+                    className={cn(inputClass, "text-muted-foreground")}
+                  />
                 </Field>
                 <button
                   type="button"

@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -49,6 +50,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aspect?: string
           created_at?: string
@@ -73,7 +75,7 @@ export type Database = {
       }
       messages: {
         Row: {
-          attachments: Json
+          attachments: NonNullable<Json>
           content: string
           conversation_id: string | null
           created_at: string
@@ -81,11 +83,12 @@ export type Database = {
           image_url: string | null
           mode: string | null
           role: string
-          sources: Json
+          sources: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           content?: string
           conversation_id?: string | null
           created_at?: string
@@ -93,11 +96,11 @@ export type Database = {
           image_url?: string | null
           mode?: string | null
           role: string
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id: string
         }
         Update: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           content?: string
           conversation_id?: string | null
           created_at?: string
@@ -105,7 +108,7 @@ export type Database = {
           image_url?: string | null
           mode?: string | null
           role?: string
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id?: string
         }
         Relationships: [
@@ -135,6 +138,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           conversation_title?: string | null

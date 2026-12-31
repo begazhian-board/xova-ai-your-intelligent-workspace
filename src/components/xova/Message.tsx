@@ -155,10 +155,12 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
               <button
                 type="button"
                 onClick={() => {
-                  void downloadWatermarkedImage(message.imageUrl!, "xova-image.png").catch((error) => {
-                    console.error("XOVA watermarked image download failed", error);
-                    toast.error(t("err.generic"));
-                  });
+                  void downloadWatermarkedImage(message.imageUrl!, "xova-image.png").catch(
+                    (error) => {
+                      console.error("XOVA watermarked image download failed", error);
+                      toast.error(t("err.generic"));
+                    },
+                  );
                 }}
                 className="xv-focus inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-hover hover:text-foreground"
               >
@@ -249,7 +251,10 @@ export function Message({ message, onRegenerate, onEdit }: MessageProps) {
 
         {!message.streaming && !editing && (
           <div className="mt-2 flex flex-wrap items-center gap-0.5 opacity-100 transition-opacity md:opacity-0 md:group-hover/msg:opacity-100 md:focus-within:opacity-100">
-            <IconButton label={copied ? t("msg.copied") : t("msg.copy")} onClick={() => void copy(message.content)}>
+            <IconButton
+              label={copied ? t("msg.copied") : t("msg.copy")}
+              onClick={() => void copy(message.content)}
+            >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             </IconButton>
             <IconButton label={t("msg.regenerate")} onClick={onRegenerate}>

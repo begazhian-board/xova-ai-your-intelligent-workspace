@@ -93,7 +93,11 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
       .then(({ data, error: dbError }) => {
         if (!active) return;
         if (dbError) console.error("conversations load", dbError.message);
-        const list = (data ?? []).map((c) => ({ id: c.id, title: c.title, updatedAt: c.updated_at }));
+        const list = (data ?? []).map((c) => ({
+          id: c.id,
+          title: c.title,
+          updatedAt: c.updated_at,
+        }));
         setConversations(list);
         setActiveId(list[0]?.id ?? null);
         if (!list[0]) setLoading(false);
@@ -132,27 +136,27 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
   }, [userId, activeId]);
 
   /** Returns the active conversation id, creating a titled conversation on first use. */
-  const ensureConversation = useCallback(
-    async () => {
-      if (activeIdRef.current) return activeIdRef.current;
-      if (!userId) return null;
-      const { data, error: dbError } = await supabase
-        .from("conversations")
-        .insert({ user_id: userId, title: null })
-        .select("id,title,updated_at")
-        .single();
-      if (dbError || !data) {
-        console.error("conversation create", dbError?.message);
-        return null;
-      }
-      skipLoadRef.current = true;
-      activeIdRef.current = data.id;
-      setActiveId(data.id);
-      setConversations((list) => [{ id: data.id, title: data.title, updatedAt: data.updated_at }, ...list]);
-      return data.id;
-    },
-    [userId],
-  );
+  const ensureConversation = useCallback(async () => {
+    if (activeIdRef.current) return activeIdRef.current;
+    if (!userId) return null;
+    const { data, error: dbError } = await supabase
+      .from("conversations")
+      .insert({ user_id: userId, title: null })
+      .select("id,title,updated_at")
+      .single();
+    if (dbError || !data) {
+      console.error("conversation create", dbError?.message);
+      return null;
+    }
+    skipLoadRef.current = true;
+    activeIdRef.current = data.id;
+    setActiveId(data.id);
+    setConversations((list) => [
+      { id: data.id, title: data.title, updatedAt: data.updated_at },
+      ...list,
+    ]);
+    return data.id;
+  }, [userId]);
 
   const touch = useCallback((id: string) => {
     const now = new Date().toISOString();
@@ -324,7 +328,9 @@ export function useConversation(userId: string | undefined, config: AiConfig) {
           const conversationId = activeIdRef.current;
           setConversations((list) =>
             list.map((conversation) =>
-              conversation.id === conversationId ? { ...conversation, title: generatedTitle } : conversation,
+              conversation.id === conversationId
+                ? { ...conversation, title: generatedTitle }
+                : conversation,
             ),
           );
           const { error: titleError } = await supabase

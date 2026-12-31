@@ -81,7 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "XOVA AI — Your AI Workspace" },
-      { name: "description", content: "XOVA AI by Begad — a personal AI workspace for conversations, research and image generation." },
+      {
+        name: "description",
+        content:
+          "XOVA AI by Begad — a personal AI workspace for conversations, research and image generation.",
+      },
       { name: "author", content: "Begad" },
       { property: "og:title", content: "XOVA AI — Your AI Workspace" },
       { property: "og:description", content: "A personal AI workspace by Begad." },

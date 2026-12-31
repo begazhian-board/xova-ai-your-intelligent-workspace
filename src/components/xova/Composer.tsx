@@ -122,10 +122,7 @@ export function Composer({
   const startRecognition = useCallback(
     (conversationMode: boolean) => {
       if (recognitionRef.current) return;
-      if (
-        conversationMode &&
-        (!voiceConversationRef.current || statusRef.current !== "idle")
-      ) {
+      if (conversationMode && (!voiceConversationRef.current || statusRef.current !== "idle")) {
         return;
       }
 
@@ -133,8 +130,7 @@ export function Composer({
         SpeechRecognition?: SpeechRecognitionConstructor;
         webkitSpeechRecognition?: SpeechRecognitionConstructor;
       };
-      const Recognition =
-        speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+      const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
       if (!Recognition) {
         toast.error(t("err.voiceUnsupported"));
         if (conversationMode) {
@@ -178,11 +174,7 @@ export function Composer({
       recognition.onend = () => {
         recognitionRef.current = null;
         setListening(false);
-        if (
-          conversationMode &&
-          voiceConversationRef.current &&
-          !turnSubmittedRef.current
-        ) {
+        if (conversationMode && voiceConversationRef.current && !turnSubmittedRef.current) {
           window.setTimeout(() => {
             if (voiceConversationRef.current && statusRef.current === "idle") {
               startRecognition(true);
@@ -288,11 +280,7 @@ export function Composer({
       return;
     }
 
-    if (
-      !recognitionRef.current &&
-      !speakingReply &&
-      !window.speechSynthesis?.speaking
-    ) {
+    if (!recognitionRef.current && !speakingReply && !window.speechSynthesis?.speaking) {
       startRecognition(true);
     }
   }, [
@@ -408,8 +396,6 @@ export function Composer({
       void addFiles(files);
     }
   };
-
-
 
   return (
     <div className="px-3 pb-3 sm:px-6 sm:pb-5">

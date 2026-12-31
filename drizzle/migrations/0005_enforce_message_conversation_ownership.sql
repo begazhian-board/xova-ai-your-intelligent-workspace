@@ -1,0 +1,2 @@
+CREATE POLICY "Messages insert into own conversations" ON public.messages AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK (conversation_id IS NULL OR conversation_id IN (SELECT id FROM public.conversations WHERE user_id = (SELECT auth.uid())));
+CREATE POLICY "Messages update into own conversations" ON public.messages AS RESTRICTIVE FOR UPDATE TO authenticated USING (true) WITH CHECK (conversation_id IS NULL OR conversation_id IN (SELECT id FROM public.conversations WHERE user_id = (SELECT auth.uid())));

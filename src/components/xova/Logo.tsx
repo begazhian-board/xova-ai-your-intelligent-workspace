@@ -34,16 +34,13 @@ export function XovaMark({ className }: { className?: string }) {
 export function XovaLogoText({ className }: { className?: string }) {
   const id = useId();
   return (
-    <svg
-      viewBox="0 0 92 70"
-      role="img"
-      aria-label="XOVA"
-      className={cn("h-7 w-auto", className)}
-    >
+    <svg viewBox="0 0 92 70" role="img" aria-label="XOVA" className={cn("h-7 w-auto", className)}>
       <defs>
         <Grad id={id} />
       </defs>
-      <g fill={`url(#${id})`} transform="translate(0 3)">{X_PATHS}</g>
+      <g fill={`url(#${id})`} transform="translate(0 3)">
+        {X_PATHS}
+      </g>
     </svg>
   );
 }

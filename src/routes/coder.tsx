@@ -86,11 +86,14 @@ const TX = {
     "coder.err.input": "Write a description (up to 4000 characters).",
     "coder.err.tooLarge": "This project is too large to edit at once. Start a new project.",
     "coder.err.config": "The building service isn't configured on the server.",
-    "coder.err.busy": "The AI service is busy right now (rate limit). Wait a minute and press Build again.",
+    "coder.err.busy":
+      "The AI service is busy right now (rate limit). Wait a minute and press Build again.",
     "coder.err.credits": "The AI service has no remaining credit. Try again later.",
     "coder.err.provider": "The AI service didn't respond. Press Build again in a moment.",
-    "coder.err.interrupted": "The response was cut off. Your partial files were kept — press Build again to finish.",
-    "coder.err.noFiles": "The AI replied without website files. Press Build again; your description is kept.",
+    "coder.err.interrupted":
+      "The response was cut off. Your partial files were kept — press Build again to finish.",
+    "coder.err.noFiles":
+      "The AI replied without website files. Press Build again; your description is kept.",
     "coder.err.network": "Connection lost. Check your internet and press Build again.",
     noIndex: "index.html is missing",
     noViewport: "Missing mobile viewport tag",
@@ -131,7 +134,8 @@ const TX = {
     "coder.err.input": "اكتب وصف للموقع (لحد 4000 حرف).",
     "coder.err.tooLarge": "المشروع كبير على تعديل واحد. ابدأ مشروع جديد.",
     "coder.err.config": "خدمة البناء مش متظبطة على السيرفر.",
-    "coder.err.busy": "خدمة الذكاء الاصطناعي مشغولة دلوقتي (حد الطلبات). استنى دقيقة ودوس ابني تاني.",
+    "coder.err.busy":
+      "خدمة الذكاء الاصطناعي مشغولة دلوقتي (حد الطلبات). استنى دقيقة ودوس ابني تاني.",
     "coder.err.credits": "رصيد خدمة الذكاء الاصطناعي خلص. جرّب بعدين.",
     "coder.err.provider": "خدمة الذكاء الاصطناعي مردتش. دوس ابني تاني كمان شوية.",
     "coder.err.interrupted": "الرد اتقطع. احتفظنا بالملفات اللي اتعملت — دوس ابني تاني للإكمال.",
@@ -172,7 +176,11 @@ type Device = keyof typeof WIDTHS;
 
 function CoderPage() {
   const { lang } = useI18n();
-  const tx = (k: TxKey | string) => (TX[lang] as Record<string, string>)[k] ?? (TX.en as Record<string, string>)[k] ?? k;
+  const tx = useCallback(
+    (k: TxKey | string) =>
+      (TX[lang] as Record<string, string>)[k] ?? (TX.en as Record<string, string>)[k] ?? k,
+    [lang],
+  );
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
 
@@ -197,15 +205,17 @@ function CoderPage() {
     if (list[0]) setProject(list[0]);
   }, []);
 
-  const persist = useCallback((next: CoderProject) => {
-    setProject(next);
-    setProjects((prev) => {
-      const list = [next, ...prev.filter((p) => p.id !== next.id)];
-      if (!saveProjects(list)) toast.error(tx("saveFailed"));
-      return list;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+  const persist = useCallback(
+    (next: CoderProject) => {
+      setProject(next);
+      setProjects((prev) => {
+        const list = [next, ...prev.filter((p) => p.id !== next.id)];
+        if (!saveProjects(list)) toast.error(tx("saveFailed"));
+        return list;
+      });
+    },
+    [tx],
+  );
 
   const issues = useMemo(() => reviewProject(project.files), [project.files]);
   const previewDoc = useMemo(() => buildPreviewDoc(project.files), [project.files]);
@@ -279,8 +289,7 @@ function CoderPage() {
       setError(marker?.[1] ?? "coder.err.noFiles");
     }
     setBusy(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prompt, busy, project, persist, openFile, lang]);
+  }, [prompt, busy, project, persist, openFile, tx]);
 
   const downloadZip = useCallback(async () => {
     const { default: JSZip } = await import("jszip");
@@ -383,7 +392,10 @@ function CoderPage() {
           </div>
 
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/35 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-destructive/35 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            >
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{tx(error)}</span>
             </div>
@@ -403,9 +415,17 @@ function CoderPage() {
                 <ul className="flex flex-col gap-1.5 text-xs">
                   {issues.map((i, n) => (
                     <li key={n} className="flex items-start gap-2">
-                      <AlertTriangle className={cn("mt-0.5 h-3 w-3 shrink-0", i.level === "error" ? "text-destructive" : "text-muted-foreground")} />
+                      <AlertTriangle
+                        className={cn(
+                          "mt-0.5 h-3 w-3 shrink-0",
+                          i.level === "error" ? "text-destructive" : "text-muted-foreground",
+                        )}
+                      />
                       <span>
-                        {tx(i.key)} <code className="text-muted-foreground" dir="ltr">{i.detail}</code>
+                        {tx(i.key)}{" "}
+                        <code className="text-muted-foreground" dir="ltr">
+                          {i.detail}
+                        </code>
                       </span>
                     </li>
                   ))}
@@ -416,10 +436,18 @@ function CoderPage() {
 
           {project.history.length > 0 && (
             <section className="rounded-2xl border border-border bg-surface p-3">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("history")}</h2>
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {tx("history")}
+              </h2>
               <ol className="flex max-h-56 flex-col gap-2 overflow-y-auto text-xs">
                 {project.history.map((h, n) => (
-                  <li key={n} className={cn("rounded-lg px-2 py-1.5", h.role === "user" ? "bg-brand-soft" : "bg-subtle text-muted-foreground")}>
+                  <li
+                    key={n}
+                    className={cn(
+                      "rounded-lg px-2 py-1.5",
+                      h.role === "user" ? "bg-brand-soft" : "bg-subtle text-muted-foreground",
+                    )}
+                  >
                     {h.text}
                   </li>
                 ))}
@@ -428,7 +456,9 @@ function CoderPage() {
           )}
 
           <section className="rounded-2xl border border-border bg-surface p-3">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tx("projects")}</h2>
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {tx("projects")}
+            </h2>
             {projects.length === 0 ? (
               <p className="text-xs text-muted-foreground">{tx("noProjects")}</p>
             ) : (
@@ -441,11 +471,19 @@ function CoderPage() {
                         setProject(p);
                         setError(null);
                       }}
-                      className={cn("xv-focus min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-start text-xs hover:bg-hover", p.id === project.id && "bg-hover font-medium")}
+                      className={cn(
+                        "xv-focus min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-start text-xs hover:bg-hover",
+                        p.id === project.id && "bg-hover font-medium",
+                      )}
                     >
                       {p.title || "—"}
                     </button>
-                    <button type="button" aria-label={tx("delete")} onClick={() => removeProject(p.id)} className="xv-focus rounded p-1 text-muted-foreground hover:text-destructive">
+                    <button
+                      type="button"
+                      aria-label={tx("delete")}
+                      onClick={() => removeProject(p.id)}
+                      className="xv-focus rounded p-1 text-muted-foreground hover:text-destructive"
+                    >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </li>
@@ -459,15 +497,39 @@ function CoderPage() {
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
             <div className="flex rounded-lg bg-subtle p-0.5 text-xs">
               {(["preview", "code"] as const).map((v) => (
-                <button key={v} type="button" onClick={() => setTab(v)} className={cn("xv-focus rounded-md px-3 py-1", tab === v ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}>
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setTab(v)}
+                  className={cn(
+                    "xv-focus rounded-md px-3 py-1",
+                    tab === v ? "bg-background font-medium shadow-sm" : "text-muted-foreground",
+                  )}
+                >
                   {tx(v)}
                 </button>
               ))}
             </div>
             {tab === "preview" && (
               <div className="flex gap-0.5">
-                {([["mobile", Smartphone], ["tablet", Tablet], ["desktop", Monitor]] as const).map(([d, Icon]) => (
-                  <button key={d} type="button" aria-label={tx(d)} title={tx(d)} onClick={() => setDevice(d)} className={cn("xv-focus grid h-7 w-7 place-items-center rounded-md", device === d ? "bg-hover text-foreground" : "text-muted-foreground")}>
+                {(
+                  [
+                    ["mobile", Smartphone],
+                    ["tablet", Tablet],
+                    ["desktop", Monitor],
+                  ] as const
+                ).map(([d, Icon]) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-label={tx(d)}
+                    title={tx(d)}
+                    onClick={() => setDevice(d)}
+                    className={cn(
+                      "xv-focus grid h-7 w-7 place-items-center rounded-md",
+                      device === d ? "bg-hover text-foreground" : "text-muted-foreground",
+                    )}
+                  >
                     <Icon className="h-3.5 w-3.5" />
                   </button>
                 ))}
@@ -486,7 +548,12 @@ function CoderPage() {
           {!project.files.length ? (
             <div className="grid flex-1 place-items-center p-6 text-center text-sm text-muted-foreground">
               {busy ? (
-                <pre dir="ltr" className="max-h-[60vh] w-full overflow-hidden whitespace-pre-wrap text-start font-mono text-[11px] opacity-70">{liveText}</pre>
+                <pre
+                  dir="ltr"
+                  className="max-h-[60vh] w-full overflow-hidden whitespace-pre-wrap text-start font-mono text-[11px] opacity-70"
+                >
+                  {liveText}
+                </pre>
               ) : (
                 tx("empty")
               )}
@@ -504,14 +571,30 @@ function CoderPage() {
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="flex items-center gap-1 overflow-x-auto border-b border-border px-2 py-1.5 text-xs">
-                <span className="me-1 flex items-center text-muted-foreground">{tx("organized")}<NewBadge /></span>
+                <span className="me-1 flex items-center text-muted-foreground">
+                  {tx("organized")}
+                  <NewBadge />
+                </span>
                 {project.files.map((f) => (
-                  <button key={f.path} type="button" onClick={() => setOpenFile(f.path)} className={cn("xv-focus rounded-md px-2 py-1 font-mono", current?.path === f.path ? "bg-hover" : "text-muted-foreground")}>
+                  <button
+                    key={f.path}
+                    type="button"
+                    onClick={() => setOpenFile(f.path)}
+                    className={cn(
+                      "xv-focus rounded-md px-2 py-1 font-mono",
+                      current?.path === f.path ? "bg-hover" : "text-muted-foreground",
+                    )}
+                  >
                     {f.path}
                   </button>
                 ))}
               </div>
-              <pre dir="ltr" className="flex-1 overflow-auto p-3 font-mono text-[12px] leading-relaxed">{current?.content}</pre>
+              <pre
+                dir="ltr"
+                className="flex-1 overflow-auto p-3 font-mono text-[12px] leading-relaxed"
+              >
+                {current?.content}
+              </pre>
             </div>
           )}
         </section>

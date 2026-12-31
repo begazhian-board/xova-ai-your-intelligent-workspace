@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
-
-interface WireBody {
-  prompt?: string;
-  aspect?: "1:1" | "3:2" | "2:3";
-  quality?: "standard" | "premium";
-}
+import {
+  authenticateApiRequest,
+  readApiBody,
+  ApiInputError,
+  logApiFailure,
+} from "@/lib/api-request.server";
+import { imageBodySchema } from "@/lib/api-validation";
+import type { z } from "zod";
 
 const ASPECTS = new Set(["1:1", "3:2", "2:3"]);
 
@@ -14,31 +15,19 @@ const RATE_LIMIT = 15;
 /** One year — the bucket is private, the signed token is the only way in. */
 const SIGNED_URL_TTL = 60 * 60 * 24 * 365;
 
-async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
-  const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return null;
-  const supabase = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return null;
-  return data.user;
-}
-
 /** Free, keyless translation to English; returns the original text on any failure. */
 async function translateToEnglish(text: string) {
-  if (!/[^\x00-\x7F]/.test(text)) return text;
+  if (!Array.from(text).some((character) => character.charCodeAt(0) > 127)) return text;
   try {
     const res = await fetch(
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text)}`,
     );
     if (!res.ok) return text;
     const json = (await res.json()) as Array<Array<[string]>>;
-    const out = (json[0] ?? []).map((seg) => seg[0]).join("").trim();
+    const out = (json[0] ?? [])
+      .map((seg) => seg[0])
+      .join("")
+      .trim();
     return out || text;
   } catch {
     return text;
@@ -56,8 +45,8 @@ export const Route = createFileRoute("/api/image")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const user = await authenticate(request);
-        if (!user) return Response.json({ error: "err.auth" }, { status: 401 });
+        const authenticated = await authenticateApiRequest(request);
+        if (!authenticated) return Response.json({ error: "err.auth" }, { status: 401 });
 
         const cloudflareAccountId = process.env["CLOUDFLARE_ACCOUNT_ID"]?.trim();
         const cloudflareApiToken = process.env["CLOUDFLARE_API_TOKEN"]?.trim();
@@ -65,11 +54,14 @@ export const Route = createFileRoute("/api/image")({
           return Response.json({ error: "err.unavailable" }, { status: 500 });
         }
 
-        let body: WireBody;
+        let body: z.infer<typeof imageBodySchema>;
         try {
-          body = (await request.json()) as WireBody;
-        } catch {
-          return Response.json({ error: "err.generic" }, { status: 400 });
+          body = await readApiBody(request, imageBodySchema, 16_000);
+        } catch (error) {
+          return Response.json(
+            { error: "err.generic" },
+            { status: error instanceof ApiInputError ? error.status : 400 },
+          );
         }
 
         const prompt = body.prompt?.trim();
@@ -79,15 +71,19 @@ export const Route = createFileRoute("/api/image")({
         const aspect = body.aspect && ASPECTS.has(body.aspect) ? body.aspect : "1:1";
         const quality = body.quality === "premium" ? "premium" : "standard";
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { user, client } = authenticated;
 
         // Rate limit per user, rolling hour.
         const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-        const { count } = await supabaseAdmin
+        const { count, error: countError } = await client
           .from("generated_images")
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id)
           .gte("created_at", since);
+        if (countError) {
+          logApiFailure("XOVA image rate-limit check failed");
+          return Response.json({ error: "err.imageFailed" }, { status: 503 });
+        }
         if ((count ?? 0) >= RATE_LIMIT) {
           return Response.json({ error: "err.imageRate" }, { status: 429 });
         }
@@ -120,11 +116,7 @@ export const Route = createFileRoute("/api/image")({
 
             if (!res.ok) {
               lastStatus = res.status;
-              console.error(
-                "XOVA Cloudflare image error",
-                res.status,
-                (await res.text()).slice(0, 500),
-              );
+              logApiFailure("XOVA Cloudflare image error", res.status);
             } else {
               const contentType = res.headers.get("content-type") ?? "";
               if (contentType.startsWith("image/")) {
@@ -139,15 +131,12 @@ export const Route = createFileRoute("/api/image")({
                 if (payload.success !== false && typeof base64 === "string" && base64.length > 0) {
                   bytes = base64ToBytes(base64.replace(/^data:[^;]+;base64,/, ""));
                 } else {
-                  console.error(
-                    "XOVA Cloudflare image response missing image data",
-                    JSON.stringify(payload.errors ?? []).slice(0, 500),
-                  );
+                  logApiFailure("XOVA Cloudflare image response missing image data");
                 }
               }
             }
           } catch (error) {
-            console.error("XOVA Cloudflare image request failed", error);
+            logApiFailure("XOVA Cloudflare image request failed");
           }
 
           if (!bytes) {
@@ -157,25 +146,34 @@ export const Route = createFileRoute("/api/image")({
             );
           }
 
-          const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+          const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+          const isPng = [137, 80, 78, 71, 13, 10, 26, 10].every(
+            (value, index) => bytes![index] === value,
+          );
+          if ((!isJpeg && !isPng) || bytes.length > 20 * 1024 * 1024) {
+            return Response.json({ error: "err.imageFailed" }, { status: 502 });
+          }
           const path = `${user.id}/${crypto.randomUUID()}.${isJpeg ? "jpg" : "png"}`;
-          const { error: uploadError } = await supabaseAdmin.storage
+          const { error: uploadError } = await client.storage
             .from("xova-images")
-            .upload(path, bytes, { contentType: isJpeg ? "image/jpeg" : "image/png", upsert: false });
+            .upload(path, bytes, {
+              contentType: isJpeg ? "image/jpeg" : "image/png",
+              upsert: false,
+            });
           if (uploadError) {
-            console.error("XOVA image upload", uploadError.message);
+            logApiFailure("XOVA image upload");
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
-          const { data: signed, error: signError } = await supabaseAdmin.storage
+          const { data: signed, error: signError } = await client.storage
             .from("xova-images")
             .createSignedUrl(path, SIGNED_URL_TTL);
           if (signError || !signed?.signedUrl) {
-            console.error("XOVA image sign", signError?.message);
+            logApiFailure("XOVA image sign");
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
-          const { data: row, error: insertError } = await supabaseAdmin
+          const { data: row, error: insertError } = await client
             .from("generated_images")
             .insert({
               user_id: user.id,
@@ -188,7 +186,7 @@ export const Route = createFileRoute("/api/image")({
             .select("id, created_at")
             .single();
           if (insertError) {
-            console.error("XOVA image record", insertError.message);
+            logApiFailure("XOVA image record");
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
@@ -200,7 +198,7 @@ export const Route = createFileRoute("/api/image")({
             quality,
           });
         } catch (error) {
-          console.error("XOVA image error", error);
+          logApiFailure("XOVA image error");
           return Response.json({ error: "err.imageFailed" }, { status: 502 });
         }
       },

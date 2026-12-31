@@ -146,14 +146,17 @@ function ImageStudio() {
     [busy, t],
   );
 
-  const download = useCallback(async (row: ImageRow) => {
-    try {
-      await downloadWatermarkedImage(row.image_url, `xova-${row.id}.png`);
-    } catch (error) {
-      console.error("XOVA watermarked image download failed", error);
-      toast.error(t("err.generic"));
-    }
-  }, [t]);
+  const download = useCallback(
+    async (row: ImageRow) => {
+      try {
+        await downloadWatermarkedImage(row.image_url, `xova-${row.id}.png`);
+      } catch (error) {
+        console.error("XOVA watermarked image download failed", error);
+        toast.error(t("err.generic"));
+      }
+    },
+    [t],
+  );
 
   const remove = useCallback(
     async (row: ImageRow) => {
@@ -394,7 +397,10 @@ function ImageStudio() {
         </section>
       </div>
 
-      <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader className="text-start">
             <AlertDialogTitle>{t("studio.confirmDelete")}</AlertDialogTitle>

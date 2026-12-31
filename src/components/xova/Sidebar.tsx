@@ -79,7 +79,6 @@ export function Sidebar({
       .reverse();
   }, [messages, query]);
 
-
   if (collapsed) {
     return (
       <nav
@@ -119,7 +118,10 @@ export function Sidebar({
           className="xv-focus relative grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground"
         >
           <Code2 className="h-4 w-4" />
-          <span className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+          <span
+            className="absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full bg-brand"
+            aria-hidden="true"
+          />
         </Link>
         <button
           type="button"
@@ -273,12 +275,19 @@ export function Sidebar({
                   className="xv-focus flex min-w-0 flex-1 items-center gap-2 rounded text-start"
                 >
                   <MessageSquare
-                    className={cn("h-3.5 w-3.5 shrink-0", c.id === activeId ? "text-brand" : "text-muted-foreground")}
+                    className={cn(
+                      "h-3.5 w-3.5 shrink-0",
+                      c.id === activeId ? "text-brand" : "text-muted-foreground",
+                    )}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-medium">{c.title ?? t("nav.newChat")}</span>
-                    <span className="block text-xxs text-faint">{new Date(c.updatedAt).toLocaleDateString()}</span>
+                    <span className="block truncate text-xs font-medium">
+                      {c.title ?? t("nav.newChat")}
+                    </span>
+                    <span className="block text-xxs text-faint">
+                      {new Date(c.updatedAt).toLocaleDateString()}
+                    </span>
                   </span>
                 </button>
                 <button

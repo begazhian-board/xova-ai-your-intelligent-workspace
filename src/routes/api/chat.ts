@@ -1,35 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
+import {
+  authenticateApiRequest,
+  readApiBody,
+  ApiInputError,
+  logApiFailure,
+} from "@/lib/api-request.server";
+import { chatBodySchema } from "@/lib/api-validation";
+import type { z } from "zod";
 import { generateText, streamText, type ModelMessage } from "ai";
 import { buildSystemPrompt } from "@/lib/xova-prompt.server";
 import { createGeminiProvider, GEMINI_MODEL } from "@/lib/gemini.server";
 import { chatProviderErrorCode, searchNoticeCode } from "@/lib/chat-contract";
 import type { ModeId } from "@/lib/xova";
 
-interface WireAttachment {
-  name: string;
-  mime: string;
-  kind: string;
-  dataUrl?: string;
-  text?: string;
-}
-
-interface WireMessage {
-  role: "user" | "assistant";
-  content: string;
-  attachments?: WireAttachment[];
-}
-
-interface WireBody {
-  messages?: WireMessage[];
-  mode?: ModeId;
-  personality?: string;
-  customPersonality?: string | null;
-  responseStyle?: string;
-  language?: string;
-  preferredName?: string | null;
-  generateTitle?: boolean;
-}
+type WireMessage = z.infer<typeof chatBodySchema>["messages"][number];
 
 interface TavilyResult {
   title?: string;
@@ -52,22 +36,9 @@ function providerStatus(error: unknown) {
     status?: number;
     lastError?: { statusCode?: number; status?: number };
   };
-  return value?.statusCode ?? value?.status ?? value?.lastError?.statusCode ?? value?.lastError?.status;
-}
-
-async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
-  const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return null;
-  const supabase = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return null;
-  return data.user;
+  return (
+    value?.statusCode ?? value?.status ?? value?.lastError?.statusCode ?? value?.lastError?.status
+  );
 }
 
 function toModelMessages(messages: WireMessage[]): ModelMessage[] {
@@ -133,8 +104,11 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
     });
 
     if (!response.ok) {
-      console.error("XOVA Tavily search error", response.status, (await response.text()).slice(0, 300));
-      return { sources: [] as Array<{ title: string; url: string; snippet: string }>, unavailable: true };
+      logApiFailure("XOVA Tavily search error", response.status);
+      return {
+        sources: [] as Array<{ title: string; url: string; snippet: string }>,
+        unavailable: true,
+      };
     }
 
     const payload = (await response.json()) as TavilyResponse;
@@ -160,12 +134,18 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
     return { sources, unavailable: false };
   } catch (error) {
     if (signal.aborted) throw error;
-    console.error("XOVA Tavily search request failed", error);
-    return { sources: [] as Array<{ title: string; url: string; snippet: string }>, unavailable: true };
+    logApiFailure("XOVA Tavily search request failed");
+    return {
+      sources: [] as Array<{ title: string; url: string; snippet: string }>,
+      unavailable: true,
+    };
   }
 }
 
-async function generateConversationTitle(messages: WireMessage[], apiKey: string): Promise<string | null> {
+async function generateConversationTitle(
+  messages: WireMessage[],
+  apiKey: string,
+): Promise<string | null> {
   const context: string[] = [];
   let userMessages = 0;
 
@@ -203,7 +183,7 @@ async function generateConversationTitle(messages: WireMessage[], apiKey: string
       .slice(0, 60);
     return title || null;
   } catch (error) {
-    console.error("XOVA conversation title generation failed", error);
+    logApiFailure("XOVA conversation title generation failed", providerStatus(error));
     return null;
   }
 }
@@ -212,8 +192,8 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const user = await authenticate(request);
-        if (!user) {
+        const authenticated = await authenticateApiRequest(request);
+        if (!authenticated) {
           return Response.json({ error: "err.auth" }, { status: 401 });
         }
 
@@ -222,11 +202,14 @@ export const Route = createFileRoute("/api/chat")({
           return Response.json({ error: "err.geminiConfig" }, { status: 503 });
         }
 
-        let body: WireBody;
+        let body: z.infer<typeof chatBodySchema>;
         try {
-          body = (await request.json()) as WireBody;
-        } catch {
-          return Response.json({ error: "err.generic" }, { status: 400 });
+          body = await readApiBody(request, chatBodySchema, 32 * 1024 * 1024);
+        } catch (error) {
+          return Response.json(
+            { error: "err.generic" },
+            { status: error instanceof ApiInputError ? error.status : 400 },
+          );
         }
 
         const messages = Array.isArray(body.messages) ? body.messages.slice(-30) : [];
@@ -333,13 +316,19 @@ export const Route = createFileRoute("/api/chat")({
                     controller.close();
                     return;
                   }
-                  console.error("XOVA Gemini stream error", providerStatus(error) ?? "", error);
+                  logApiFailure("XOVA Gemini stream error", providerStatus(error));
                   errorCode = chatProviderErrorCode("gemini", providerStatus(error));
                 }
 
                 let generatedTitle: string | null = null;
-                const userMessageCount = messages.filter((message) => message.role === "user").length;
-                if (body.generateTitle === true && userMessageCount === 3 && !request.signal.aborted) {
+                const userMessageCount = messages.filter(
+                  (message) => message.role === "user",
+                ).length;
+                if (
+                  body.generateTitle === true &&
+                  userMessageCount === 3 &&
+                  !request.signal.aborted
+                ) {
                   generatedTitle = await generateConversationTitle(messages, geminiKey);
                 }
 
@@ -378,7 +367,7 @@ export const Route = createFileRoute("/api/chat")({
           if (request.signal.aborted) {
             return new Response(null, { status: 499 });
           }
-          console.error("XOVA chat failure", providerStatus(error) ?? "", error);
+          logApiFailure("XOVA chat failure", providerStatus(error));
           return Response.json(
             { error: chatProviderErrorCode("gemini", providerStatus(error)) },
             { status: 502 },

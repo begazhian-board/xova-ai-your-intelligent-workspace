@@ -70,7 +70,6 @@ function AuthPage() {
     }
   };
 
-
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
@@ -87,7 +86,11 @@ function AuthPage() {
           {mode === "signup" && (
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">{t("auth.name")}</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
             </label>
           )}
           <label className="flex flex-col gap-1.5">

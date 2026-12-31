@@ -1,18 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
+import {
+  authenticateApiRequest,
+  readApiBody,
+  ApiInputError,
+  logApiFailure,
+} from "@/lib/api-request.server";
+import { coderBodySchema } from "@/lib/api-validation";
+import type { z } from "zod";
 import { streamText, type ModelMessage } from "ai";
 import { createGeminiProvider, GEMINI_MODEL } from "@/lib/gemini.server";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
-
-interface WireFile {
-  path: string;
-  content: string;
-}
-interface WireBody {
-  prompt?: string;
-  files?: WireFile[];
-  history?: Array<{ role: "user" | "assistant"; text: string }>;
-}
 
 const SYSTEM = `You are XOVA Coder, an expert front-end engineer. You build complete, working static websites with plain HTML, CSS and JavaScript (no build step, no frameworks, no external JS libraries; Google Fonts links are allowed).
 
@@ -35,17 +32,6 @@ OUTPUT FORMAT — strictly follow it, nothing outside these blocks:
 
 When CURRENT FILES are provided this is an edit: return only the files you changed, each in full.`;
 
-async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
-  const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return null;
-  const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await supabase.auth.getUser(token);
-  return error || !data.user ? null : data.user;
-}
-
 function statusOf(error: unknown): number | undefined {
   const e = error as { statusCode?: number; status?: number; lastError?: { statusCode?: number } };
   return e?.statusCode ?? e?.status ?? e?.lastError?.statusCode;
@@ -62,28 +48,33 @@ export const Route = createFileRoute("/api/coder")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const user = await authenticate(request);
-        if (!user) return Response.json({ error: "coder.err.auth" }, { status: 401 });
+        const authenticated = await authenticateApiRequest(request);
+        if (!authenticated) return Response.json({ error: "coder.err.auth" }, { status: 401 });
 
-        let body: WireBody;
+        let body: z.infer<typeof coderBodySchema>;
         try {
-          body = (await request.json()) as WireBody;
-        } catch {
-          return Response.json({ error: "coder.err.input" }, { status: 400 });
+          body = await readApiBody(request, coderBodySchema, 400_000);
+        } catch (error) {
+          return Response.json(
+            { error: "coder.err.input" },
+            { status: error instanceof ApiInputError ? error.status : 400 },
+          );
         }
         const prompt = body.prompt?.trim() ?? "";
-        if (!prompt || prompt.length > 4000) return Response.json({ error: "coder.err.input" }, { status: 400 });
-        const files = (body.files ?? []).filter((f) => typeof f.path === "string" && typeof f.content === "string").slice(0, 20);
+        if (!prompt || prompt.length > 4000)
+          return Response.json({ error: "coder.err.input" }, { status: 400 });
+        const files = body.files ?? [];
         const total = files.reduce((n, f) => n + f.content.length, 0);
         if (total > 300_000) return Response.json({ error: "coder.err.tooLarge" }, { status: 413 });
 
         const geminiKey = process.env["GEMINI_API_KEY"];
         const lovableKey = process.env["LOVABLE_API_KEY"];
-        if (!geminiKey && !lovableKey) return Response.json({ error: "coder.err.config" }, { status: 500 });
+        if (!geminiKey && !lovableKey)
+          return Response.json({ error: "coder.err.config" }, { status: 500 });
 
-        const history = (body.history ?? []).slice(-6).map(
-          (h): ModelMessage => ({ role: h.role, content: h.text.slice(0, 2000) }),
-        );
+        const history = (body.history ?? [])
+          .slice(-6)
+          .map((h): ModelMessage => ({ role: h.role, content: h.text.slice(0, 2000) }));
         const current = files.length
           ? `CURRENT FILES:\n${files.map((f) => `<<<FILE ${f.path}>>>\n${f.content}\n<<<END>>>`).join("\n")}\n\nEDIT REQUEST:\n${prompt}`
           : `BUILD THIS WEBSITE:\n${prompt}`;
@@ -139,7 +130,7 @@ export const Route = createFileRoute("/api/coder")({
                   return;
                 }
                 lastStatus = statusOf(error);
-                console.error("XOVA coder provider", lastStatus, String(error).slice(0, 300));
+                logApiFailure("XOVA coder provider", lastStatus);
                 if (emitted) {
                   controller.enqueue(encoder.encode(`\n<<<XOVA_ERROR:coder.err.interrupted>>>`));
                   controller.close();
@@ -152,7 +143,7 @@ export const Route = createFileRoute("/api/coder")({
           },
         });
         return new Response(stream, {
-          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache, no-transform" },
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
         });
       },
     },

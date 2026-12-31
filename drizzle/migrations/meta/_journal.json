@@ -36,6 +36,13 @@
       "when": 1794390224948,
       "tag": "0004_secure_xova_image_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798713516407,
+      "tag": "0005_enforce_message_conversation_ownership",
+      "breakpoints": true
     }
   ]
 }

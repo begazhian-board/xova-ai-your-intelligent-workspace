@@ -15,14 +15,27 @@ export function Mascot({
 }) {
   return (
     <span className={cn("xv-mascot relative inline-block h-20 w-20", className)} data-state={state}>
-      <svg viewBox="0 0 100 100" role="img" aria-label={label} className="h-full w-full overflow-visible">
+      <svg
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={label}
+        className="h-full w-full overflow-visible"
+      >
         {/* lightbulb */}
         <g className="xv-mascot-bulb" transform="translate(50 8)">
           <circle r="7" className="xv-mascot-bulb-glass" />
           <rect x="-3.5" y="6" width="7" height="4" rx="1" className="xv-mascot-line-fill" />
         </g>
         {/* antenna */}
-        <line x1="50" y1="30" x2="50" y2="22" className="xv-mascot-stroke" strokeWidth="2.5" strokeLinecap="round" />
+        <line
+          x1="50"
+          y1="30"
+          x2="50"
+          y2="22"
+          className="xv-mascot-stroke"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
         <circle cx="50" cy="21" r="3" className="xv-mascot-accent" />
         <g className="xv-mascot-body">
           {/* bubble tail */}
@@ -30,7 +43,15 @@ export function Mascot({
           {/* envelope body */}
           <rect x="14" y="30" width="72" height="52" rx="14" className="xv-mascot-shell" />
           {/* envelope flap */}
-          <path d="M20 36 L50 56 L80 36" fill="none" className="xv-mascot-stroke" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+          <path
+            d="M20 36 L50 56 L80 36"
+            fill="none"
+            className="xv-mascot-stroke"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.35"
+          />
           {/* eyes */}
           <g className="xv-mascot-eyes">
             <ellipse cx="38" cy="54" rx="6" ry="7" className="xv-mascot-eye" />
@@ -39,7 +60,12 @@ export function Mascot({
             <circle cx="63.5" cy="55" r="2.6" className="xv-mascot-pupil" />
           </g>
           {/* small X mark */}
-          <path d="M70 68 l6 6 M76 68 l-6 6" className="xv-mascot-accent-stroke" strokeWidth="2.4" strokeLinecap="round" />
+          <path
+            d="M70 68 l6 6 M76 68 l-6 6"
+            className="xv-mascot-accent-stroke"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
           {/* thinking dots */}
           <g className="xv-mascot-dots">
             <circle cx="44" cy="70" r="1.6" className="xv-mascot-accent" />
@@ -47,7 +73,13 @@ export function Mascot({
             <circle cx="56" cy="70" r="1.6" className="xv-mascot-accent" />
           </g>
           {/* smile */}
-          <path className="xv-mascot-smile xv-mascot-stroke" d="M45 68 Q50 72 55 68" fill="none" strokeWidth="2" strokeLinecap="round" />
+          <path
+            className="xv-mascot-smile xv-mascot-stroke"
+            d="M45 68 Q50 72 55 68"
+            fill="none"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
         </g>
       </svg>
     </span>
