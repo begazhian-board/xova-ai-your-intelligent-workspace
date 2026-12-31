@@ -1,7 +1,6 @@
 import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { createCoderStarter } from "@/lib/coder-starter";
 import { aiProviderErrorCode, getAIProviderConfig } from "@/lib/ai-provider.server";
 
 import {
@@ -77,16 +76,8 @@ export const Route = createFileRoute("/api/coder")({
             ? body.projectName.trim().slice(0, 80)
             : "New website";
 
-        const starter =
-          files.length === 0
-            ? createCoderStarter(prompt, projectName, body.language === "ar" ? "ar" : "en")
-            : null;
         const provider = getAIProviderConfig("coder");
-        if (!provider) {
-          return starter
-            ? Response.json(starter)
-            : Response.json({ error: "err.aiConfig" }, { status: 503 });
-        }
+        if (!provider) return Response.json({ error: "err.aiConfig" }, { status: 503 });
 
         const timeoutController = new AbortController();
         const timeoutId = setTimeout(() => timeoutController.abort(), PROVIDER_TIMEOUT_MS);
@@ -103,12 +94,6 @@ export const Route = createFileRoute("/api/coder")({
           return Response.json(generated);
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
-          // The starter is a real local website, not a fabricated AI result. Never substitute it
-          // for an existing site on a failed edit, and never turn a provider content filter into success.
-          if (starter && (!(error instanceof CoderProviderError) || error.statusCode !== 400)) {
-            console.warn("XOVA Coder returned a local starter after generation failure");
-            return Response.json(starter);
-          }
           if (timeoutController.signal.aborted) {
             return Response.json({ error: "err.coderTimeout" }, { status: 504 });
           }
@@ -125,7 +110,10 @@ export const Route = createFileRoute("/api/coder")({
                     ? "err.aiOutputLimit"
                     : aiProviderErrorCode(error.statusCode, error.detail)),
               },
-              { status: error.statusCode === 429 ? 429 : 502 },
+              {
+                status:
+                  error.statusCode === 429 || error.statusCode === 422 ? error.statusCode : 502,
+              },
             );
           }
           console.error("XOVA Coder generation failed", { model: provider.model });

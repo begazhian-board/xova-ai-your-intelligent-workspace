@@ -26,7 +26,7 @@ test("dedicated instruction model switches only Coder's direct Cloudflare reques
     direct,
     "restaurant",
     "New",
-    [],
+    [{ path: "index.html", content: html }],
     new AbortController().signal,
     async (_url, init) => {
       calls++;

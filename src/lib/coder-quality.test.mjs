@@ -20,7 +20,7 @@ test("bad AI showroom response becomes an offline styled page and retains genera
     },
     showroomPrompt,
     "New",
-    [],
+    [{ path: "index.html", content: badShowroom }],
     new AbortController().signal,
     async () =>
       Response.json({ choices: [{ message: { content: badShowroom }, finish_reason: "stop" }] }),

@@ -26,7 +26,7 @@ import { XovaMark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { newId } from "@/lib/xova";
 import { createProjectZip } from "@/lib/coder-zip";
-import { createCoderStarter } from "@/lib/coder-starter";
+import { specPath } from "@/lib/coder-spec";
 import { inlinePreviewImages, normalizeCoderWebsite } from "@/lib/coder-quality";
 
 export const Route = createFileRoute("/coder")({
@@ -55,7 +55,6 @@ interface CoderProject {
   updatedAt: string;
 }
 interface CoderResponse {
-  source?: "starter" | "ai";
   error?: string;
   name?: string;
   description?: string;
@@ -105,7 +104,8 @@ function cleanAssetPath(value: string) {
 }
 
 function buildPreviewHtml(files: ProjectFile[]) {
-  files = normalizeCoderWebsite(files);
+  const planned = files.some((f) => f.path === specPath);
+  if (!planned) files = normalizeCoderWebsite(files);
   const index = files.find((file) => file.path.toLowerCase() === "index.html");
   if (!index) return "";
 
@@ -150,7 +150,7 @@ function buildPreviewHtml(files: ProjectFile[]) {
     .filter((file) => file.path.toLowerCase().endsWith(".css") && !inlinedCss.has(file.path))
     .map((file) => "<style>\n" + file.content.replace(/<\/style/gi, "<\\/style") + "\n</style>")
     .join("\n");
-  if (extraCss) {
+  if (!planned && extraCss) {
     html = /<\/head>/i.test(html)
       ? html.replace(/<\/head>/i, extraCss + "\n</head>")
       : extraCss + html;
@@ -160,7 +160,7 @@ function buildPreviewHtml(files: ProjectFile[]) {
     .filter((file) => /\.(js|mjs)$/i.test(file.path) && !inlinedScripts.has(file.path))
     .map((file) => "<script>\n" + file.content.replace(/<\/script/gi, "<\\/script") + "\n</script>")
     .join("\n");
-  if (extraScripts) {
+  if (!planned && extraScripts) {
     html = /<\/body>/i.test(html)
       ? html.replace(/<\/body>/i, extraScripts + "\n</body>")
       : html + extraScripts;
@@ -185,9 +185,10 @@ function friendlyError(code: string | undefined, lang: string) {
     "err.coderRequest": "الطلب مش واضح. جرّب تاني.",
     "err.coderFiles": "ملفات المشروع كبيرة أو فيها صيغة غير مدعومة.",
     "err.coderTooLarge": "الموقع كبير على طلب واحد. قسم التعديل لخطوات أصغر.",
+    "err.coderSpec": "لم يجتز مخطط الموقع فحص المحتوى والأقسام. لم تتغير ملفاتك.",
     "err.coderFormat": "الذكاء الاصطناعي رجّع ملفات بصيغة غير متوقعة. جرّب تاني.",
     "err.coderGeneration": "حصلت مشكلة أثناء بناء الموقع. جرّب تاني بعد شوية.",
-    "err.coderTimeout": "التوليد أخد وقت أطول من اللازم واتوقف لحماية رصيدك. جرّب طلب أصغر.",
+    "err.coderTimeout": "انتهت مهلة التوليد. لم تتغير ملفاتك.",
     "err.aiCredits": "حساب مزود الذكاء الاصطناعي مفيهوش رصيد أو حصة كفاية.",
     "err.aiModel": "موديل إنشاء المواقع مش موجود في إعدادات مزود الذكاء الاصطناعي.",
     "err.aiRequest": "مزود الذكاء الاصطناعي رفض طلب إنشاء الموقع. راجع الوصف أو إعدادات التوليد.",
@@ -209,11 +210,12 @@ function friendlyError(code: string | undefined, lang: string) {
     "err.coderFiles": "The project files are too large or contain an unsupported file type.",
     "err.coderTooLarge":
       "This project is too large for one request. Split the change into smaller steps.",
+    "err.coderSpec":
+      "The site plan was invalid or missing requested content. Your files are unchanged.",
     "err.coderFormat": "The AI returned an unexpected file format. Please try again.",
     "err.coderGeneration":
       "Something went wrong while building the website. Please try again shortly.",
-    "err.coderTimeout":
-      "Generation took too long and was stopped to help protect your credits. Try a smaller request.",
+    "err.coderTimeout": "Generation timed out. Your files are unchanged.",
     "err.aiCredits": "The AI provider account has no remaining credits or quota.",
     "err.aiModel": "The website-generation model was not found. Check the configured model name.",
     "err.aiRequest":
@@ -378,37 +380,10 @@ function XovaCoder() {
     setBusy(true);
     setMobileTab("preview");
 
-    const localStarter =
-      project.files.length === 0
-        ? createCoderStarter(text, project.name, isArabic ? "ar" : "en")
-        : null;
-    let previewedStarter = false;
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("err.auth");
-
-      if (localStarter) {
-        previewedStarter = true;
-        updateProject(projectId, (current) => ({
-          ...current,
-          name: localStarter.name,
-          description: localStarter.description,
-          files: localStarter.files,
-          messages: [
-            ...current.messages,
-            {
-              id: newId(),
-              role: "assistant",
-              content: isArabic
-                ? "المعاينة الحالية قالب مبدئي محلي؛ جاري توليد النسخة المخصصة بالذكاء الاصطناعي."
-                : "The preview is a local starter while AI builds your custom version.",
-            },
-          ],
-          updatedAt: new Date().toISOString(),
-        }));
-        setPreviewRefresh((value) => value + 1);
-      }
 
       const response = await fetch("/api/coder", {
         signal: AbortSignal.timeout(90_000),
@@ -449,11 +424,7 @@ function XovaCoder() {
         id: newId(),
         role: "assistant",
         content:
-          (payload.source === "starter"
-            ? isArabic
-              ? "تعذر توليد النسخة المخصصة بالذكاء الاصطناعي. يمكنك تجربة القالب المحلي وتنزيله أو طلب التعديل عليه."
-              : "AI generation could not finish. You can try, download, or edit the local starter."
-            : payload.description) ||
+          payload.description ||
           (isArabic
             ? "تم تحديث الموقع. راجع المعاينة، وتقدر تطلب أي تعديل."
             : "The website has been updated. Check the preview and ask for any changes."),
@@ -479,11 +450,7 @@ function XovaCoder() {
       const assistantLine: ChatLine = {
         id: newId(),
         role: "assistant",
-        content: previewedStarter
-          ? isArabic
-            ? "تعذر توليد النسخة المخصصة بالذكاء الاصطناعي. القالب المحلي ما زال موجودًا ويمكنك تجربته وتنزيله."
-            : "AI generation did not finish. Your local starter remains available to try and download."
-          : friendlyError(code, lang),
+        content: friendlyError(code, lang),
       };
       updateProject(projectId, (current) => ({
         ...current,
@@ -492,7 +459,7 @@ function XovaCoder() {
       }));
       // Keep the request available for a retry while preserving the last successful files.
       setPrompt((current) => current || text);
-      if (!previewedStarter) setMobileTab("chat");
+      setMobileTab("chat");
     } finally {
       setBusy(false);
     }
@@ -868,7 +835,14 @@ function XovaCoder() {
           </div>
 
           <div className="xv-coder-preview-stage flex min-h-0 flex-1 items-stretch justify-center overflow-auto p-2.5 sm:p-4">
-            {previewHtml ? (
+            {busy && !previewHtml ? (
+              <div role="status" className="m-auto flex items-center gap-2 p-6">
+                <Loader2 className="size-5 animate-spin" />
+                {isArabic
+                  ? "جارٍ إعداد المحتوى والتحقق من الأقسام…"
+                  : "Planning the site and checking sections…"}
+              </div>
+            ) : previewHtml ? (
               <div
                 className={
                   "xv-coder-device flex min-h-0 flex-1 flex-col overflow-hidden border border-border/80 bg-white shadow-xl " +

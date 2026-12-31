@@ -23,7 +23,7 @@ test("one bounded Cloudflare-compatible request produces a working standalone in
     provider,
     "موقع مطعم" + " كبير".repeat(300),
     "New",
-    [],
+    [{ path: "index.html", content: html }],
     signal(),
     async (_url, init) => {
       requests++;
@@ -50,7 +50,7 @@ test("stream split across chunks, terminal event and output length preserve comp
     provider,
     "site",
     "New",
-    [],
+    [{ path: "index.html", content: html }],
     signal(),
     async () =>
       new Response(
