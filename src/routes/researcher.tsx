@@ -28,7 +28,7 @@ export const Route = createFileRoute("/researcher")({
   }),
   component: XovaResearcher,
 });
-type Source = { title: string; url: string; snippet: string };
+type Source = { title: string; url: string; snippet: string; publishedDate?: string };
 type Result = {
   report: string;
   sources: Source[];
@@ -43,7 +43,7 @@ function XovaResearcher() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [query, setQuery] = useState("");
-  const [depth, setDepth] = useState<"basic" | "advanced">("advanced");
+  const [depth, setDepth] = useState<"basic" | "advanced">("basic");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -83,6 +83,8 @@ function XovaResearcher() {
         "err.researchRequest": "اكتب سؤال بحث أوضح.",
         "err.researchSearch": "محرك البحث مش متاح دلوقتي.",
         "err.researchEmpty": "ملقيناش مصادر كفاية للبحث ده.",
+        "err.researchNoRecent":
+          "ملقيناش مصادر بتاريخ موثوق في الفترة المطلوبة. مش هنعرض أخبار قديمة على إنها جديدة.",
         "err.researchTimeout": "البحث أخد وقت طويل. جرّب سؤال أضيق.",
         "err.researchSearchTimeout": "محرك البحث اتأخر في الرد. جرّب بحث سريع أو سؤال أضيق.",
         "err.aiTimeout": "المصادر اتجمعت، لكن خدمة كتابة التقرير اتأخرت. جرّب تاني.",
@@ -98,6 +100,8 @@ function XovaResearcher() {
         "err.researchRequest": "Enter a clearer research question.",
         "err.researchSearch": "Search is unavailable right now.",
         "err.researchEmpty": "No usable sources were found.",
+        "err.researchNoRecent":
+          "No reliably dated sources were found in that period. Older reports are not presented as recent.",
         "err.researchTimeout": "Research took too long. Try a narrower question.",
         "err.researchSearchTimeout":
           "The web search timed out. Try quick search or a narrower question.",
@@ -278,6 +282,12 @@ function XovaResearcher() {
                       </span>
                       <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
                     </div>
+                    {s.publishedDate && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {ar ? "نشر أو تحديث تقديري: " : "Estimated publication/update: "}
+                        <time dateTime={s.publishedDate}>{s.publishedDate}</time>
+                      </p>
+                    )}
                     <p className="mt-1 truncate text-[10px] text-blue-500">{s.url}</p>
                   </a>
                 ))}

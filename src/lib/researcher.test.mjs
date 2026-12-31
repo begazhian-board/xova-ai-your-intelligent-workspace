@@ -4,6 +4,8 @@ import {
   completeResearchReport,
   fallbackResearchReport,
   researchLanguage,
+  planResearchSearch,
+  researchEvidence,
 } from "./researcher.server.ts";
 
 const fixtures = [
@@ -112,4 +114,54 @@ test("missing source is covered with concise cited evidence; invalid citations t
   expect(fallback).toContain("[1]");
   expect(fallback).toContain("[2]");
   expect(fallback).toContain("[3]");
+});
+
+test("Arabic and English recent news searches use a strict publication window; ordinary lookups stay basic", () => {
+  const recent = planResearchSearch("إيه أحدث تطورات الذكاء الاصطناعي خلال الأسبوع؟");
+  expect(recent.topic).toBe("news");
+  expect(recent.time_range).toBe("week");
+  expect(recent.filter_by_published_date).toBe(true);
+  expect(recent.include_published_date).toBe(true);
+  expect(recent.search_depth).toBe("basic");
+  expect(planResearchSearch("Latest science news today", "advanced").time_range).toBe("day");
+  expect(planResearchSearch("ما سعر الدولار النهارده؟").time_range).toBeUndefined();
+  expect(planResearchSearch("Explain the history of ancient Egypt").time_range).toBeUndefined();
+  expect(planResearchSearch("Solar energy", "advanced").search_depth).toBe("advanced");
+});
+test("recent dated sources survive, stale, future and undated sources do not; date reaches synthesis and fallback", () => {
+  const now = new Date("2026-12-31T18:00:00Z");
+  const recent = { ...fixtures[0], published_date: "2026-12-30T14:00:00Z", score: 0.65 };
+  const dated = [
+    recent,
+    { ...fixtures[2], published_date: "2026-12-01", score: 0.99 },
+    { ...fixtures[3], score: 0.99 },
+    { ...fixtures[4], published_date: "2027-01-05", score: 0.99 },
+  ];
+  const sources = selectResearchSources(dated, "solar power generation", "basic", "week", now);
+  expect(sources).toHaveLength(1);
+  expect(sources[0].publishedDate).toBe("2026-12-30");
+  expect(researchEvidence(sources)[0].published_or_updated_date).toBe("2026-12-30");
+  expect(fallbackResearchReport(sources, "solar power", "en")).toContain("2026-12-30");
+  expect(
+    selectResearchSources(dated.slice(1), "solar power generation", "basic", "week", now),
+  ).toEqual([]);
+  expect(
+    selectResearchSources(dated, "solar power generation", "basic", undefined, now).length,
+  ).toBeGreaterThan(1);
+});
+
+test("today's news does not promote yesterday's source into today's reports", () => {
+  const results = [
+    { ...fixtures[0], published_date: "2026-12-30" },
+    { ...fixtures[2], published_date: "2026-12-31" },
+  ];
+  const sources = selectResearchSources(
+    results,
+    "solar power news today",
+    "basic",
+    "day",
+    new Date("2026-12-31T18:00:00Z"),
+  );
+  expect(sources).toHaveLength(1);
+  expect(sources[0].publishedDate).toBe("2026-12-31");
 });

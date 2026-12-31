@@ -1,6 +1,24 @@
 export type ResearchLanguage = "ar" | "en";
 export type ResearchDepth = "basic" | "advanced";
-export type ResearchSource = { title: string; url: string; snippet: string };
+export type ResearchSource = {
+  title: string;
+  url: string;
+  snippet: string;
+  publishedDate?: string;
+};
+export type ResearchTimeRange = "day" | "week" | "month" | "year";
+export const DEFAULT_RESEARCH_DEPTH: ResearchDepth = "basic";
+export type ResearchSearchPlan = {
+  query: string;
+  topic: "general" | "news";
+  search_depth: ResearchDepth;
+  max_results: number;
+  include_answer: false;
+  include_raw_content: false;
+  include_published_date: true;
+  time_range?: ResearchTimeRange;
+  filter_by_published_date?: true;
+};
 
 type Candidate = ResearchSource & {
   rank: number;
@@ -12,7 +30,7 @@ type Candidate = ResearchSource & {
 };
 
 const STOP_WORDS = new Set(
-  "the a an in on to at and or of from with for what how where when why is are was were research search please latest news today معلومات عن في من على الى الي ان و او ماذا ما هو هي هل كيف متى اين لماذا ابحث بحث اريد عايز اخبار اخر جديد اليوم".split(
+  "the a an in on to at and or of from with for what how where when why is are was were research search please latest news today معلومات عن في من على الى الي ان و او ماذا ما هو هي هل كيف متى اين لماذا ابحث بحث اريد عايز اخبار اخر جديد اليوم احدث التطورات تطورات مستجدات خلال الاسبوع الماضي الحالي هذا week month year past last recent updates developments this".split(
     " ",
   ),
 );
@@ -25,6 +43,97 @@ function normalize(text: string) {
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه");
 }
+/** Ask for publication windows only for reports/events, not live prices or reference pages. */
+export function planResearchSearch(
+  query: string,
+  depth: ResearchDepth = DEFAULT_RESEARCH_DEPTH,
+): ResearchSearchPlan {
+  const normalized = normalize(query);
+  const news =
+    /\b(news|headlines|updates|developments|announcements|breaking)\b|اخبار|عاجل|تطورات|مستجدات|تحديثات|احداث|اعلانات/i.test(
+      normalized,
+    );
+  const continuouslyUpdated =
+    /\b(weather|forecast|exchange rate|stock price|live score|current price)\b|الطقس|درجه الحراره|سعر الصرف|سعر الدولار|سعر الذهب|نتيجه مباراه/i.test(
+      normalized,
+    );
+  const temporal =
+    news ||
+    (!continuouslyUpdated && /\b(latest|recent|new releases)\b|احدث|اخر|الجديد/i.test(normalized));
+  let range: ResearchTimeRange | undefined;
+  if (!continuouslyUpdated && temporal) {
+    if (/\b(today|last 24 hours|past 24 hours)\b|اليوم|النهارده|اخر 24 ساعه/i.test(normalized))
+      range = "day";
+    else if (
+      /\b(this week|last week|past week|last 7 days|past 7 days)\b|(?:خلال|اخر|ال)\s*(?:ال)?اسبوع|الاسبوع (?:الحالي|الماضي)|اخر 7 ايام/i.test(
+        normalized,
+      )
+    )
+      range = "week";
+    else if (
+      /\b(this month|last month|past month|last 30 days|past 30 days)\b|(?:خلال|اخر)\s*(?:ال)?شهر|الشهر (?:الحالي|الماضي)|اخر 30 يوم/i.test(
+        normalized,
+      )
+    )
+      range = "month";
+    else if (
+      /\b(this year|last year|past year|last 12 months)\b|(?:خلال|اخر)\s*(?:ال)?(?:سنه|عام)|السنه (?:الحاليه|الماضيه)|العام (?:الحالي|الماضي)/i.test(
+        normalized,
+      )
+    )
+      range = "year";
+    else if (
+      news &&
+      !/(?:19|20)\d{2}/.test(normalized) &&
+      /\b(latest|recent|breaking)\b|احدث|اخر|عاجل/i.test(normalized)
+    )
+      range = "week";
+  }
+  const searchQuery =
+    query.length > 400
+      ? query
+          .slice(0, 400)
+          .replace(/\s+\S*$/, "")
+          .trim() || query.slice(0, 400)
+      : query;
+  return {
+    query: searchQuery,
+    topic: news && !continuouslyUpdated ? "news" : "general",
+    search_depth: depth,
+    max_results: depth === "advanced" ? 8 : 6,
+    include_answer: false,
+    include_raw_content: false,
+    include_published_date: true,
+    ...(range ? { time_range: range, filter_by_published_date: true } : {}),
+  };
+}
+
+function publishedDate(value: unknown, now: Date) {
+  if (typeof value !== "string" || value.length > 100 || !/\d{4}/.test(value)) return undefined;
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return undefined;
+  const date = parsed.toISOString().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value) && date !== value) return undefined;
+  if (date > now.toISOString().slice(0, 10) || date < "1900-01-01") return undefined;
+  return date;
+}
+
+function lowerDate(range: ResearchTimeRange, now: Date, query: string) {
+  if (range === "day" && /\btoday\b|اليوم|النهارده/i.test(normalize(query)))
+    return now.toISOString().slice(0, 10);
+  const days = { day: 1, week: 7, month: 31, year: 366 }[range];
+  return new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
+}
+
+export function researchEvidence(sources: ResearchSource[]) {
+  return sources.map((source, index) => ({
+    id: index + 1,
+    title: source.title,
+    published_or_updated_date: source.publishedDate ?? null,
+    excerpt: source.snippet,
+  }));
+}
+
 function words(text: string) {
   return normalize(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 }
@@ -75,6 +184,8 @@ export function selectResearchSources(
   results: unknown,
   query: string,
   depth: ResearchDepth,
+  timeRange?: ResearchTimeRange,
+  now: Date = new Date(),
 ): ResearchSource[] {
   if (!Array.isArray(results)) return [];
   const terms = queryWords(query);
@@ -87,6 +198,10 @@ export function selectResearchSources(
     try {
       const url = new URL(rawUrl);
       if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return [];
+      const date = publishedDate(value["published_date"], now);
+      // Even if the upstream service returns stale or unknown results, never treat
+      // them as evidence inside an explicitly requested recent publication window.
+      if (timeRange && (!date || date < lowerDate(timeRange, now, query))) return [];
       const snippet = excerpt(cleanText(content), 1400);
       if (snippet.length < 35) return [];
       const rawTitle = value["title"];
@@ -106,6 +221,7 @@ export function selectResearchSources(
           title,
           url: cleanedUrl,
           snippet,
+          ...(date ? { publishedDate: date } : {}),
           rank: (providerScore ?? Math.max(0.2, 0.8 - index * 0.07)) * 0.8 + relevance * 0.2,
           providerScore,
           relevance,
@@ -164,15 +280,27 @@ export function selectResearchSources(
       if (selected.length >= 2) break;
     }
   }
-  return selected.map(({ title, url, snippet }) => ({ title, url, snippet }));
+  return selected.map(({ title, url, snippet, publishedDate }) => ({
+    title,
+    url,
+    snippet,
+    ...(publishedDate ? { publishedDate } : {}),
+  }));
 }
 
 export function researchLanguage(query: string, uiLanguage: ResearchLanguage): ResearchLanguage {
-  return /[\u0600-\u06ff]/u.test(query) ? "ar" : uiLanguage;
+  return /[\u0600-\u06ff]/u.test(query) ? "ar" : /[A-Za-z]{3,}/.test(query) ? "en" : uiLanguage;
 }
 
 function escapeMarkdown(text: string) {
   return text.replace(/[\\`*_{}[\]<>]/g, "\\$&");
+}
+
+function evidenceDate(source: ResearchSource, language: ResearchLanguage) {
+  if (!source.publishedDate) return "";
+  return language === "ar"
+    ? " (نشر/تحديث تقديري: " + source.publishedDate + ")"
+    : " (estimated publication/update: " + source.publishedDate + ")";
 }
 
 function relevantExcerpt(snippet: string, query: string) {
@@ -213,7 +341,7 @@ export function fallbackResearchReport(
     const source = sources[index];
     return source
       ? [
-          `- **${escapeMarkdown(source.title)}:** ${escapeMarkdown(relevantExcerpt(source.snippet, query))} [${index + 1}]`,
+          `- **${escapeMarkdown(source.title)}:**${evidenceDate(source, language)} ${escapeMarkdown(relevantExcerpt(source.snippet, query))} [${index + 1}]`,
         ]
       : [];
   });
@@ -244,7 +372,9 @@ export function completeResearchReport(
   const remaining = missing.flatMap((index) => {
     const source = sources[index];
     return source
-      ? [`- ${escapeMarkdown(relevantExcerpt(source.snippet, query))} [${index + 1}]`]
+      ? [
+          `- ${escapeMarkdown(relevantExcerpt(source.snippet, query))}${evidenceDate(source, language)} [${index + 1}]`,
+        ]
       : [];
   });
   const heading =
