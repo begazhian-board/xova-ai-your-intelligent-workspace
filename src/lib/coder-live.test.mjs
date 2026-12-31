@@ -18,9 +18,9 @@ for (const [name, { prompt, plan }] of Object.entries(liveSites)) {
       async (_, init) => {
         requests++;
         const req = JSON.parse(init.body);
-        expect(req.model).toBe("@cf/qwen/qwen3.8-27b");
+        expect(req.model).toBe("@cf/google/gemma-4-26b-a4b-it");
         expect(req.stream).toBe(false);
-        expect(req.reasoning_effort).toBe("low");
+        expect(req.chat_template_kwargs.enable_thinking).toBe(false);
         return Response.json({
           choices: [{ message: { content: JSON.stringify(plan) }, finish_reason: "stop" }],
         });

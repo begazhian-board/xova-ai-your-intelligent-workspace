@@ -16,7 +16,7 @@ const html =
   '<!DOCTYPE html><html lang="ar"><head><title>مطعم</title></head><body><h1>قائمة .</h1></body></html>';
 
 test("multilingual instruction model is selected only for direct Cloudflare", async () => {
-  expect(selectCoderProvider(direct).model).toBe("@cf/qwen/qwen3.8-27b");
+  expect(selectCoderProvider(direct).model).toBe("@cf/google/gemma-4-26b-a4b-it");
   expect(direct.model).toBe("@cf/qwen/qwen3.8-27b");
   expect(
     selectCoderProvider({ ...direct, endpoint: "https://example.invalid/chat/completions" }).model,
@@ -31,8 +31,8 @@ test("multilingual instruction model is selected only for direct Cloudflare", as
     async (_url, init) => {
       calls++;
       const request = JSON.parse(init.body);
-      expect(request.model).toBe("@cf/qwen/qwen3.8-27b");
-      expect(request.reasoning_effort).toBe("low");
+      expect(request.model).toBe("@cf/google/gemma-4-26b-a4b-it");
+      expect(request.chat_template_kwargs.enable_thinking).toBe(false);
       return Response.json({ choices: [{ message: { content: html }, finish_reason: "stop" }] });
     },
   );

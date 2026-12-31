@@ -16,17 +16,15 @@ export interface ProjectFile {
   content: string;
 }
 
-/** Use the multilingual instruction model for Coder's structured plans and code edits.
- * The older Coder model reproduced corrupted/duplicated text in live Playground tests.
- * https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/
- */
+/** Use a fast multilingual model with documented non-thinking mode. */
+const FAST_CODER_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export function selectCoderProvider(provider: AIProviderConfig): AIProviderConfig {
   const endpoint = new URL(provider.endpoint);
   if (
     endpoint.hostname === "api.cloudflare.com" &&
     /^\/client\/v4\/accounts\/[^/]+\/ai\/v1\/chat\/completions$/.test(endpoint.pathname)
   ) {
-    return { ...provider, model: "@cf/qwen/qwen3.8-27b" };
+    return { ...provider, model: FAST_CODER_MODEL };
   }
   return provider;
 }
@@ -379,7 +377,10 @@ export async function generateCoderProject(
     : `Current project: ${projectName}\nUser request:\n${prompt}${existing}`;
   const configured = Number(process.env["AI_CODER_MAX_OUTPUT_TOKENS"] ?? 6144);
   const maxTokens = structured
-    ? Math.min(3000, Number.isFinite(configured) ? Math.max(512, Math.floor(configured)) : 3000)
+    ? Math.min(
+        prompt.length < 150 && !/\d|[٠-٩]/.test(prompt) ? 1800 : 3000,
+        Number.isFinite(configured) ? Math.max(512, Math.floor(configured)) : 3000,
+      )
     : Number.isFinite(configured)
       ? Math.max(3072, Math.min(standalone ? 6144 : 8192, Math.floor(configured)))
       : 6144;
@@ -395,6 +396,9 @@ export async function generateCoderProject(
       ],
       max_tokens: maxTokens,
       ...(structured ? { temperature: 0.2 } : {}),
+      ...(provider.model === FAST_CODER_MODEL
+        ? { chat_template_kwargs: { enable_thinking: false } }
+        : {}),
       ...(provider.model === "@cf/qwen/qwen3.8-27b" ? { reasoning_effort: "low" } : {}),
       // Plans are consumed only when complete. Avoid duplicated stream deltas.
       stream: !structured,
@@ -442,7 +446,11 @@ export async function generateCoderProject(
         422,
         "Invalid or incomplete site plan",
         "err.coderSpec",
-        (provider.model === "@cf/qwen/qwen3.8-27b" ? "Q38" : "custom") +
+        (provider.model === FAST_CODER_MODEL
+          ? "Gemma4"
+          : provider.model === "@cf/qwen/qwen3.8-27b"
+            ? "Q38"
+            : "custom") +
           "/" +
           phase +
           "/" +
