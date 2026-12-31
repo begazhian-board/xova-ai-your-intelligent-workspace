@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/api/tts")({
 
         let rawBody: unknown;
         try {
-          rawBody = await request.json();
+          rawBody = await readJsonObject(request, 64_000);
         } catch {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/api/tts")({
           });
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
-          console.error("XOVA Fish Audio TTS request failed", error);
+          console.error("XOVA Fish Audio TTS request failed");
           return Response.json({ error: "err.voiceUnavailable" }, { status: 502 });
         }
       },

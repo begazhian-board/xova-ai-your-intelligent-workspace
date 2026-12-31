@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { aiProviderErrorCode, getAIProviderConfig } from "@/lib/ai-provider.server";
@@ -361,7 +362,7 @@ export const Route = createFileRoute("/api/coder")({
 
         let body: WireBody;
         try {
-          body = (await request.json()) as WireBody;
+          body = (await readJsonObject(request, 1_200_000)) as WireBody;
         } catch {
           return Response.json({ error: "err.coderRequest" }, { status: 400 });
         }
@@ -444,8 +445,6 @@ export const Route = createFileRoute("/api/coder")({
               model: provider.model,
               maxCompletionTokens,
               attempts,
-              endpoint: provider.baseUrl,
-              detail,
             });
             return Response.json(
               { error: aiProviderErrorCode(response.status, detail) },
@@ -529,7 +528,7 @@ export const Route = createFileRoute("/api/coder")({
                 }
               } catch (stageError) {
                 // Keep the complete first-stage website if refinement is unavailable.
-                console.warn("XOVA Coder refinement stage failed; keeping stage one", stageError);
+                console.warn("XOVA Coder refinement stage failed; keeping stage one");
               }
             }
           }
@@ -574,7 +573,6 @@ export const Route = createFileRoute("/api/coder")({
             console.error("XOVA Coder provider stream failed", {
               status: error.statusCode,
               model: provider.model,
-              detail: error.detail,
             });
             return Response.json(
               {
@@ -586,7 +584,7 @@ export const Route = createFileRoute("/api/coder")({
               { status: error.statusCode === 429 ? 429 : 502 },
             );
           }
-          console.error("XOVA Coder generation failed", { model: provider.model, error });
+          console.error("XOVA Coder generation failed", { model: provider.model });
           return Response.json(
             { error: error instanceof TypeError ? "err.aiNetwork" : "err.coderGeneration" },
             { status: 502 },

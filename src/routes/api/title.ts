@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { getAIProviderConfig } from "@/lib/ai-provider.server";
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/api/title")({
 
         let body: { message?: unknown };
         try {
-          body = (await request.json()) as { message?: unknown };
+          body = (await readJsonObject(request, 64_000)) as { message?: unknown };
         } catch {
           return Response.json({ error: "invalid_request" }, { status: 400 });
         }
@@ -72,11 +73,7 @@ export const Route = createFileRoute("/api/title")({
             signal: request.signal,
           });
           if (!response.ok) {
-            console.error(
-              "XOVA title generation failed",
-              response.status,
-              (await response.text()).slice(0, 500),
-            );
+            console.error("XOVA title generation failed", response.status);
             return Response.json({ title: null });
           }
           const payload = (await response.json()) as {
@@ -90,7 +87,7 @@ export const Route = createFileRoute("/api/title")({
             .slice(0, 64);
           return Response.json({ title: title || null });
         } catch (error) {
-          if (!request.signal.aborted) console.error("XOVA title generation error", error);
+          if (!request.signal.aborted) console.error("XOVA title generation error");
           return Response.json({ title: null });
         }
       },

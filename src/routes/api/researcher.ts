@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 /* eslint-disable prettier/prettier */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/api/researcher")({
         const user = await authenticate(request);
         if (!user) return Response.json({ error: "err.auth" }, { status: 401 });
 
-        const parsed = schema.safeParse(await request.json().catch(() => null));
+        const parsed = schema.safeParse(await readJsonObject(request, 64_000).catch(() => null));
         if (!parsed.success) {
           return Response.json({ error: "err.researchRequest" }, { status: 400 });
         }
@@ -87,13 +88,13 @@ export const Route = createFileRoute("/api/researcher")({
           if (error instanceof Error && error.name === "AbortError") {
             return Response.json({ error: "err.researchSearchTimeout" }, { status: 504 });
           }
-          console.error("Researcher Tavily request failed", error);
+          console.error("Researcher Tavily request failed");
           return Response.json({ error: "err.researchSearch" }, { status: 502 });
         }
 
         if (!searchResponse.ok) {
           const detail = (await searchResponse.text()).slice(0, 400);
-          console.error("Researcher Tavily error", searchResponse.status, detail);
+          console.error("Researcher Tavily error", searchResponse.status);
           return Response.json({ error: "err.researchSearch" }, { status: 502 });
         }
 
@@ -180,14 +181,14 @@ export const Route = createFileRoute("/api/researcher")({
             console.warn("Researcher AI timed out; returning all Tavily results");
             return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
           }
-          console.error("Researcher AI request failed; returning all Tavily results", error);
+          console.error("Researcher AI request failed; returning all Tavily results");
           return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
         }
 
         if (!aiResponse.ok) {
           const detail = (await aiResponse.text()).slice(0, 800);
-          console.error("Researcher AI error", aiResponse.status, detail);
-          console.warn("Researcher AI unavailable; returning all Tavily results", aiResponse.status, detail);
+          console.error("Researcher AI error", aiResponse.status);
+          console.warn("Researcher AI unavailable; returning all Tavily results", aiResponse.status);
           return Response.json({ report: completeSourcesReport, sources, query: parsed.data.query, researchedAt: new Date().toISOString(), reportMode: "sources" });
         }
 

@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 /* eslint-disable prettier/prettier */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/api/writer")({
       POST: async ({ request }) => {
         const user = await authenticate(request);
         if (!user) return Response.json({ error: "err.auth" }, { status: 401 });
-        const parsed = schema.safeParse(await request.json().catch(() => null));
+        const parsed = schema.safeParse(await readJsonObject(request, 128_000).catch(() => null));
         if (!parsed.success) return Response.json({ error: "err.writerRequest" }, { status: 400 });
         const config = getAIProviderConfig("chat");
         if (!config) return Response.json({ error: "err.aiConfig" }, { status: 503 });
@@ -85,7 +86,7 @@ export const Route = createFileRoute("/api/writer")({
           });
           if (!response.ok) {
             const detail = (await response.text()).slice(0, 800);
-            console.error("Writer provider error", response.status, detail);
+            console.error("Writer provider error", response.status);
             return Response.json({ error: aiProviderErrorCode(response.status, detail) }, { status: 502 });
           }
           const result = await response.json() as {
@@ -100,7 +101,7 @@ export const Route = createFileRoute("/api/writer")({
           if (error instanceof Error && error.name === "AbortError") {
             return Response.json({ error: "err.writerTimeout" }, { status: 504 });
           }
-          console.error("Writer generation failed", error);
+          console.error("Writer generation failed");
           return Response.json({ error: "err.writerFailed" }, { status: 502 });
         } finally {
           clearTimeout(timeout);

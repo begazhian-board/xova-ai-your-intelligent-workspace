@@ -93,17 +93,19 @@ function XovaAnalyst() {
 
   const rows = useMemo(() => {
     const lines = dataText.split(/\r?\n/).filter((line) => line.trim()).slice(0, 8);
-    if (!lines.length) return [];
-    const delimiter = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
+    const firstLine = lines[0];
+    if (!firstLine) return [];
+    const delimiter = firstLine.includes("\t") ? "\t" : firstLine.includes(";") ? ";" : ",";
     return lines.map((line) => splitCsvLine(line, delimiter));
   }, [dataText]);
 
   const chartData = useMemo<ChartRow[]>(() => {
     const lines = dataText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-    if (lines.length < 2) return [];
-    const delimiter = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
+    const firstLine = lines[0];
+    if (!firstLine || lines.length < 2) return [];
+    const delimiter = firstLine.includes("\t") ? "\t" : firstLine.includes(";") ? ";" : ",";
     const parsed = lines.map((line) => splitCsvLine(line, delimiter));
-    const headers = parsed[0].map((value) => value.trim().toLowerCase());
+    const headers = (parsed[0] ?? []).map((value) => value.trim().toLowerCase());
     const findColumn = (patterns: RegExp[]) => headers.findIndex((header) => patterns.some((pattern) => pattern.test(header)));
     const dateColumn = findColumn([/date|day|التاريخ|اليوم/]);
     const revenueColumn = findColumn([/revenue|income|sales|الإيراد|الايراد|الإيرادات|الايرادات|الدخل|المبيعات/]);

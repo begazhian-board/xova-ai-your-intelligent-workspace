@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 /* eslint-disable prettier/prettier */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/api/analyst")({
       POST: async ({ request }) => {
         const user = await authenticate(request);
         if (!user) return Response.json({ error: "err.auth" }, { status: 401 });
-        const parsed = schema.safeParse(await request.json().catch(() => null));
+        const parsed = schema.safeParse(await readJsonObject(request, 512_000).catch(() => null));
         if (!parsed.success) return Response.json({ error: "err.analystRequest" }, { status: 400 });
         const config = getAIProviderConfig("chat");
         if (!config) return Response.json({ error: "err.aiConfig" }, { status: 503 });
@@ -63,7 +64,7 @@ export const Route = createFileRoute("/api/analyst")({
           });
           if (!response.ok) {
             const detail = (await response.text()).slice(0, 800);
-            console.error("Analyst provider error", response.status, detail);
+            console.error("Analyst provider error", response.status);
             return Response.json({ error: aiProviderErrorCode(response.status, detail) }, { status: 502 });
           }
           const result = await response.json() as { choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }> };
@@ -73,7 +74,7 @@ export const Route = createFileRoute("/api/analyst")({
           return Response.json({ output, fileName, createdAt: new Date().toISOString() });
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") return Response.json({ error: "err.analystTimeout" }, { status: 504 });
-          console.error("Analyst generation failed", error);
+          console.error("Analyst generation failed");
           return Response.json({ error: "err.analystFailed" }, { status: 502 });
         } finally {
           clearTimeout(timeout);

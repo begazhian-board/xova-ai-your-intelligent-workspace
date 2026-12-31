@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { aiProviderErrorCode } from "@/lib/ai-provider.server";
@@ -78,8 +79,19 @@ export const Route = createFileRoute("/api/image")({
 
         let body: WireBody;
         try {
-          body = (await request.json()) as WireBody;
+          body = (await readJsonObject(request, 16_000_000)) as WireBody;
         } catch {
+          return Response.json({ error: "err.generic" }, { status: 400 });
+        }
+
+        if (
+          (body.operation !== undefined &&
+            body.operation !== "generate" &&
+            body.operation !== "save-overlay") ||
+          [body.prompt, body.imageId, body.compositeDataUrl, body.overlayText].some(
+            (value) => value !== undefined && typeof value !== "string",
+          )
+        ) {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
 
@@ -133,7 +145,7 @@ export const Route = createFileRoute("/api/image")({
               cacheControl: "0",
             });
           if (uploadError) {
-            console.error("XOVA text overlay upload failed", uploadError.message);
+            console.error("XOVA text overlay upload failed");
             return Response.json({ error: "err.imageOverlaySave" }, { status: 502 });
           }
 
@@ -151,7 +163,7 @@ export const Route = createFileRoute("/api/image")({
             .eq("id", imageId)
             .eq("user_id", user.id);
           if (updateError) {
-            console.error("XOVA text overlay database update failed", updateError.message);
+            console.error("XOVA text overlay database update failed");
             await supabaseAdmin.storage.from("xova-images").remove([finalStoragePath]);
             return Response.json({ error: "err.imageOverlaySave" }, { status: 502 });
           }
@@ -162,7 +174,7 @@ export const Route = createFileRoute("/api/image")({
             .from("xova-images")
             .remove([imageRow.storage_path]);
           if (cleanupError) {
-            console.error("XOVA old image cleanup failed", cleanupError.message);
+            console.error("XOVA old image cleanup failed");
           }
 
           return Response.json({ image: signed.signedUrl });
@@ -232,7 +244,7 @@ export const Route = createFileRoute("/api/image")({
           .eq("user_id", user.id)
           .gte("created_at", since);
         if (rateLimitError) {
-          console.error("XOVA image rate-limit check failed", rateLimitError.message);
+          console.error("XOVA image rate-limit check failed");
           return Response.json({ error: "err.unavailable" }, { status: 503 });
         }
         if ((count ?? 0) >= RATE_LIMIT) {
@@ -281,11 +293,7 @@ export const Route = createFileRoute("/api/image")({
               if (!res.ok) {
                 lastStatus = res.status;
                 lastProviderDetail = await res.text().catch(() => "");
-                console.error(
-                  "XOVA Cloudflare image error",
-                  res.status,
-                  lastProviderDetail.slice(0, 500),
-                );
+                console.error("XOVA Cloudflare image error", res.status);
 
                 const dailyQuotaExceeded = /3036|daily free allocation|used up your daily/i.test(
                   lastProviderDetail,
@@ -317,17 +325,14 @@ export const Route = createFileRoute("/api/image")({
                   bytes = base64ToBytes(base64.replace(/^data:[^;]+;base64,/, ""));
                 } else {
                   lastProviderDetail = JSON.stringify(payload.errors ?? []);
-                  console.error(
-                    "XOVA Cloudflare image response missing image data",
-                    lastProviderDetail.slice(0, 500),
-                  );
+                  console.error("XOVA Cloudflare image response missing image data");
                 }
               }
               break;
             }
           } catch (error) {
             if (request.signal.aborted) return new Response(null, { status: 499 });
-            console.error("XOVA Cloudflare image request failed", error);
+            console.error("XOVA Cloudflare image request failed");
           }
 
           if (!bytes) {
@@ -349,7 +354,7 @@ export const Route = createFileRoute("/api/image")({
               upsert: false,
             });
           if (uploadError) {
-            console.error("XOVA image upload", uploadError.message);
+            console.error("XOVA image upload");
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
 
@@ -357,12 +362,12 @@ export const Route = createFileRoute("/api/image")({
             .from("xova-images")
             .createSignedUrl(path, SIGNED_URL_TTL);
           if (signError || !signed?.signedUrl) {
-            console.error("XOVA image sign", signError?.message);
+            console.error("XOVA image sign");
             const { error: cleanupError } = await supabaseAdmin.storage
               .from("xova-images")
               .remove([path]);
             if (cleanupError) {
-              console.error("XOVA unsigned image cleanup failed", cleanupError.message);
+              console.error("XOVA unsigned image cleanup failed");
             }
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
@@ -380,12 +385,12 @@ export const Route = createFileRoute("/api/image")({
             .select("id, created_at")
             .single();
           if (insertError) {
-            console.error("XOVA image record", insertError.message);
+            console.error("XOVA image record");
             const { error: cleanupError } = await supabaseAdmin.storage
               .from("xova-images")
               .remove([path]);
             if (cleanupError) {
-              console.error("XOVA unrecorded image cleanup failed", cleanupError.message);
+              console.error("XOVA unrecorded image cleanup failed");
             }
             return Response.json({ error: "err.imageFailed" }, { status: 502 });
           }
@@ -400,7 +405,7 @@ export const Route = createFileRoute("/api/image")({
             overlayText: overlayText || undefined,
           });
         } catch (error) {
-          console.error("XOVA image error", error);
+          console.error("XOVA image error");
           return Response.json({ error: "err.imageFailed" }, { status: 502 });
         }
       },

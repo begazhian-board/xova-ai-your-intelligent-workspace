@@ -54,7 +54,7 @@ export const Route = createFileRoute("/api/diagnostics")({
 
           if (!response.ok) {
             const detail = (await response.text().catch(() => "")).slice(0, 800);
-            console.error("XOVA AI provider diagnostic failed", response.status, detail);
+            console.error("XOVA AI provider diagnostic failed", response.status);
             return Response.json(
               { ok: false, error: aiProviderErrorCode(response.status, detail) },
               { status: 502 },
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/diagnostics")({
           }
           return Response.json({ ok: true });
         } catch (error) {
-          console.error("XOVA AI provider diagnostic network error", error);
+          console.error("XOVA AI provider diagnostic network error");
           return Response.json(
             {
               ok: false,

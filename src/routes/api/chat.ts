@@ -1,3 +1,4 @@
+import { readJsonObject } from "@/lib/api-body.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { buildSystemPrompt } from "@/lib/xova-prompt.server";
@@ -225,7 +226,7 @@ async function streamAI(
 
   if (!response.ok) {
     const detail = (await response.text().catch(() => "")).slice(0, 1200);
-    console.error("XOVA AI provider response error", response.status, detail);
+    console.error("XOVA AI provider response error", response.status);
     throw new AIProviderError(response.status, detail);
   }
   if (!response.body) throw new AIProviderError(502, "The AI provider returned no response stream");
@@ -350,11 +351,7 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
     });
 
     if (!response.ok) {
-      console.error(
-        "XOVA Tavily search error",
-        response.status,
-        (await response.text()).slice(0, 300),
-      );
+      console.error("XOVA Tavily search error", response.status);
       return {
         sources: [] as Array<{ title: string; url: string; snippet: string }>,
         unavailable: true,
@@ -385,7 +382,7 @@ async function searchWithTavily(query: string, apiKey: string, signal: AbortSign
     return { sources, unavailable: false };
   } catch (error) {
     if (signal.aborted) throw error;
-    console.error("XOVA Tavily search request failed", error);
+    console.error("XOVA Tavily search request failed");
     return {
       sources: [] as Array<{ title: string; url: string; snippet: string }>,
       unavailable: true,
@@ -439,7 +436,7 @@ export const Route = createFileRoute("/api/chat")({
 
         let rawBody: unknown;
         try {
-          rawBody = await request.json();
+          rawBody = await readJsonObject(request, 64_000_000);
         } catch {
           return Response.json({ error: "err.generic" }, { status: 400 });
         }
@@ -554,16 +551,16 @@ export const Route = createFileRoute("/api/chat")({
                 }
 
                 if (error instanceof AIProviderError) {
-                  console.error("XOVA AI provider stream failed", error.statusCode, error.detail);
+                  console.error("XOVA AI provider stream failed", error.statusCode);
                   errorCode =
                     error.statusCode === 413
                       ? "err.aiOutputLimit"
                       : aiProviderErrorCode(error.statusCode, error.detail);
                 } else if (error instanceof TypeError) {
-                  console.error("XOVA AI provider network failure", error);
+                  console.error("XOVA AI provider network failure");
                   errorCode = "err.aiNetwork";
                 } else {
-                  console.error("XOVA AI provider stream failure", error);
+                  console.error("XOVA AI provider stream failure");
                   errorCode = "err.streamInterrupted";
                 }
               }
@@ -609,13 +606,13 @@ export const Route = createFileRoute("/api/chat")({
           if (request.signal.aborted) return new Response(null, { status: 499 });
 
           if (error instanceof AIProviderError) {
-            console.error("XOVA AI provider request failed", error.statusCode, error.detail);
+            console.error("XOVA AI provider request failed", error.statusCode);
             return Response.json(
               { error: aiProviderErrorCode(error.statusCode, error.detail) },
               { status: 502 },
             );
           }
-          console.error("XOVA chat request failed", error);
+          console.error("XOVA chat request failed");
           return Response.json({ error: "err.aiNetwork" }, { status: 502 });
         }
       },
