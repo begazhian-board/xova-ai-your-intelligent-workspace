@@ -379,6 +379,7 @@ function XovaCoder() {
       if (!token) throw new Error("err.auth");
 
       const response = await fetch("/api/coder", {
+        signal: AbortSignal.timeout(90_000),
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -395,15 +396,20 @@ function XovaCoder() {
       try {
         payload = JSON.parse(responseText) as CoderResponse;
       } catch {
-        console.error(
-          "XOVA Coder received a non-JSON response",
-          response.status,
-          responseText.slice(0, 400),
-        );
+        console.error("XOVA Coder received a non-JSON response", response.status);
         throw new Error(response.ok ? "err.coderGeneration" : "err.aiBusy");
       }
-      if (!response.ok || !Array.isArray(payload.files)) {
-        throw new Error(payload.error ?? "err.coderGeneration");
+      if (
+        !response.ok ||
+        !Array.isArray(payload?.files) ||
+        !payload.files.some(
+          (file) =>
+            file.path?.toLowerCase() === "index.html" &&
+            typeof file.content === "string" &&
+            file.content.trim(),
+        )
+      ) {
+        throw new Error(payload?.error ?? "err.coderGeneration");
       }
 
       const assistantLine: ChatLine = {
@@ -425,7 +431,14 @@ function XovaCoder() {
       }));
       setPreviewRefresh((value) => value + 1);
     } catch (error) {
-      const code = error instanceof Error ? error.message : "err.coderGeneration";
+      const code =
+        error instanceof DOMException && error.name === "TimeoutError"
+          ? "err.coderTimeout"
+          : error instanceof TypeError
+            ? "err.aiNetwork"
+            : error instanceof Error
+              ? error.message
+              : "err.coderGeneration";
       const assistantLine: ChatLine = {
         id: newId(),
         role: "assistant",
@@ -436,6 +449,8 @@ function XovaCoder() {
         messages: [...current.messages, assistantLine],
         updatedAt: new Date().toISOString(),
       }));
+      // Keep the request available for a retry while preserving the last successful files.
+      setPrompt((current) => current || text);
       setMobileTab("chat");
     } finally {
       setBusy(false);
