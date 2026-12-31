@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { XovaWordmark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { downloadWatermarkedImage } from "@/lib/image-watermark";
@@ -314,9 +315,7 @@ function ImageStudio() {
             <XovaGlyph name="back" className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             {t("studio.back")}
           </button>
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1.5 text-[11px] font-semibold text-brand">
-            {t("app.name")}
-          </span>
+          <XovaWordmark />
         </div>
 
         <header className="flex flex-col gap-2">

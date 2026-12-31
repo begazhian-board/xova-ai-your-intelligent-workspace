@@ -173,7 +173,7 @@ export function XovaGlyph({
           <path d="M12 2v2M4.8 5l1.4 1.4M19.2 5l-1.4 1.4" />
         </>
       )}
-      {name === "brain" && (
+      {(name === "brain" || name === "reasoning") && (
         <>
           <path d="M12 5.2a3.2 3.2 0 0 0-5.9 1.7 3.5 3.5 0 0 0-1.2 6.4A3.4 3.4 0 0 0 8 19.5h4z" />
           <path d="M12 5.2a3.2 3.2 0 0 1 5.9 1.7 3.5 3.5 0 0 1 1.2 6.4 3.4 3.4 0 0 1-3.1 6.2H12z" />
@@ -237,14 +237,8 @@ export function XovaGlyph({
       )}
       {name === "instant" && (
         <>
-          <path d="m13 2-8 12h6l-1 8 9-13h-6z" />
-          <path d="M3 5h2M19 19h2" opacity=".45" />
-        </>
-      )}
-      {name === "reasoning" && (
-        <>
-          <path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3z" />
-          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l4 2" />
         </>
       )}
       {name === "vision" && (
@@ -348,7 +342,7 @@ export function XovaGlyph({
         <>
           <circle cx="12" cy="9" r="6" />
           <path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7" />
-          <path d="m12 5.5 1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" />
+          <path d="m9 9 2 2 4-4" />
         </>
       )}
       {name === "copy" && (

@@ -1,19 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="XOVA">
-  <defs>
-    <linearGradient id="xova-wordmark-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#315DEB"/>
-      <stop offset="52%" stop-color="#5B7FF0"/>
-      <stop offset="100%" stop-color="#8DA8FF"/>
-    </linearGradient>
-  </defs>
-  <text
-    x="32"
-    y="49"
-    text-anchor="middle"
-    fill="url(#xova-wordmark-gradient)"
-    font-family="Inter, ui-sans-serif, Arial, sans-serif"
-    font-size="52"
-    font-weight="600"
-    letter-spacing="-4"
-  >X</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>@media (prefers-color-scheme:dark){path{fill:#8ac2ae}}</style>
+  <path fill="#365f56" d="M0 1 31 18V24H24V40H31V46L0 63V44L20 32 0 20ZM64 1 33 18V24H40V40H33V46L64 63V44L44 32 64 20Z"/>
 </svg>

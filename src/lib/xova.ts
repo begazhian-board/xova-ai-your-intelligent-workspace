@@ -14,7 +14,7 @@ export interface ModeDef {
 }
 
 export const MODES: ModeDef[] = [
-  { id: "instant", key: "instant", icon: "zap" },
+  { id: "instant", key: "instant", icon: "clock" },
   { id: "reasoning", key: "reasoning", icon: "brain" },
   { id: "research", key: "research", icon: "globe" },
   { id: "vision", key: "vision", icon: "eye" },

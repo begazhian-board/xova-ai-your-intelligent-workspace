@@ -4,6 +4,8 @@ import {
   ArrowLeft, ArrowRight, BrainCircuit, Code2, FileText, Globe2,
   Image as ImageIcon, MessageSquareText, Search, Settings2 ,
 } from "lucide-react";
+import { BrandPrint, XovaWordmark } from "@/components/xova/Logo";
+import { LanguageSwitch } from "@/components/xova/LanguageSwitch";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/welcome")({
@@ -103,85 +105,26 @@ function WelcomePage() {
   ];
 
   return (
-    <main dir={dir} className="xv-welcome-page min-h-screen overflow-hidden bg-background text-foreground">
-      <div className="xv-welcome-container mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-5 sm:px-8 lg:px-12">
-        <header className="xv-welcome-header flex items-center justify-between gap-4">
-          <Link to="/auth" className="text-xl font-bold tracking-tight">XOVA AI</Link>
-          <Link to="/auth" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition hover:bg-hover">
-            {ar ? "ابدأ الآن" : "Get started"} {ar ? <ArrowLeft size={16}/> : <ArrowRight size={16}/>}
-          </Link>
-        </header>
-
-        <section className="xv-welcome-hero mt-8 grid items-center gap-7 overflow-hidden rounded-3xl border border-border lg:grid-cols-[1fr_0.9fr]">
-          <div className="relative z-10 px-6 py-9 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <p className="mb-4 text-sm font-bold uppercase tracking-wider text-brand">
-              {ar ? "مساحة عملك بالذكاء الاصطناعي" : "YOUR AI WORKSPACE"}
-            </p>
-            <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              {ar ? "فكّر. ابحث. أنشئ. نفّذ." : "Think. Explore. Create. Build."}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
-              {ar
-                ? "XOVA يجمع لك المحادثة الذكية والبحث على الإنترنت ووكلاء متخصصين للبحث والكتابة وتحليل البيانات، مع إنشاء المواقع والصور وفهم الملفات في مساحة واحدة تساعدك على الانتقال من الفكرة إلى التنفيذ."
-                : "XOVA brings AI conversations, web search, specialized research, writing and data analysis agents, website creation, image generation and file understanding into one workspace that helps you move from idea to execution."}
-            </p>
-            <Link to="/auth" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-brand-foreground transition hover:opacity-90">
-              {ar ? "ادخل إلى XOVA" : "Enter XOVA"} {ar ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
-            </Link>
-          </div>
-          <div className="xv-welcome-photo min-h-[260px] self-stretch sm:min-h-[340px] lg:min-h-[510px]" role="img" aria-label={ar ? "مساحة عمل حديثة" : "A modern creative workspace"} />
-        </section>
-
-        <section className="xv-welcome-features py-12 sm:py-16">
-          <div className="mb-8 max-w-3xl">
-            <p className="mb-2 text-sm font-bold text-brand">{ar ? "إمكانيات XOVA" : "WHAT XOVA CAN DO"}</p>
-            <h2 className="text-2xl font-bold sm:text-3xl">
-              {ar ? "كل أدواتك الذكية في مكان واحد" : "Your AI tools, all in one place"}
-            </h2>
-            <p className="mt-3 text-base leading-8 text-muted-foreground">
-              {ar
-                ? "من أول سؤال يخطر في بالك، لحد البحث والتصميم وبناء مشروعك؛ هتلاقي مجموعة من الأدوات تساعدك في كل خطوة."
-                : "From your first question to research, design and building a project, find tools that can help at every step."}
-            </p>
-          </div>
-
-          <div className="xv-welcome-feature-grid flex flex-col gap-0">
-            {features.map(({ Icon, title, body, points }) => (
-              <article key={title} className="xv-welcome-feature-card border-b border-border/50 py-7 first:pt-0 last:border-0">
-                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                  <Icon className="h-6 w-6" strokeWidth={1.8}/>
-                </div>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">{body}</p>
-                <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
-                  {points.map((point) => (
-                    <li key={point} className="flex items-start gap-2 text-sm leading-6">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true"/>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="xv-welcome-closing mb-10 rounded-3xl border border-border px-6 py-9 text-center sm:px-10 sm:py-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            {ar ? "ابدأ فكرتك مع XOVA" : "Bring your next idea to XOVA"}
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-            {ar
-              ? "مكان واحد للمحادثة والبحث والإبداع وبناء المشروعات. ابدأ واستكشف الأدوات المتاحة."
-              : "One place for conversation, research, creativity and building projects. Get started and explore the available tools."}
-          </p>
-          <Link to="/auth" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-7 py-3 text-sm font-bold text-brand-foreground transition hover:opacity-90">
-            {ar ? "ابدأ استخدام XOVA" : "Start using XOVA"} {ar ? <ArrowLeft size={17}/> : <ArrowRight size={17}/>}
-          </Link>
-        </section>
-
-        <footer className="mt-auto border-t border-border py-6 text-center text-xs text-muted-foreground">XOVA AI</footer>
-      </div>
+    <main dir={dir} className="landing">
+      <header><XovaWordmark/><LanguageSwitch/><Link to="/auth">{ar?"تسجيل الدخول":"Sign in"}</Link></header>
+      <section className="landing-hero">
+        <div>
+          <p className="label-line">{ar?"مساحة عمل بالذكاء الاصطناعي":"AI WORKSPACE"}</p>
+          <h1>{ar?"ابدأ بسؤال.":"Start with a question."}<br/><em>{ar?"وابنِ فكرتك.":"Build from there."}</em></h1>
+          <p>{ar?"اجمع مصادرك، اكتب مسودة، أو حوّل وصفك إلى موقع. اختر الأداة المناسبة من مساحة واحدة.":"Find sources, draft a story, or turn a brief into a website. Move between tools in one workspace."}</p>
+          <Link className="landing-action" to="/auth">{ar?"افتح XOVA":"Open XOVA"}{ar?<ArrowLeft size={20}/>:<ArrowRight size={20}/>}</Link>
+        </div>
+        <BrandPrint/>
+      </section>
+      <section className="landing-index">
+       <h2>{ar?"استكشف الأدوات":"Explore the tools"}</h2>
+       <div>{features.map(({Icon,title,body,points})=>
+       <details key={title}>
+         <summary><Icon size={21}/>{title}</summary>
+         <p>{body}</p><ul>{points.map(point=><li key={point}>{point}</li>)}</ul>
+       </details>)}</div>
+      </section>
+      <footer><XovaWordmark/><span>by Begad</span><Link to="/auth">{ar?"ابدأ الآن":"Get started"}</Link></footer>
     </main>
   );
 }

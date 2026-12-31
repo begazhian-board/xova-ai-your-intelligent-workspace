@@ -22,6 +22,7 @@ import {
 import { XovaGlyph } from "@/components/xova/XovaGlyph";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { XovaMark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { newId } from "@/lib/xova";
 import { createProjectZip } from "@/lib/coder-zip";
@@ -544,11 +545,9 @@ function XovaCoder() {
           aria-label={isArabic ? "العودة إلى XOVA" : "Back to XOVA"}
           className="xv-focus grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-surface/70 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
         >
-          <XovaGlyph name="back" className="h-4 w-4" />
+          <XovaGlyph name="back" className="h-4 w-4 rtl:rotate-180" />
         </Link>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/12 text-brand">
-          <XovaGlyph name="code" className="h-5 w-5" />
-        </span>
+        <XovaMark />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">XOVA Coder</span>
           <span className="block truncate text-[11px] text-muted-foreground">
@@ -583,6 +582,7 @@ function XovaCoder() {
 
         <button
           type="button"
+          aria-label={isArabic ? "مشروع جديد" : "New project"}
           onClick={startNewProject}
           className="xv-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface/70 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
         >
@@ -591,6 +591,7 @@ function XovaCoder() {
         </button>
         <button
           type="button"
+          aria-label={isArabic ? "تحميل ZIP" : "Export ZIP"}
           onClick={downloadProject}
           disabled={fileCount === 0}
           className="xv-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-semibold text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
@@ -693,7 +694,11 @@ function XovaCoder() {
             </span>
           </div>
 
-          <div className="xv-coder-messages min-h-0 flex-1 overflow-y-auto p-4">
+          <div
+            role="log"
+            aria-live="polite"
+            className="xv-coder-messages min-h-0 flex-1 overflow-y-auto p-4"
+          >
             {!activeProject || activeProject.messages.length === 0 ? (
               <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center">
                 <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-brand/20 bg-brand/10 text-brand">
@@ -780,6 +785,7 @@ function XovaCoder() {
             className="shrink-0 border-t border-border/70 p-3"
           >
             <textarea
+              aria-label={isArabic ? "وصف المشروع أو التعديل" : "Project brief or edit"}
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
               rows={3}
@@ -892,7 +898,7 @@ function XovaCoder() {
                 />
               </div>
             ) : (
-              <div className="flex min-h-[320px] w-full flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background/45 px-6 text-center">
+              <div className="preview-empty flex min-h-[320px] w-full flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background/45 px-6 text-center">
                 <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand/10 text-brand">
                   <XovaGlyph name="laptop" className="h-7 w-7" />
                 </div>

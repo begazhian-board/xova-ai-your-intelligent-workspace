@@ -7,7 +7,7 @@ import { Message } from "@/components/xova/Message";
 import { Sidebar } from "@/components/xova/Sidebar";
 import { SettingsDialog } from "@/components/xova/SettingsDialog";
 import { Topbar } from "@/components/xova/Topbar";
-import { Welcome } from "@/components/xova/Welcome";
+import { Welcome, AgentLinks } from "@/components/xova/Welcome";
 import { QuickTools } from "@/components/xova/QuickTools";
 import { Mascot, useMascotState } from "@/components/xova/Mascot";
 import {
@@ -282,12 +282,12 @@ function Workspace() {
     onScroll();
     node.addEventListener("scroll", onScroll, { passive: true });
     return () => node.removeEventListener("scroll", onScroll);
-  }, [authLoading, user?.id, profileLoading, profile]);
+  }, [authLoading, user, profileLoading, profile]);
 
   useEffect(() => {
     const node = scrollRef.current;
     if (!node || !workspacePreferences.autoScroll || !pinnedRef.current) return;
-    node.scrollTop = node.scrollHeight;
+    node.scrollTop = messages.length ? node.scrollHeight : 0;
   }, [messages, status, workspacePreferences.autoScroll]);
 
   const userMessageCount = messages.filter((message) => message.role === "user").length;
@@ -401,7 +401,7 @@ function Workspace() {
 
   return (
     <div
-      dir="ltr"
+      dir={dir}
       data-device-layout={deviceLayout}
       className="xv-shell relative isolate flex h-dvh overflow-hidden text-foreground"
     >
@@ -413,7 +413,8 @@ function Workspace() {
 
       <Dialog open={drawer} onOpenChange={setDrawer}>
         <DialogContent
-          className={`left-0 top-0 h-screen w-[86vw] max-w-xs translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 ${deviceLayout === "mobile" ? "" : "md:hidden"}`}
+          dir={dir}
+          className={`${dir === "rtl" ? "left-auto right-0" : "left-0"} top-0 h-dvh w-[86vw] max-w-xs translate-x-0 translate-y-0 gap-0 rounded-none border-0 p-0 ${deviceLayout === "mobile" ? "" : "md:hidden"}`}
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{t("nav.conversation")}</DialogTitle>
@@ -424,6 +425,7 @@ function Workspace() {
 
       <main
         dir={dir}
+        data-empty={!messagesLoading && messages.length === 0}
         className="xv-main-panel xv-ambient relative z-10 flex min-w-0 flex-1 flex-col"
       >
         <Topbar
@@ -465,16 +467,20 @@ function Workspace() {
           </div>
         )}
 
-        <div className="relative min-h-0 flex-1">
+        <div className="chat-stream relative min-h-0 flex-1">
           <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto">
             {messagesLoading ? (
-              <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
+              <div
+                role="status"
+                aria-label={dir === "rtl" ? "جارٍ تحميل المحادثة" : "Loading conversation"}
+                className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8"
+              >
                 <Skeleton className="h-10 w-2/3 self-end rounded-2xl" />
                 <Skeleton className="h-24 w-full rounded-xl" />
               </div>
             ) : messages.length === 0 ? (
               <div className="flex min-h-full flex-col">
-                <Welcome displayName={profile.display_name} onPick={(text) => setDraft(text)} />
+                <Welcome displayName={profile.display_name} />
               </div>
             ) : (
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -527,6 +533,7 @@ function Workspace() {
           </div>
         )}
 
+        {!messagesLoading && messages.length === 0 && <AgentLinks />}
         <div className="xv-composer-dock mx-auto flex w-full max-w-6xl items-end gap-2 px-4 sm:gap-3 sm:px-6">
           {messages.length > 0 && (
             <Mascot

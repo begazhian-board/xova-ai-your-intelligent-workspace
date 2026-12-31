@@ -1,10 +1,11 @@
 /* eslint-disable prettier/prettier */
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Copy, FileText, Loader2, PenLine, Sparkles, WandSparkles } from "lucide-react";
+import { ArrowLeft, Copy, FileText, Loader2, PenLine, SlidersHorizontal, SquarePen } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/hooks/useAuth";
+import { XovaWordmark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -83,16 +84,16 @@ function XovaWriter() {
         "err.writerFailed": "Writing failed. Please try again.",
       };
 
-  if (loading || !user) return <main className="min-h-screen bg-background" />;
+  if (loading || !user) return <main role="status" dir={dir} className="grid min-h-screen place-items-center bg-background">{ar ? "جارٍ تحميل مساحة العمل…" : "Loading workspace…"}</main>;
 
   return (
-    <main dir={dir} className="min-h-screen bg-background text-foreground">
+    <main dir={dir} className="xv-agent min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-8 sm:py-9">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-hover">
-            <ArrowLeft className="h-4 w-4" />{ar ? "العودة لمساحة XOVA" : "Back to XOVA"}
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />{ar ? "العودة لمساحة XOVA" : "Back to XOVA"}
           </Link>
-          <span className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">XOVA AGENT</span>
+          <XovaWordmark/>
         </div>
 
         <section className="mb-8 rounded-3xl border border-border bg-card p-6 sm:p-9">
@@ -140,7 +141,7 @@ function XovaWriter() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">{ar ? "يدعم العربية والإنجليزية" : "Arabic and English supported"}</span>
               <button disabled={!task.trim() || busy} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground disabled:opacity-50">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <SquarePen className="h-4 w-4" />}
                 {busy ? (ar ? "بيكتب..." : "Writing...") : (ar ? "اكتب المحتوى" : "Generate content")}
               </button>
             </div>
@@ -149,10 +150,10 @@ function XovaWriter() {
         </section>
 
         {!result && !busy && <section className="grid gap-3 sm:grid-cols-3">
-          {[{ icon: FileText, title: ar ? "محتوى متنوع" : "Multiple formats", desc: ar ? "مقالات ورسائل ومحتوى تسويقي." : "Articles, emails and marketing copy." }, { icon: WandSparkles, title: ar ? "تحرير وتحسين" : "Editing and rewriting", desc: ar ? "حسّن النص مع الحفاظ على معناه." : "Improve text while preserving its meaning." }, { icon: Sparkles, title: ar ? "أساليب مختلفة" : "Flexible tone", desc: ar ? "احترافي أو ودود أو إقناعي أو بسيط." : "Professional, friendly, persuasive or simple." }].map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-4"><item.icon className="mb-3 h-5 w-5 text-muted-foreground" /><h2 className="mb-1 text-sm font-semibold">{item.title}</h2><p className="text-xs leading-6 text-muted-foreground">{item.desc}</p></div>)}
+          {[{ icon: FileText, title: ar ? "محتوى متنوع" : "Multiple formats", desc: ar ? "مقالات ورسائل ومحتوى تسويقي." : "Articles, emails and marketing copy." }, { icon: SquarePen, title: ar ? "تحرير وتحسين" : "Editing and rewriting", desc: ar ? "حسّن النص مع الحفاظ على معناه." : "Improve text while preserving its meaning." }, { icon: SlidersHorizontal, title: ar ? "أساليب مختلفة" : "Flexible tone", desc: ar ? "احترافي أو ودود أو إقناعي أو بسيط." : "Professional, friendly, persuasive or simple." }].map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-4"><item.icon className="mb-3 h-5 w-5 text-muted-foreground" /><h2 className="mb-1 text-sm font-semibold">{item.title}</h2><p className="text-xs leading-6 text-muted-foreground">{item.desc}</p></div>)}
         </section>}
 
-        {busy && <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground"><Sparkles className="mx-auto mb-3 h-6 w-6 animate-pulse" />{ar ? "بنجهز المحتوى..." : "Creating your content..."}</div>}
+        {busy && <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin" />{ar ? "بنجهز المحتوى..." : "Creating your content..."}</div>}
 
         {result && <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

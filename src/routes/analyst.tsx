@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/hooks/useAuth";
+import { XovaWordmark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -193,14 +194,14 @@ function XovaAnalyst() {
     "err.analystFailed": "Analysis failed. Please try again.",
   };
 
-  if (loading || !user) return <main className="min-h-screen bg-background" />;
+  if (loading || !user) return <main role="status" dir={dir} className="grid min-h-screen place-items-center bg-background">{ar ? "جارٍ تحميل مساحة العمل…" : "Loading workspace…"}</main>;
 
   return (
-    <main dir={dir} className="min-h-screen bg-background text-foreground">
+    <main dir={dir} className="xv-agent min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-8 sm:py-9">
-        <div className="mb-8 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-hover"><ArrowLeft className="h-4 w-4" />{ar ? "العودة لمساحة XOVA" : "Back to XOVA"}</Link>
-          <span className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">XOVA AGENT</span>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-hover"><ArrowLeft className="h-4 w-4 rtl:rotate-180" />{ar ? "العودة لمساحة XOVA" : "Back to XOVA"}</Link>
+          <XovaWordmark/>
         </div>
 
         <section className="mb-8 rounded-3xl border border-border bg-card p-6 sm:p-9">

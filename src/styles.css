@@ -12,7 +12,7 @@
 
 @theme inline {
   --font-sans:
-    "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+    "Manrope", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
     Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -157,7 +157,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family:
-      "Inter",
+      "Manrope",
       "Noto Sans Arabic",
       -apple-system,
       BlinkMacSystemFont,
@@ -181,7 +181,7 @@
   option {
     font: inherit;
     font-family:
-      "Inter",
+      "Manrope",
       "Noto Sans Arabic",
       -apple-system,
       BlinkMacSystemFont,
@@ -6668,12 +6668,12 @@ button {
 }
 
 .dark .xv-composer {
-  background: #203958 !important;
+  background: var(--composer) !important;
   border-color: #385779 !important;
 }
 
 .dark .xv-composer:focus-within {
-  background: #244263 !important;
+  background: var(--composer) !important;
   border-color: #6d8fff !important;
   box-shadow: 0 0 0 2px rgb(109 143 255 / 13%) !important;
 }
@@ -6715,7 +6715,7 @@ button {
 .xv-sidebar-brand-name {
   display: block !important;
   color: var(--foreground) !important;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-family: Manrope, ui-sans-serif, system-ui, sans-serif !important;
   font-size: 23px !important;
   font-weight: 800 !important;
   letter-spacing: 0.12em !important;
@@ -6746,13 +6746,13 @@ button {
    Noto Sans Arabic keeps Arabic text balanced and readable. */
 :root {
   --font-sans:
-    "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    "Manrope", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
 @layer base {
   body {
     font-family:
-      "Inter",
+      "Manrope",
       "Noto Sans Arabic",
       -apple-system,
       BlinkMacSystemFont,
@@ -6767,7 +6767,7 @@ button {
   html[lang="ar"] body {
     font-family:
       "Noto Sans Arabic",
-      "Inter",
+      "Manrope",
       -apple-system,
       BlinkMacSystemFont,
       "Segoe UI",
@@ -7004,7 +7004,7 @@ button {
   animation: xv-page-enter 500ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 .xv-composer:focus-within {
-  animation: xv-glow-breathe 2.8s ease-in-out infinite;
+  animation: none;
 }
 .xv-prose > * {
   animation: xv-page-enter 360ms ease both;
@@ -7802,7 +7802,7 @@ button:disabled,
 /* Welcome page visual treatment only. Keep the signed-in workspace on its original theme. */
 .xv-welcome-page {
   color: #111827;
-  font-family: "Inter", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Manrope", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 1rem;
 }
 .dark .xv-welcome-page {
@@ -8110,3 +8110,756 @@ button:disabled,
   .xv-voice-room .xv-voice-orb-core,
   .xv-voice-picker-orb { animation: none; }
 }
+
+/* Shared workspace surfaces */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/manrope-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:
+    U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/noto-sans-arabic-arabic-wght-normal.woff2)
+    format("woff2-variations");
+  unicode-range:
+    U+0, U+D, U+20, U+A0, U+600-6FF, U+750-77F, U+870-88E, U+890-891, U+898-8E1,
+    U+8E3-8FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FBC2,
+    U+FBD3-FD8F, U+FD92-FDC7, U+FDCF, U+FDF0-FDFF, U+FE70-FE74, U+FE76-FEFC,
+    U+10EFD-10EFF;
+}
+html:root:not(.dark) {
+  --background: #faf9f5;
+  --foreground: #202522;
+  --rail: #efefe9;
+  --surface: #fffefa;
+  --brand: #18604f;
+  --brand-foreground: #fff;
+  --border: #dbded5;
+  --muted-foreground: #59635d;
+  --hover: #e3e9df;
+  --subtle: #f0f1eb;
+  --active: #dce8dd;
+  --input: #cdd4ca;
+}
+html:root.dark {
+  --background: #1b1e1d;
+  --foreground: #f4f3ed;
+  --rail: #141715;
+  --surface: #252927;
+  --brand: #91d2b3;
+  --brand-foreground: #12281f;
+  --border: #383e39;
+  --muted-foreground: #b2bbb4;
+  --hover: #303a34;
+  --active: #34483f;
+  --subtle: #292e2b;
+  --input: #4a534d;
+}
+html:root {
+  --font-sans: "Manrope", "Noto Sans Arabic", system-ui, sans-serif;
+  --composer: var(--surface);
+  --popover: var(--surface);
+  --card: var(--surface);
+  --elevated: var(--surface);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --brand-soft: var(--active);
+  --faint: var(--muted-foreground);
+}
+body
+  :is(
+    .xv-shell,
+    .xv-main-panel,
+    .xv-welcome-page,
+    .xv-auth-page,
+    .xv-studio-shell,
+    .xv-coder-page,
+    .xv-settings-content
+  ) {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+body
+  :is(
+    .xv-sidebar.xv-sidebar-v3,
+    .xv-settings-nav,
+    .xv-coder-workspace,
+    .xv-auth-story,
+    .xv-welcome-hero
+  ) {
+  background: var(--rail) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+}
+body .xv-auth-orbit,
+body .xv-studio-glow,
+body .xv-ambient::before,
+body .xv-auth-story::before {
+  display: none;
+}
+body
+  :is(
+    .xv-auth-card,
+    .xv-coder-chat,
+    .xv-coder-preview,
+    .xv-settings-dialog,
+    .xv-studio-panel,
+    .xv-composer,
+    .xv-agent section
+  ) {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 18px #10182608 !important;
+}
+body :is(.xv-auth-gradient, .xv-gradient-text, .xv-start > p:first-of-type) {
+  background: none !important;
+  color: var(--brand) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body .xv-work-sample {
+  margin: clamp(1rem, 3vw, 3rem);
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 38px #1528480d;
+}
+body .xv-welcome-page .xv-welcome-feature-card {
+  border: 1px solid var(--border) !important;
+  padding: 1.5rem !important;
+  border-radius: 16px;
+  background: var(--surface) !important;
+}
+body .xv-welcome-page .xv-welcome-feature-grid {
+  gap: 1rem !important;
+}
+body .xv-agent section:first-of-type > div:first-child,
+body .xv-agent h1 + span {
+  color: var(--brand);
+  background: var(--hover);
+  border-color: var(--border);
+}
+body .xv-settings-dialog {
+  width: min(56rem, calc(100vw - 1.5rem));
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+}
+body .xv-settings-nav {
+  flex-shrink: 0;
+}
+body .xv-sidebar-v3-nav-link {
+  min-height: 42px;
+}
+body .xv-coder-page {
+  min-height: 0;
+}
+body .xv-coder-header button,
+body .xv-coder-page button[type="submit"] {
+  min-width: 42px;
+  min-height: 42px;
+}
+body
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea:not(.xv-composer textarea),
+    summary
+  ):focus-visible {
+  outline: 2px solid var(--brand) !important;
+  outline-offset: 2px;
+}
+[dir="rtl"] :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  body .xv-welcome-page .xv-welcome-hero {
+    gap: 0 !important;
+  }
+  body .xv-welcome-header a {
+    font-size: 0.875rem;
+    padding-inline: 0.5rem;
+  }
+  body .xv-coder-header {
+    gap: 0.4rem;
+  }
+  body
+    :is(.xv-settings-dialog, .xv-auth-card, .xv-coder-chat, .xv-composer)
+    :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body
+    :is(
+      .xv-shell,
+      .xv-welcome-page,
+      .xv-auth-page,
+      .xv-settings-dialog,
+      .xv-coder-page,
+      .xv-agent,
+      .xv-studio-shell
+    )
+    * {
+    transition-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body .xv-shell .xv-composer:focus-within {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent) !important;
+}
+body .xv-shell .xv-composer textarea:focus {
+  outline: none !important;
+  box-shadow: none;
+}
+body .xv-shell .xv-composer textarea::placeholder {
+  color: var(--muted-foreground);
+}
+body .xv-settings-nav-item.is-active {
+  background: var(--hover) !important;
+  color: var(--brand) !important;
+  box-shadow: none;
+}
+body .xv-settings-nav-item {
+  min-height: 44px;
+}
+body .xv-shell .xv-topbar {
+  background: var(--background) !important;
+  box-shadow: none !important;
+}
+body .xv-sidebar.xv-sidebar-v3 {
+  border-inline-end: 1px solid var(--border);
+  border-inline-start: none;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-new-chat {
+  background: var(--foreground) !important;
+  color: var(--background) !important;
+  box-shadow: none !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-new-icon {
+  color: inherit !important;
+  background: transparent !important;
+}
+body
+  .xv-sidebar-v3
+  :is(
+    .xv-sidebar-v3-settings,
+    .xv-sidebar-v3-conversation,
+    .xv-sidebar-v3-search
+  ) {
+  border-radius: 10px;
+  min-height: 40px;
+}
+body .xv-shell .xv-composer-dock {
+  max-width: 60rem;
+}
+body .xv-agent section:first-of-type {
+  padding: clamp(1rem, 4vw, 2.25rem);
+}
+body .xv-agent h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+body .xv-agent textarea {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+body .xv-agent button[type="submit"] {
+  background: var(--brand);
+  color: var(--brand-foreground);
+  min-height: 44px;
+}
+/* Public workspace */
+.brand-print {
+  width: 100%;
+  display: block;
+  border-radius: 4px;
+}
+.landing {
+  max-width: 1360px;
+  margin: auto;
+  padding: 0 clamp(20px, 5vw, 78px);
+  background: var(--background);
+  color: var(--foreground);
+}
+.landing header,
+.landing footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-block-end: 1px solid var(--border);
+  padding: 22px 0;
+  font-size: 14px;
+}
+.landing footer a {
+  margin-inline-start: auto;
+}
+.landing header a,
+.landing footer a {
+  font-weight: 700;
+}
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding: clamp(40px, 6vw, 88px) 0;
+}
+.landing-hero h1 {
+  font-size: clamp(44px, 5.1vw, 76px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.064em;
+  text-wrap: balance;
+  margin: 26px 0;
+}
+.landing[dir="rtl"] h1 {
+  letter-spacing: normal;
+  line-height: 1.45;
+  font-size: clamp(38px, 4.65vw, 70px);
+}
+.landing-hero em {
+  font-style: normal;
+  color: var(--brand);
+}
+.landing-hero p:not(.label-line) {
+  max-width: 29rem;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.8;
+  color: var(--muted-foreground);
+}
+.label-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 800;
+}
+[dir="ltr"] .label-line {
+  letter-spacing: 0.15em;
+}
+.label-line::before {
+  content: "";
+  height: 2px;
+  width: 32px;
+  background: currentColor;
+}
+.landing-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  border-radius: 40px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  padding: 15px 24px;
+  margin-top: 32px;
+}
+.landing-action:hover {
+  background: var(--brand);
+  color: var(--brand-foreground);
+}
+.landing-index {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  border-block: 1px solid var(--border);
+  padding: 48px 0;
+  gap: 24px;
+}
+.landing-index h2 {
+  font-size: clamp(24px, 2.6vw, 38px);
+  font-weight: 650;
+}
+.landing-index details {
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+.landing-index summary {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.landing-index summary::after {
+  content: "+";
+  margin-inline-start: auto;
+}
+.landing-index details[open] summary::after {
+  content: "−";
+}
+.landing-index summary svg {
+  color: var(--brand);
+}
+.landing-index p,
+.landing-index ul {
+  margin: 16px 0;
+  padding-inline-start: 38px;
+  color: var(--muted-foreground);
+  line-height: 1.9;
+}
+.landing-index ul {
+  list-style: disc;
+  list-style-position: inside;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .landing-hero,
+  .landing-index {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .landing header {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .landing header button {
+    padding: 6px;
+  }
+  .landing-hero h1 {
+    margin: 18px 0;
+  }
+  .landing-action {
+    margin-top: 20px;
+  }
+  .landing-hero .brand-print {
+    max-height: 420px;
+    background: #163d38;
+  }
+}
+/* Conversation */
+body .xv-main-panel[data-empty="true"] {
+  overflow: auto;
+  justify-content: center;
+}
+body .xv-main-panel[data-empty="true"] .xv-topbar {
+  margin-block-end: auto;
+}
+body .xv-main-panel[data-empty="true"] .chat-stream {
+  flex: none;
+  min-height: auto;
+}
+.chat-intro {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 28px 14px 24px;
+  gap: 10px;
+}
+.chat-intro h1 {
+  font-size: clamp(27px, 3vw, 43px);
+  font-weight: 650;
+  line-height: 1.5;
+}
+[dir="ltr"] .chat-intro h1 {
+  letter-spacing: -0.045em;
+}
+.chat-intro p {
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+  max-width: 80vw;
+}
+body .xv-main-panel[data-empty="true"] .xv-composer-dock {
+  width: min(100%, 800px);
+  flex: none;
+  margin-block-end: auto;
+  padding-block: 0 !important;
+}
+body .xv-main-panel[data-empty="true"] .xv-composer-wrap {
+  width: 100%;
+  padding: 0 !important;
+}
+body .xv-shell .xv-main-panel .xv-composer {
+  border-radius: 24px !important;
+  box-shadow: 0 5px 24px #18282109 !important;
+  padding: 10px 14px !important;
+}
+body .xv-main-panel[data-empty="true"] .xv-composer textarea {
+  min-height: 76px;
+}
+body .xv-shell .xv-main-panel .xv-composer:focus-within {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border)) !important;
+}
+.chat-tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 auto 28px;
+  padding: 0 12px;
+}
+.chat-tools a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 32px;
+}
+.chat-tools svg {
+  color: var(--brand);
+}
+.chat-tools a:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+body .xv-shell .xv-topbar {
+  border: none !important;
+}
+body .xv-topbar .xv-topbar-eyebrow,
+body .xv-topbar .xv-toolbar-divider {
+  display: none !important;
+}
+body .xv-shell .xv-topbar .xv-toolbar-primary {
+  background: transparent !important;
+  color: var(--foreground) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-new-chat {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-search {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-nav {
+  margin: 8px 0;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-section-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-avatar {
+  background: var(--active) !important;
+  color: var(--brand) !important;
+}
+body .xv-sidebar-v3 .xv-sidebar-v3-profile {
+  background: transparent !important;
+  border: 0 !important;
+}
+@media (max-width: 620px) {
+  .chat-tools {
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .chat-tools a {
+    flex-direction: column;
+    font-size: 11px;
+    min-width: 50px;
+    padding: 10px 5px;
+    border: 0;
+  }
+  body .xv-main-panel[data-empty="true"] .xv-composer-dock {
+    padding-inline: 12px !important;
+  }
+  body .xv-shell .xv-main-panel .xv-composer {
+    padding: 6px 9px !important;
+  }
+}
+/* Agent workspaces */
+body .xv-agent section:first-of-type,
+body .xv-studio-shell .xv-studio-panel,
+body .xv-auth-page .xv-auth-card {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding-inline: 0 !important;
+}
+body .xv-agent section:first-of-type {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+body .xv-agent section:first-of-type > div:first-child {
+  margin-bottom: 8px;
+}
+body .xv-agent :is(textarea, select),
+body .xv-studio-shell .xv-studio-input,
+body .xv-auth-page .xv-auth-input {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--input) !important;
+}
+body .xv-agent section:first-of-type > form {
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  body .xv-agent section:first-of-type {
+    grid-template-columns: 34% 1fr;
+    column-gap: 7%;
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+  }
+  body .xv-agent section:first-of-type > form {
+    grid-area: 1/2/6/3;
+  }
+  body .xv-agent section:first-of-type > p[role="alert"] {
+    grid-column: 2;
+  }
+  body .xv-agent section:first-of-type > div:nth-child(2) {
+    display: grid;
+  }
+  body .xv-agent h1 + span {
+    width: fit-content;
+  }
+}
+body .xv-agent > div > div:first-child > a,
+body .xv-studio-shell .xv-studio-control:first-child {
+  border: none !important;
+  padding-inline: 0;
+  background: none !important;
+}
+body .xv-settings-dialog .xv-settings-header {
+  background: var(--surface) !important;
+}
+body .xv-settings-dialog .xv-settings-field {
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+body .xv-settings-dialog .xv-settings-nav-item.is-active {
+  background: var(--active) !important;
+}
+body .xv-coder-page .xv-coder-header {
+  background: var(--surface) !important;
+}
+body .xv-coder-page .xv-coder-workspace {
+  padding: 0;
+  gap: 1px;
+  background: var(--border) !important;
+}
+body .xv-coder-page :is(.xv-coder-chat, .xv-coder-preview) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body .xv-coder-page .xv-coder-starter {
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+body .xv-coder-page .xv-coder-starter:hover {
+  background: var(--hover) !important;
+}
+body .xv-coder-page .xv-coder-preview-stage:has(.preview-empty) {
+  background:
+    radial-gradient(var(--border) 1px, transparent 1px) 0 0/19px 19px,
+    var(--background) !important;
+}
+body .xv-coder-page .preview-empty {
+  border: 0;
+  background: none;
+}
+body .xv-coder-page .preview-empty h2 {
+  font-size: 20px;
+  background: var(--background);
+}
+body .xv-coder-page .preview-empty p {
+  background: var(--background);
+}
+body .xv-auth-page .xv-auth-submit,
+body .xv-coder-page .bg-brand,
+body .xv-shell .bg-brand {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+  box-shadow: none !important;
+}
+
+body .xv-shell .xv-composer-wrap {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .xv-shell .xv-main-panel .xv-composer textarea {
+  background: transparent !important;
+  color: var(--foreground) !important;
+}
+body .xv-shell .xv-composer-wrap > div > p:last-of-type {
+  text-align: center;
+}
+body .xv-settings-dialog[dir="rtl"] > button.absolute {
+  right: auto;
+  left: 1rem;
+}
+body .xv-auth-page .xv-auth-tab.bg-surface {
+  background: var(--surface) !important;
+}
+body .xv-coder-header .bg-brand:hover,
+body .xv-sidebar-v3-new-chat:hover {
+  filter: brightness(1.1);
+}
+body .xv-agent section:not(:first-of-type) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+}
+body .xv-agent section:not(:first-of-type) > div.rounded-2xl {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body .xv-shell .xv-composer button.bg-brand {
+  background: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+}
+body .xv-shell .xv-toolbar-mode {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+body .xv-main-panel[data-empty="true"] .xv-topbar {
+  flex-shrink: 0;
+}
+body .xv-auth-page .xv-mascot {
+  animation: none;
+  filter: none;
+}
+@media (max-width: 430px) {
+  body .xv-shell .xv-composer > div.flex {
+    padding-inline: 2px;
+    gap: 3px;
+  }
+  body .xv-shell .xv-composer > div.flex button {
+    padding-inline: 5px;
+  }
+  body .xv-shell .xv-composer > div.flex button span {
+    white-space: nowrap;
+  }
+}
+
+html:root:not(.dark) { --xova-mark: #365f56; }
+html:root.dark { --xova-mark: #8ac2ae; }

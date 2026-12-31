@@ -182,7 +182,7 @@ export function SettingsDialog({
   workspacePreferences,
   onWorkspacePreferencesChange,
 }: SettingsDialogProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, dir } = useI18n();
   const [section, setSection] = useState<SectionId>("general");
   const [displayName, setDisplayName] = useState(profile.display_name ?? "");
   const [username, setUsername] = useState(profile.username ?? "");
@@ -204,7 +204,10 @@ export function SettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="xv-settings-dialog max-h-[90vh] w-[calc(100vw-1rem)] max-w-4xl overflow-hidden rounded-3xl border border-border/70 p-0 shadow-float sm:w-auto">
+      <DialogContent
+        dir={dir}
+        className="xv-settings-dialog max-h-[90vh] w-[calc(100vw-1rem)] max-w-4xl overflow-hidden rounded-3xl border border-border/70 p-0 shadow-float sm:w-auto"
+      >
         <DialogHeader className="xv-settings-header border-b border-border/70 px-5 py-4 text-start sm:px-6">
           <DialogTitle className="flex items-center gap-3 text-base font-bold">
             <span className="xv-settings-title-icon grid h-10 w-10 place-items-center rounded-xl">
@@ -220,7 +223,11 @@ export function SettingsDialog({
         </DialogHeader>
 
         <div className="xv-settings-layout flex max-h-[78vh] min-h-0 flex-col md:flex-row">
-          <div className="xv-settings-nav flex gap-1 overflow-x-auto border-b border-border/70 p-2.5 md:w-52 md:shrink-0 md:flex-col md:gap-1.5 md:border-b-0 md:border-e md:p-3">
+          <div
+            role="navigation"
+            aria-label={t("settings.title")}
+            className="xv-settings-nav flex gap-1 overflow-x-auto border-b border-border/70 p-2.5 md:w-52 md:shrink-0 md:flex-col md:gap-1.5 md:border-b-0 md:border-e md:p-3"
+          >
             {SECTIONS.map((item) => (
               <button
                 key={item}
@@ -248,7 +255,10 @@ export function SettingsDialog({
             ))}
           </div>
 
-          <div className="xv-settings-content min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <div
+            key={section}
+            className="xv-settings-content min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
+          >
             {section === "general" && (
               <div className="flex flex-col gap-5">
                 <Field label={t("settings.language")}>

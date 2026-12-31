@@ -9,11 +9,11 @@ import {
   Loader2,
   Search,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useAuth } from "@/hooks/useAuth";
+import { XovaWordmark } from "@/components/xova/Logo";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/researcher")({
@@ -108,21 +108,24 @@ function XovaResearcher() {
         "err.aiCredits": "The AI provider has insufficient credits.",
         "err.rate": "Too many requests. Try again shortly.",
       };
-  if (loading || !user) return <main className="min-h-screen bg-background" />;
+  if (loading || !user)
+    return (
+      <main role="status" dir={dir} className="grid min-h-screen place-items-center bg-background">
+        {ar ? "جارٍ تحميل مساحة العمل…" : "Loading workspace…"}
+      </main>
+    );
   return (
-    <main dir={dir} className="min-h-screen bg-background text-foreground">
+    <main dir={dir} className="xv-agent min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-5xl flex-col px-4 py-6 sm:px-8 sm:py-9">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-hover"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
             {ar ? "العودة لمساحة XOVA" : "Back to XOVA"}
           </Link>
-          <span className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
-            XOVA AGENT
-          </span>
+          <XovaWordmark />
         </div>
         <section className="mb-8 rounded-3xl border border-border bg-card p-6 sm:p-9">
           <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-violet-500/20 bg-violet-500/10 text-violet-500">
@@ -222,7 +225,7 @@ function XovaResearcher() {
         )}
         {busy && (
           <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-            <Sparkles className="mx-auto mb-3 h-6 w-6 animate-pulse" />
+            <Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin" />
             {ar
               ? "بنجمع المصادر وبنجهز التقرير..."
               : "Gathering sources and preparing your report..."}

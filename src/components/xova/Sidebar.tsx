@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Bot, ChevronDown, Code2, Folder, Image as ImageIcon, LogOut, Pencil, PenLine, Search, Trash2, User, X } from "lucide-react";
-import { XovaMark } from "./Logo";
+import { XovaMark, XovaWordmark } from "./Logo";
 import { XovaGlyph } from "./XovaGlyph";
 import {
   DropdownMenu,
@@ -139,17 +139,10 @@ export function Sidebar({
     <nav
       aria-label={t("nav.conversation")}
       dir={dir}
-      className="xv-sidebar xv-sidebar-panel xv-sidebar-v3 flex h-full w-full shrink-0 flex-col md:w-[280px]"
+      className="xv-sidebar xv-sidebar-panel xv-sidebar-v3 flex h-full w-full shrink-0 flex-col md:w-[252px]"
     >
       <div className="xv-sidebar-v3-header">
-        <div className="xv-sidebar-brand-lockup">
-          <span className="xv-sidebar-brand-copy">
-            <span className="xv-sidebar-brand-name">
-              <span>X</span>OVA
-            </span>
-            <span className="xv-sidebar-brand-caption">AI WORKSPACE</span>
-          </span>
-        </div>
+        <XovaWordmark />
         {onCloseDrawer ? (
           <button
             type="button"
@@ -180,6 +173,71 @@ export function Sidebar({
           <span className="flex-1 text-start">{t("nav.newChat")}</span>
         </button>
 
+        <div className="xv-sidebar-v3-nav">
+          <Link
+            to="/images"
+            onClick={() => onCloseDrawer?.()}
+            className="xv-sidebar-v3-nav-link xv-focus"
+          >
+            <XovaGlyph name="image" className="h-[17px] w-[17px]" />
+            <span>{t("nav.imageStudio")}</span>
+          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="xv-sidebar-v3-nav-link xv-focus w-full"
+                aria-label={lang === "ar" ? "فتح الوكلاء" : "Open agents"}
+              >
+                <Bot className="h-[17px] w-[17px]" />
+                <span className="flex-1 text-start">{lang === "ar" ? "الوكلاء" : "Agents"}</span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              side={dir==="rtl"?"left":"right"}
+              sideOffset={8}
+              className="w-64 rounded-xl border border-border bg-popover p-1.5 shadow-xl"
+            >
+              <div className="px-2.5 pb-2 pt-1">
+                <p className="text-xs font-semibold">{lang === "ar" ? "وكلاء XOVA" : "XOVA Agents"}</p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  {lang === "ar" ? "اختار الوكيل المناسب لمهمتك" : "Choose the right agent for your task"}
+                </p>
+              </div>
+              <DropdownMenuItem asChild>
+                <Link to="/coder" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-500/10 text-blue-500"><Code2 className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold">{lang === "ar" ? "XOVA Coder" : "XOVA Coder"}</span>
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "برمجة وبناء المواقع" : "Code and build websites"}</span>
+                  </span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+<Link to="/researcher" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+<span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-500/10 text-violet-500"><Search className="h-[18px] w-[18px]" /></span>
+<span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Researcher</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "بحث وجمع المعلومات" : "Research and information"}</span></span>
+</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/writer" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/10 text-emerald-500"><PenLine className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold">XOVA Writer</span>
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "كتابة وصناعة المحتوى" : "Writing and content"}</span>
+                  </span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/analyst" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><BarChart3 className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Analyst</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تحليل البيانات والملفات" : "Analyze data and files"}</span></span>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         <div className="xv-sidebar-v3-section-label">{lang === "ar" ? "مساحتك" : "YOUR SPACE"}</div>
         <div className="flex gap-1 px-1 pb-2">
           <button
@@ -278,71 +336,7 @@ export function Sidebar({
             ))}
           </div>
         )}
-        <div className="xv-sidebar-v3-nav">
-          <Link
-            to="/images"
-            onClick={() => onCloseDrawer?.()}
-            className="xv-sidebar-v3-nav-link xv-focus"
-          >
-            <XovaGlyph name="image" className="h-[17px] w-[17px]" />
-            <span>{t("nav.imageStudio")}</span>
-          </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="xv-sidebar-v3-nav-link xv-focus w-full"
-                aria-label={lang === "ar" ? "فتح الوكلاء" : "Open agents"}
-              >
-                <Bot className="h-[17px] w-[17px]" />
-                <span className="flex-1 text-start">{lang === "ar" ? "الوكلاء" : "Agents"}</span>
-                <ChevronDown className="h-4 w-4 text-muted-foreground" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              side="right"
-              sideOffset={8}
-              className="w-64 rounded-xl border border-border bg-popover p-1.5 shadow-xl"
-            >
-              <div className="px-2.5 pb-2 pt-1">
-                <p className="text-xs font-semibold">{lang === "ar" ? "وكلاء XOVA" : "XOVA Agents"}</p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  {lang === "ar" ? "اختار الوكيل المناسب لمهمتك" : "Choose the right agent for your task"}
-                </p>
-              </div>
-              <DropdownMenuItem asChild>
-                <Link to="/coder" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-500/10 text-blue-500"><Code2 className="h-[18px] w-[18px]" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold">{lang === "ar" ? "XOVA Coder" : "XOVA Coder"}</span>
-                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "برمجة وبناء المواقع" : "Code and build websites"}</span>
-                  </span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-<Link to="/researcher" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
-<span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-500/10 text-violet-500"><Search className="h-[18px] w-[18px]" /></span>
-<span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Researcher</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "بحث وجمع المعلومات" : "Research and information"}</span></span>
-</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/writer" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/10 text-emerald-500"><PenLine className="h-[18px] w-[18px]" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold">XOVA Writer</span>
-                    <span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "كتابة وصناعة المحتوى" : "Writing and content"}</span>
-                  </span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/analyst" onClick={() => onCloseDrawer?.()} className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-amber-500/10 text-amber-500"><BarChart3 className="h-[18px] w-[18px]" /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">XOVA Analyst</span><span className="mt-0.5 block text-[10px] text-muted-foreground">{lang === "ar" ? "تحليل البيانات والملفات" : "Analyze data and files"}</span></span>
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+
       </div>
 
       <div className="xv-sidebar-v3-search-wrap">
@@ -486,17 +480,9 @@ export function Sidebar({
               ))}
           </ul>
         ) : (
-          <div className="xv-sidebar-v3-empty-state">
-            <span className="xv-sidebar-v3-empty-icon">
-              <XovaGlyph name="chat" className="h-5 w-5" />
-            </span>
-            <p>{t("empty.noMessages")}</p>
-            <span>
-              {lang === "ar"
-                ? "ابدأ محادثة جديدة وهتظهر هنا"
-                : "Start a chat and it will show up here"}
-            </span>
-          </div>
+          <p className="px-4 py-3 text-xs leading-6 text-muted-foreground">
+            {lang === "ar" ? "ستظهر محادثاتك هنا." : "Your conversations will appear here."}
+          </p>
         )}
       </div>
 
