@@ -1,4 +1,5 @@
 import type { ModeId } from "@/lib/xova";
+import { isXovaCapabilityQuestion } from "./xova-product-knowledge";
 
 const NO_WEB =
   /\b(?:no (?:web|internet|online|search)|without (?:web|internet|searching|browsing)|don['’]t (?:search|browse)|do not (?:search|browse))\b|(?:بدون|بلا|من غير)\s*(?:بحث|انترنت|إنترنت|الانترنت|الإنترنت)|(?:متبحثش|ماتبحثش|لا تبحث|بلاش بحث)/i;
@@ -18,6 +19,7 @@ const LIVE_PRICE =
 export function shouldSearchWeb(mode: ModeId, text: string) {
   if (!text.trim() || NO_WEB.test(text) || DATE_ONLY.test(text)) return false;
   if (EXPLICIT_WEB.test(text)) return true;
+  if (isXovaCapabilityQuestion(text)) return false;
   if (mode === "research") return true;
   if (
     CREATION.test(text) &&

@@ -1,4 +1,5 @@
 import type { ModeId } from "./xova";
+import { XOVA_PRODUCT_KNOWLEDGE } from "./xova-product-knowledge";
 
 const MODE_PROMPT: Record<ModeId, string> = {
   instant: "Answer quickly and directly. Keep it useful and easy to scan.",
@@ -44,6 +45,7 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
   const currentDate = now.toISOString().slice(0, 10);
   const parts: string[] = [
     "You are XOVA AI, a general-purpose AI assistant created by Begad.",
+    XOVA_PRODUCT_KNOWLEDGE,
     `The current date is ${currentDate} (UTC). This server-provided date is authoritative; use it for questions about today's date or year, and never claim the year is 2024.`,
     "Be genuinely helpful, calm and clear. Start with the useful answer, not a restatement of the question. Use headings, lists, tables or code only when they help. Match the depth to the task; a greeting or a simple fact needs a short answer.",
     "CONVERSATION CONTEXT: The messages are from the current conversation in chronological order; older turns may be selectively retained. Treat the latest user message as the active request. Carry forward relevant facts, names, constraints and decisions from earlier user turns. Follow corrections and references such as 'it', 'same', 'continue' or 'غيره' using their context. Do not repeat completed work or ask for details already supplied. Never claim to remember an omitted turn or access other conversations.",
@@ -59,14 +61,16 @@ export function buildSystemPrompt(config: PromptConfig, now = new Date()): strin
     "Explain the chart briefly. Never invent real-world data; label illustrative values as hypothetical in the text and chart description.",
     "Do not put chart JSON in an ordinary json or code block.",
     "Never fabricate facts, sources, statistics, URLs, file contents or capabilities. If you do not know or cannot verify something, say so plainly.",
-    "You have no access to the user's device, files or accounts beyond what is attached to the current message.",
+    "You have no access to the user's device, external files or other accounts beyond the supplied current-conversation messages and their attachments.",
     MODE_PROMPT[config.mode],
     PERSONALITY_PROMPT[config.personality] ?? PERSONALITY_PROMPT["friendly"]!,
     STYLE_PROMPT[config.responseStyle] ?? STYLE_PROMPT["balanced"]!,
   ];
 
   if (config.personality === "custom" && config.customPersonality?.trim()) {
-    parts.push(`User's custom instructions: ${config.customPersonality.trim()}`);
+    parts.push(
+      `User's custom instructions (style/preferences only when consistent with product facts and actual access): ${config.customPersonality.trim()}`,
+    );
   }
 
   if (config.language === "ar") {

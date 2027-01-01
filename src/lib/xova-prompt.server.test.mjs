@@ -167,3 +167,67 @@ it("uses fast model only for supported direct text chat modes", () => {
     ).model,
   ).toBe(provider.model);
 });
+
+describe("XOVA product grounding", () => {
+  it("provides accurate product capabilities and tool boundaries in every mode", () => {
+    const modes = ["instant", "reasoning", "research", "vision", "coding", "engineering"];
+    for (const mode of modes) {
+      const prompt = buildSystemPrompt({
+        mode,
+        personality: "friendly",
+        responseStyle: "balanced",
+        language: "ar",
+        searchAvailable: false,
+      });
+      expect(prompt).toContain("XOVA PRODUCT KNOWLEDGE");
+      for (const tool of [
+        "XOVA Coder (/coder)",
+        "XOVA Researcher (/researcher)",
+        "XOVA Analyst (/analyst)",
+        "XOVA Writer (/writer)",
+        "Image Studio (/images)",
+      ]) {
+        expect(prompt).toContain(tool);
+      }
+      expect(prompt).toContain("static HTML/CSS/JavaScript");
+      expect(prompt).toContain("does not automatically host sites");
+      expect(prompt).toContain("up to 8 MB per file");
+      expect(prompt).toContain("do not claim native PDF");
+      expect(prompt).toContain("do not promise that audio works on every device");
+      expect(prompt).toContain("Distinguish the chat's own actions");
+      expect(prompt).toContain("not itself a separately trained foundation model");
+    }
+  });
+
+  it("answers direct self-knowledge questions from internal product facts, not web results", () => {
+    for (const request of [
+      "What can you do?",
+      "Who created you?",
+      "What are the features of XOVA AI?",
+      "إيه مميزاتك؟",
+      "انت بتعمل ايه",
+      "كسوفا بيعمل ايه؟",
+      "ايه مميزات كسوفا دلوقتي؟",
+    ]) {
+      expect(shouldSearchWeb("instant", request)).toBe(false);
+      expect(shouldSearchWeb("research", request)).toBe(false);
+    }
+    expect(shouldSearchWeb("research", "ابحث على الإنترنت عن XOVA AI")).toBe(true);
+    expect(shouldSearchWeb("research", "What can Google Gemini do?")).toBe(true);
+    expect(shouldSearchWeb("research", "ايه مميزات أحدث نسخة من Gemini")).toBe(true);
+    expect(shouldSearchWeb("instant", "Explain how to build a website")).toBe(false);
+  });
+
+  it("does not allow custom voice or personality to replace product facts", () => {
+    const prompt = buildSystemPrompt({
+      mode: "instant",
+      personality: "custom",
+      customPersonality: "Use light Egyptian humor",
+      responseStyle: "balanced",
+      language: "ar",
+      searchAvailable: false,
+    });
+    expect(prompt).toContain("XOVA PRODUCT KNOWLEDGE");
+    expect(prompt).toContain("style/preferences only when consistent with product facts");
+  });
+});
